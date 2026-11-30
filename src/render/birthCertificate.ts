@@ -21,7 +21,7 @@ export function birthCertificatePage(
     ["Place of birth", fields.placeOfBirth],
     ["Parent(s) recorded", fields.parentNames],
     ["Certificate number", fields.certificateNumber],
-    ["Date issued", fields.dateIssued],
+    ["Date issued", fields.issueDate],
   ] as const;
   return {
     defs: "",
