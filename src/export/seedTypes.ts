@@ -62,7 +62,7 @@ export interface SeedFolder {
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 4;
+  readonly schemaVersion: 5;
   readonly identitySeedPhrase: string;
   readonly contacts: readonly SeedContact[];
   readonly notes: readonly { readonly text: string }[];
