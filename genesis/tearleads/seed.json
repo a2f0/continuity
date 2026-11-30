@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "contacts": [
     {
       "id": "rosa-reyes",
@@ -125,7 +125,7 @@
         "placeOfBirth": "Aurelia, Utopia",
         "parentNames": "Rosa María Reyes",
         "issuingAuthority": "Aurelia Civil Registry, Utopia",
-        "dateIssued": "1991-03-20"
+        "issueDate": "1991-03-20"
       },
       "attachments": [
         {

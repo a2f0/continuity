@@ -16,7 +16,7 @@ export function birthCertificateFields(
       .map((relationship) => legalName(findCharacter(world, relationship.to)))
       .join("; "),
     issuingAuthority: certificate.authority,
-    dateIssued: certificate.issued,
+    issueDate: certificate.issued,
   };
 }
 

@@ -10,7 +10,7 @@ test("certificate artwork uses the supplied registry without another jurisdictio
     placeOfBirth: "Example Harbor",
     parentNames: "Example Parent",
     issuingAuthority: "Example Harbor Civil Registry",
-    dateIssued: "1991-03-20",
+    issueDate: "1991-03-20",
   });
   expect(art.body).toContain("Example Harbor Civil Registry");
   expect(art.body).not.toContain("UTOPIA");

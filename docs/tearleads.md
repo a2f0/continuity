@@ -11,9 +11,11 @@ attachments.
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
 `packages/app/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `4`; consumers must reject unsupported versions.
-  Version 4 added `folders`, passcode files with attribute rows, and
-  attachment `avatar` flags, which a version 3 consumer would refuse or drop.
+- `schemaVersion`: currently `5`; consumers must reject unsupported versions.
+  Version 5 renamed `birth_certificate`'s `dateIssued` field to `issueDate` to
+  match tearleads' normalized date keys. Version 4 added `folders`, passcode
+  files with attribute rows, and attachment `avatar` flags, which a version 3
+  consumer would refuse or drop.
 - `identitySeedPhrase`: the BIP39 phrase of the fixture account tearleads'
   screenshot run seeds and signs in as. It comes from `canon/device/device.ts`.
   Version 3 dropped version 2's backup `password`.
@@ -59,7 +61,9 @@ seeder points the document's `avatarPhotoSlotId` field at that photo's slot.
 Attachment `file` values are names beside `seed.json`. Household photos use
 `household-<id>.jpg` names to avoid collisions with wallet images. Birth
 certificates
-resolve the holder's name, birth date, birthplace, and parent names from canon.
+resolve the holder's name, birth date, birthplace, and parent names from canon
+into tearleads' `certificateNumber`, `fullName`, `dateOfBirth`, `placeOfBirth`,
+`parentNames`, `issuingAuthority`, and `issueDate` fields.
 Credit cards resolve the cardholder name and expiration month from canon;
 their non-payment numbers start with `0000` and the specimen CVV is `000`.
 

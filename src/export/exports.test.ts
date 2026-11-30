@@ -95,7 +95,7 @@ describe("buildTearleadsSeed", () => {
   });
 
   test("uses the slots and field names tearleads defines", () => {
-    const [license, passport] = seed.files;
+    const [license, passport, birthCertificate] = seed.files;
     expect(license?.fields).toEqual({
       expirationDate: "2032-03-14",
       licenseId: "R620-4183-9147",
@@ -111,6 +111,18 @@ describe("buildTearleadsSeed", () => {
       passportNumber: "UA4821937",
     });
     expect(passport?.attachments[0]?.slot).toBe("passport-image");
+    expect(birthCertificate?.fields).toEqual({
+      certificateNumber: "UT-B-1991-0314-042",
+      dateOfBirth: "1991-03-14",
+      fullName: "Maya Elena Reyes",
+      issueDate: "1991-03-20",
+      issuingAuthority: "Aurelia Civil Registry, Utopia",
+      parentNames: "Rosa María Reyes",
+      placeOfBirth: "Aurelia, Utopia",
+    });
+    expect(birthCertificate?.attachments[0]?.slot).toBe(
+      "birth-certificate-image",
+    );
   });
 
   test("groups everyone saved with a group label under a stable ID", () => {
@@ -164,7 +176,7 @@ describe("buildTearleadsSeed", () => {
       folders,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(4);
+    expect(schemaVersion).toBe(5);
     expect(groups).toEqual([
       {
         name: "Family",

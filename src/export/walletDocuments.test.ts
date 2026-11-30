@@ -15,7 +15,7 @@ test("birth certificates derive identity and parent names from canon", () => {
     placeOfBirth: "Aurelia, Utopia",
     parentNames: "Rosa María Reyes",
     issuingAuthority: "Aurelia Civil Registry, Utopia",
-    dateIssued: "1991-03-20",
+    issueDate: "1991-03-20",
   });
   expect(certificate?.attachments.map((item) => item.slot)).toEqual([
     "birth-certificate-image",
