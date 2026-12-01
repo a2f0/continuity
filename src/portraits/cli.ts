@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { world } from "../../canon/world";
-import { findCharacter } from "../canon/derive";
+import { findCharacter, firstName } from "../canon/derive";
 import type { Character } from "../canon/types";
 import {
   loadPortrait,
@@ -14,6 +14,10 @@ import { portraitJpeg } from "./jpeg";
 import { generateImage } from "./openai";
 import { framingPreview } from "./preview";
 import { portraitPrompt, promptDigest } from "./prompt";
+import {
+  ANTIGRAVITY_MAX_REFERENCE_IMAGES,
+  buildReferenceSheets,
+} from "./referenceSheet";
 import {
   type PortraitSidecar,
   portraitStatus,
@@ -34,6 +38,11 @@ import {
 //   bun run portraits preview [<id>...] [--out <dir>]
 //                                       write framing contact sheets to check
 //                                       the face box and the crops cut from it
+//   bun run portraits sheet <id>... [--out <dir>] [--max-images <n>]
+//                                       pack portraits into <= n labeled PNG
+//                                       reference sheets (default 3, matching
+//                                       Antigravity's generate_image cap) for
+//                                       single-pass multi-person generation
 //
 // Then run `bun run genesis` to re-render every artifact from the new faces.
 // The portrait-fidelity skill walks through generating and reviewing faces.
@@ -83,6 +92,50 @@ function preview(ids: readonly string[], out: string): void {
     writeFileSync(path, framingPreview(loadPortrait(character)));
     console.log(`Wrote ${path}`);
   }
+}
+
+function sheet(ids: readonly string[], out: string, maxImages: number): void {
+  if (ids.length === 0) {
+    throw new Error(
+      "Usage: bun run portraits sheet <character-id>... [--out <dir>] [--max-images <n>]",
+    );
+  }
+  if (new Set(ids).size !== ids.length) {
+    throw new Error("Reference sheet character IDs must be unique.");
+  }
+  const subjects = ids.map((id) => {
+    const character = findCharacter(world, id);
+    const portrait = loadPortrait(character);
+    if (portrait.source !== "photo") {
+      throw new Error(
+        `Portrait for ${character.id} is a placeholder; generate or import it first.`,
+      );
+    }
+    return {
+      id: character.id,
+      label: `${firstName(character)} ${character.name.family}`,
+      portrait,
+    };
+  });
+  const sheets = buildReferenceSheets(subjects, maxImages);
+  mkdirSync(out, { recursive: true });
+  const written = sheets.map((item, index) => {
+    const path = join(out, `sheet-${index + 1}.png`);
+    writeFileSync(path, item.png);
+    return {
+      height: item.height,
+      path,
+      subjects: item.subjects.map((subject, position) => ({
+        id: subject.id,
+        label: subject.label,
+        position: position + 1,
+      })),
+      width: item.width,
+    };
+  });
+  console.log(
+    JSON.stringify({ maxImages, outDir: out, sheets: written }, null, 2),
+  );
 }
 
 function status(): void {
@@ -152,11 +205,12 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     force: { type: "boolean", default: false },
-    model: { type: "string", default: "manual" },
-    out: {
+    "max-images": {
       type: "string",
-      default: join(tmpdir(), "continuity-portrait-previews"),
+      default: String(ANTIGRAVITY_MAX_REFERENCE_IMAGES),
     },
+    model: { type: "string", default: "manual" },
+    out: { type: "string" },
     stale: { type: "boolean", default: false },
   },
 });
@@ -175,8 +229,17 @@ switch (command) {
     await generate(rest, { force: values.force, stale: values.stale });
     break;
   case "preview":
-    preview(rest, values.out);
+    preview(rest, values.out ?? join(tmpdir(), "continuity-portrait-previews"));
     break;
+  case "sheet": {
+    const maxImages = Number(values["max-images"]);
+    sheet(
+      rest,
+      values.out ?? join(tmpdir(), "continuity-reference-sheets"),
+      maxImages,
+    );
+    break;
+  }
   case "import": {
     const [id, file] = rest;
     if (!id || !file) {

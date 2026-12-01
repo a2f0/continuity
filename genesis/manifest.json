@@ -249,7 +249,7 @@
     {
       "bytes": 8858,
       "path": "tearleads/expectations.json",
-      "sha256": "96712d7bd005536aa51cc805bc8d9bc63a1821a9fd47c516fcf3d0cd24203434"
+      "sha256": "38de224eb3aed95489bf254107fb59702a9ab631e1728e5d88dd96fbc7cb2789"
     },
     {
       "bytes": 500874,
@@ -277,9 +277,9 @@
       "sha256": "834f0c888aaf6de1ae118f163e6d1ed77cbeb4ead03d77ef9302fb9847705334"
     },
     {
-      "bytes": 955755,
+      "bytes": 886022,
       "path": "tearleads/household-family-porch.jpg",
-      "sha256": "0665285e76b5790c4bc75fc6ae60259edfca0ab4804b4b433d7f797df214528f"
+      "sha256": "1017868fb4d5a8862645f734b986e44e50fbb4eee2137ba73ff8cdb74d7d3a15"
     },
     {
       "bytes": 476869,
@@ -319,7 +319,7 @@
     {
       "bytes": 20314,
       "path": "tearleads/seed.json",
-      "sha256": "72506f14cc03d25279895c0ba4a3006a7ce27206562e85bcfae24ed72983c558"
+      "sha256": "771b2489c7ee922db248581ead19bf469e02fdb81263c7fafaf8a4a34e10524f"
     }
   ]
 }
