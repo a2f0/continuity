@@ -43,6 +43,14 @@ Generate one image per target, using the first route available:
 - **Codex:** call the built-in `image_gen` tool once per character with the
   prompt verbatim, then take the file from `$CODEX_HOME/generated_images/`.
   If the tool is unavailable, say so rather than switching to another path.
+- **Antigravity (`agy` / Antigravity App):** delegate to the built-in
+  `image-generator` subagent (`generate_image`) with the prompt verbatim, 2:3
+  aspect ratio, then import with `--model antigravity-image-gen`. For
+  multi-person household photos with more than three characters, first pack
+  portraits into at most three labeled contact sheets with
+  `bun run portraits sheet <id>...` (matching `generate_image`'s 3-file
+  `ImagePaths` cap) and generate the group photo in one single pass; never
+  chain iterative head-replacement edits onto a prior output.
 - **Claude Code, or any harness with the Codex CLI on `PATH`:** delegate the
   tool call to Codex, which needs no API key when signed in to ChatGPT. Each
   run takes about a minute, and several can run in parallel:
@@ -67,7 +75,7 @@ Generate one image per target, using the first route available:
 ## 3. Review
 
 Look at every candidate at full size: `Read` it in Claude Code, `view_image`
-it in Codex. Reject it for any of the following.
+it in Codex, or `read_file` in Antigravity. Reject it for any of the following.
 
 Realism, the point of this skill:
 
@@ -105,10 +113,11 @@ on one character, stop and report the problem rather than accept a weak face.
 bun run portraits import <id> <file> --model codex-image-gen
 ```
 
-Set `--model` to whatever made the image, such as `codex-image-gen` or
-`chatgpt`. The import stores a JPEG, transcoding a PNG and scaling the long
-edge down to 1536 px, and records the prompt and image hashes in
-`assets/portraits/<id>.json`. It keeps any existing framing, so re-check it.
+Set `--model` to whatever made the image, such as `codex-image-gen`,
+`antigravity-image-gen`, or `chatgpt`. The import stores a JPEG, transcoding a
+PNG and scaling the long edge down to 1536 px, and records the prompt and image
+hashes in `assets/portraits/<id>.json`. It keeps any existing framing, so
+re-check it.
 
 ## 5. Frame
 

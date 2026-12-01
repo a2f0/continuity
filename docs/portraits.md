@@ -38,6 +38,8 @@ route:
 
 - With `OPENAI_API_KEY`, `bun run portraits generate` calls the Images API.
 - In Codex, the built-in `image_gen` tool makes the image with no API key.
+- In Antigravity, delegate to the `image-generator` subagent (`generate_image`),
+  passing the prompt verbatim and importing with `--model antigravity-image-gen`.
 - Claude Code delegates that tool call to `codex exec`.
 
 ```sh
@@ -103,6 +105,19 @@ likewise record `sourceReferences` to other household images.
 2. Read each sidecar's `prompt`, then regenerate or edit its image using the
    updated portrait or equipment photo as a reference. Review the result
    against canon and the updated source; do not merely refresh old hashes.
+   When generating in Antigravity (`generate_image` caps `ImagePaths` at 3
+   files) for a scene with more than three characters, pack their portraits into
+   at most three labeled contact sheets first and generate the group photo in
+   one single pass—never chain iterative head-replacement passes:
+
+   ```sh
+   bun run portraits sheet carlos-reyes rosa-reyes maya-reyes daniel-okafor theo-reyes
+   ```
+
+   Use `--max-images <n>` to lower the sheet count (for example `--max-images 1`
+   when also passing an existing scene photo) and `--out <dir>` to choose the
+   output directory. The command prints JSON mapping each written `sheet-*.png`
+   to its left-to-right subjects.
 3. Convert the accepted result with `portraitJpeg` from
    `src/portraits/jpeg.ts` and save `assets/household/<id>.jpg`. This limits
    the long edge to 1536 pixels. Keep both dimensions at least 512 pixels and
