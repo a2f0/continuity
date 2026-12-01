@@ -1,4 +1,5 @@
 import type { World } from "../src/canon/types";
+import { carlosReyes } from "./characters/carlosReyes";
 import { danielOkafor } from "./characters/danielOkafor";
 import { hanaKobayashi } from "./characters/hanaKobayashi";
 import { marcusBell } from "./characters/marcusBell";
@@ -17,6 +18,7 @@ export const world: World = {
     mayaReyes,
     danielOkafor,
     rosaReyes,
+    carlosReyes,
     theoReyes,
     priyaNatarajan,
     samWhitfield,

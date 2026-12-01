@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "contacts": [
     {
       "id": "rosa-reyes",
@@ -8,9 +8,23 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1963-07-22",
         "firstName": "Rosa",
         "lastName": "Reyes",
         "nickname": "Mom"
+      }
+    },
+    {
+      "id": "carlos-reyes",
+      "avatar": {
+        "file": "avatar-carlos-reyes.png",
+        "mimeType": "image/png"
+      },
+      "fields": {
+        "birthday": "1961-10-18",
+        "firstName": "Carlos",
+        "lastName": "Reyes",
+        "nickname": "Dad"
       }
     },
     {
@@ -20,6 +34,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1989-11-02",
         "firstName": "Daniel",
         "lastName": "Okafor"
       }
@@ -31,6 +46,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1996-06-02",
         "firstName": "Theo",
         "lastName": "Reyes"
       }
@@ -42,6 +58,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1984-09-09",
         "firstName": "Priya",
         "lastName": "Natarajan"
       }
@@ -53,6 +70,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1990-12-19",
         "firstName": "Sam",
         "lastName": "Whitfield"
       }
@@ -64,6 +82,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1977-04-03",
         "firstName": "Hana",
         "lastName": "Kobayashi"
       }
@@ -75,6 +94,7 @@
         "mimeType": "image/png"
       },
       "fields": {
+        "birthday": "1994-08-27",
         "firstName": "Marcus",
         "lastName": "Bell"
       }
@@ -123,7 +143,7 @@
         "fullName": "Maya Elena Reyes",
         "dateOfBirth": "1991-03-14",
         "placeOfBirth": "Aurelia, Utopia",
-        "parentNames": "Rosa María Reyes",
+        "parentNames": "Rosa María Reyes; Carlos Eduardo Reyes",
         "issuingAuthority": "Aurelia Civil Registry, Utopia",
         "issueDate": "1991-03-20"
       },
@@ -154,40 +174,6 @@
           "file": "credit-card-back.jpg",
           "mimeType": "image/jpeg",
           "slot": "credit-card-back-image"
-        }
-      ]
-    },
-    {
-      "kind": "image",
-      "fields": {
-        "fileName": "Sunday dinner at Mom's.jpg",
-        "mimeType": "image/jpeg",
-        "sourceLastModified": "1789952400000",
-        "width": "1536",
-        "height": "1024",
-        "byteLength": "515383"
-      },
-      "attachments": [
-        {
-          "file": "household-family-dinner.jpg",
-          "mimeType": "image/jpeg"
-        }
-      ]
-    },
-    {
-      "kind": "image",
-      "fields": {
-        "fileName": "Waterfront walk with Pepper.jpg",
-        "mimeType": "image/jpeg",
-        "sourceLastModified": "1790460000000",
-        "width": "1536",
-        "height": "1024",
-        "byteLength": "476869"
-      },
-      "attachments": [
-        {
-          "file": "household-family-walk.jpg",
-          "mimeType": "image/jpeg"
         }
       ]
     },
@@ -459,6 +445,7 @@
       "name": "Family",
       "members": [
         "rosa-reyes",
+        "carlos-reyes",
         "daniel-okafor",
         "theo-reyes"
       ]
@@ -482,12 +469,250 @@
               "text": "- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday"
             },
             {
+              "author": "carlos-reyes",
+              "text": "- Carlos: firewood for the patio and I'll carve the turkey"
+            },
+            {
               "author": "daniel-okafor",
               "text": "- Daniel: cider, and I'll set up the long table"
             },
             {
               "author": "theo-reyes",
               "text": "- Theo: pumpkin empanadas and the playlist"
+            }
+          ]
+        }
+      ],
+      "calendars": [
+        {
+          "name": "Family",
+          "description": "Reyes and Okafor family schedule",
+          "color": "teal",
+          "timeZone": "America/Los_Angeles",
+          "events": [
+            {
+              "title": "Sunday dinner at Mom & Dad's",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 0,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "17:30",
+              "endTime": "20:00",
+              "location": "88 Juniper Lane, Cedar Hollow",
+              "notes": "Theo's arroz con pollo; Maya brings flan",
+              "repeat": "weekly"
+            },
+            {
+              "title": "Climbing at Port Alder Gym",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 2,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "18:30",
+              "endTime": "20:00",
+              "location": "Port Alder Climbing Gym",
+              "notes": "Daniel and Sam",
+              "repeat": "weekly"
+            },
+            {
+              "title": "Saturday waterfront ride",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 6,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "08:00",
+              "endTime": "10:00",
+              "location": "Port Alder Waterfront",
+              "notes": "Maya and Marcus group ride",
+              "repeat": "weekly"
+            },
+            {
+              "title": "Pizza night with Hana",
+              "start": {
+                "kind": "offsetDays",
+                "days": -2
+              },
+              "allDay": false,
+              "startTime": "18:30",
+              "endTime": "21:00",
+              "location": "1427 Alder Crest Ave, Apt 3B",
+              "notes": "Homemade dough; Hana bringing salad"
+            },
+            {
+              "title": "Family check-in call",
+              "start": {
+                "kind": "offsetDays",
+                "days": 0
+              },
+              "allDay": false,
+              "startTime": "19:00",
+              "endTime": "19:30",
+              "notes": "Catch up with Mom, Dad, and Theo"
+            },
+            {
+              "title": "Pepper vet checkup",
+              "start": {
+                "kind": "offsetDays",
+                "days": 1
+              },
+              "allDay": false,
+              "startTime": "10:30",
+              "endTime": "11:15",
+              "location": "Alder Creek Animal Hospital",
+              "notes": "Annual checkup with Hana"
+            },
+            {
+              "title": "Porch railing fix with Dad & Sam",
+              "start": {
+                "kind": "offsetDays",
+                "days": 3
+              },
+              "allDay": false,
+              "startTime": "14:00",
+              "endTime": "16:00",
+              "location": "88 Juniper Lane, Cedar Hollow",
+              "notes": "Carlos and Sam measuring cedar rails"
+            },
+            {
+              "title": "Saltgrass Kitchen family supper",
+              "start": {
+                "kind": "monthDay",
+                "day": 5
+              },
+              "allDay": false,
+              "startTime": "18:30",
+              "endTime": "20:30",
+              "location": "Saltgrass Kitchen",
+              "notes": "Theo's tasting menu night"
+            },
+            {
+              "title": "Boatyard open house",
+              "start": {
+                "kind": "monthDay",
+                "day": 11
+              },
+              "allDay": false,
+              "startTime": "11:00",
+              "endTime": "14:00",
+              "location": "Port Alder Boatyard",
+              "notes": "Dad showing the restored wooden skiff"
+            },
+            {
+              "title": "Lake Kestrel cabin weekend",
+              "start": {
+                "kind": "monthDay",
+                "day": 13
+              },
+              "durationDays": 2,
+              "allDay": true,
+              "location": "Lake Kestrel, Cascadia",
+              "notes": "Hana watching Pepper; bring rain shells"
+            },
+            {
+              "title": "Harborlight design showcase",
+              "start": {
+                "kind": "monthDay",
+                "day": 18
+              },
+              "allDay": false,
+              "startTime": "17:00",
+              "endTime": "19:00",
+              "location": "Harborlight Studio",
+              "notes": "Maya presenting onboarding refresh"
+            },
+            {
+              "title": "Family game night",
+              "start": {
+                "kind": "monthDay",
+                "day": 22
+              },
+              "allDay": false,
+              "startTime": "19:00",
+              "endTime": "21:30",
+              "location": "88 Juniper Lane, Cedar Hollow",
+              "notes": "Dominoes and empanadas"
+            },
+            {
+              "title": "Monthly family dinner planning",
+              "start": {
+                "kind": "monthDay",
+                "day": 26
+              },
+              "allDay": false,
+              "startTime": "18:00",
+              "endTime": "19:00",
+              "location": "1427 Alder Crest Ave, Apt 3B",
+              "notes": "Coordinate menus and rides",
+              "repeat": "monthly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Family Photos",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "write"
+        }
+      ],
+      "notes": [],
+      "files": [
+        {
+          "kind": "image",
+          "fields": {
+            "fileName": "Sunday dinner at Mom's.jpg",
+            "mimeType": "image/jpeg",
+            "sourceLastModified": "1789952400000",
+            "width": "1536",
+            "height": "1024",
+            "byteLength": "515383"
+          },
+          "attachments": [
+            {
+              "file": "household-family-dinner.jpg",
+              "mimeType": "image/jpeg"
+            }
+          ]
+        },
+        {
+          "kind": "image",
+          "fields": {
+            "fileName": "Waterfront walk with Pepper.jpg",
+            "mimeType": "image/jpeg",
+            "sourceLastModified": "1790460000000",
+            "width": "1536",
+            "height": "1024",
+            "byteLength": "476869"
+          },
+          "attachments": [
+            {
+              "file": "household-family-walk.jpg",
+              "mimeType": "image/jpeg"
+            }
+          ]
+        },
+        {
+          "kind": "image",
+          "fields": {
+            "fileName": "Porch afternoon at Mom and Dad's.jpg",
+            "mimeType": "image/jpeg",
+            "sourceLastModified": "1790544600000",
+            "width": "1264",
+            "height": "848",
+            "byteLength": "955755"
+          },
+          "attachments": [
+            {
+              "file": "household-family-porch.jpg",
+              "mimeType": "image/jpeg"
             }
           ]
         }
@@ -503,7 +728,7 @@
       "text": "Sunday dinner at Mom's\n- Bring the flan; Theo is making arroz con pollo\n- Pick up Mom's prescription at Juniper Pharmacy\n- Ask Sam about the porch railing (again)"
     },
     {
-      "text": "Gift ideas\n- Theo (June 2): Japanese whetstone set\n- Mom (July 22): framed print of Aurelia harbor\n- Daniel (November 2): new climbing shoes, size 11"
+      "text": "Gift ideas\n- Theo (June 2): Japanese whetstone set\n- Mom (July 22): framed print of Aurelia harbor\n- Dad (October 18): brass marine tide clock\n- Daniel (November 2): new climbing shoes, size 11"
     },
     {
       "text": "Packing list: Lake Kestrel weekend\n- Passport and driver's license\n- Bike helmet, lights, spare tube\n- Rain shells\n- Pepper's food and leash (Hana can keep him if the cabin says no dogs)"

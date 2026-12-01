@@ -15,6 +15,7 @@ export interface SeedContact {
   /** The canon character ID: stable across seed versions. */
   readonly id: string;
   readonly fields: {
+    readonly birthday?: string;
     readonly firstName: string;
     readonly lastName: string;
     readonly nickname?: string;
@@ -54,15 +55,59 @@ export interface SeedFolderGrant {
   readonly access: "read" | "write";
 }
 
+export type SeedCalendarDateSpec =
+  | { readonly kind: "offsetDays"; readonly days: number }
+  | {
+      readonly kind: "monthDay";
+      readonly day: number;
+      readonly monthOffset?: number;
+    }
+  | {
+      readonly kind: "firstWeekdayOfMonth";
+      readonly weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+      readonly monthOffset?: number;
+    };
+
+export interface SeedCalendarEvent {
+  readonly title: string;
+  readonly start: SeedCalendarDateSpec;
+  readonly durationDays?: number;
+  readonly allDay?: boolean;
+  readonly startTime?: string;
+  readonly endTime?: string;
+  readonly location?: string;
+  readonly notes?: string;
+  readonly repeat?: "daily" | "weekdays" | "weekly" | "monthly" | "yearly";
+  readonly repeatInterval?: number;
+}
+
+export interface SeedCalendar {
+  readonly name: string;
+  readonly description?: string;
+  readonly color:
+    | "blue"
+    | "green"
+    | "amber"
+    | "red"
+    | "purple"
+    | "teal"
+    | "pink"
+    | "slate";
+  readonly timeZone: string;
+  readonly events: readonly SeedCalendarEvent[];
+}
+
 /** A folder under the owner's root, and the groups it is shared with. */
 export interface SeedFolder {
   readonly name: string;
   readonly grants: readonly SeedFolderGrant[];
   readonly notes: readonly SeedFolderNote[];
+  readonly files?: readonly SeedFile[];
+  readonly calendars?: readonly SeedCalendar[];
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 5;
+  readonly schemaVersion: 6;
   readonly identitySeedPhrase: string;
   readonly contacts: readonly SeedContact[];
   readonly notes: readonly { readonly text: string }[];

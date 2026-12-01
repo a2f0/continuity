@@ -8,9 +8,9 @@ test("household seed supplies photos, two makes, equipment identifiers, and date
   const assets = loadHouseholdPhotos(world);
   const seed = buildTearleadsSeed(world, assets);
   const expected = buildSeedExpectations(seed);
-  expect(seed.schemaVersion).toBe(5);
-  expect(assets.size).toBe(11);
-  expect(expected.photos).toHaveLength(2);
+  expect(seed.schemaVersion).toBe(6);
+  expect(assets.size).toBe(12);
+  expect(expected.photos).toHaveLength(3);
   expect(expected.tools).toHaveLength(2);
   expect(expected.appliances).toHaveLength(2);
   expect(expected.tools[0]).toMatchObject({
@@ -27,9 +27,15 @@ test("household seed supplies photos, two makes, equipment identifiers, and date
       ),
     ).toHaveLength(1);
   }
-  for (const photo of seed.files.filter((file) => file.kind === "image")) {
+  const photoFiles = [
+    ...seed.files,
+    ...seed.folders.flatMap((folder) => folder.files ?? []),
+  ].filter((file) => file.kind === "image");
+  expect(photoFiles).toHaveLength(3);
+  for (const photo of photoFiles) {
     const { width, byteLength } = photo.fields;
-    expect(Number(width)).toBe(1536);
+    expect(Number(width)).toBeGreaterThanOrEqual(512);
+    expect(Number(width)).toBeLessThanOrEqual(1536);
     expect(Number(byteLength)).toBeGreaterThan(0);
   }
   for (const tracker of [expected.weight, expected.bloodPressure]) {

@@ -161,6 +161,7 @@ describe("shared folders", () => {
     ]);
     expect(validateWorld(readOnly)).toEqual([
       "note thanksgiving: rosa-reyes cannot write in Family",
+      "note thanksgiving: carlos-reyes cannot write in Family",
       "note thanksgiving: daniel-okafor cannot write in Family",
       "note thanksgiving: theo-reyes cannot write in Family",
     ]);
@@ -189,7 +190,7 @@ describe("shared folders", () => {
       validateWorld(
         withFolders([
           family,
-          { ...family, name: "Family", notes: [] },
+          { ...family, name: "Family", notes: [], calendars: [] },
           {
             name: "a/b",
             grants: [],
@@ -201,6 +202,56 @@ describe("shared folders", () => {
       'note ID "gift-ideas" is used more than once',
       'folder name "a/b" is not a plain name',
       "the folder Family is listed more than once",
+    ]);
+  });
+
+  test("validate folder photos and shared calendars", () => {
+    expect(
+      validateWorld(
+        withFolders([
+          {
+            name: "Album A",
+            grants: [],
+            notes: [],
+            photos: ["family-dinner", "family-dinner", "missing-photo"],
+          },
+          {
+            name: "Album B",
+            grants: [],
+            notes: [],
+            photos: ["family-dinner"],
+            calendars: [
+              {
+                id: "bad-cal",
+                name: " ",
+                color: "magenta" as "blue",
+                timeZone: "Not/A_Zone",
+                events: [
+                  {
+                    title: "",
+                    start: { kind: "monthDay", day: 31 },
+                    allDay: false,
+                    startTime: "18:00",
+                    endTime: "17:00",
+                    repeatInterval: 2,
+                  },
+                ],
+              },
+            ],
+          },
+        ]),
+      ),
+    ).toEqual([
+      "photo family-dinner is placed in more than one folder",
+      "folder Album A references unknown household photo missing-photo",
+      "folder Album A lists photo family-dinner more than once",
+      "folder Album B calendar bad-cal has no name",
+      "folder Album B calendar bad-cal has an unknown color magenta",
+      "folder Album B calendar bad-cal has an invalid timeZone Not/A_Zone",
+      "calendar bad-cal event 0 has no title",
+      "calendar bad-cal event 0 monthDay must be an integer between 1 and 28",
+      "calendar bad-cal event 0 endTime precedes startTime",
+      "calendar bad-cal event 0 sets repeatInterval without repeat",
     ]);
   });
 });

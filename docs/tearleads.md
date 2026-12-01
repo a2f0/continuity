@@ -11,7 +11,12 @@ attachments.
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
 `packages/app/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `5`; consumers must reject unsupported versions.
+- `schemaVersion`: currently `6`; consumers must reject unsupported versions.
+  Version 6 adds contact `birthday` fields, folder `files` (used for the shared
+  `Family Photos` album container), and folder `calendars` with relative date
+  schedules (`offsetDays`, `monthDay`, `firstWeekdayOfMonth`) so tearleads
+  resolves a populated `Family` calendar relative to the seed date without
+  putting a clock in `genesis/`.
   Version 5 renamed `birth_certificate`'s `dateIssued` field to `issueDate` to
   match tearleads' normalized date keys. Version 4 added `folders`, passcode
   files with attribute rows, and attachment `avatar` flags, which a version 3
@@ -19,12 +24,13 @@ attachments.
 - `identitySeedPhrase`: the BIP39 phrase of the fixture account tearleads'
   screenshot run seeds and signs in as. It comes from `canon/device/device.ts`.
   Version 3 dropped version 2's backup `password`.
-- `contacts`: the owner's address book as `firstName`, `lastName`, and
-  `nickname` fields, with an `avatar` attachment for the `contact-avatar` slot.
-  Each contact's `id` is its canon character ID, stable across versions.
+- `contacts`: the owner's address book as `firstName`, `lastName`, `birthday`,
+  and `nickname` fields, with an `avatar` attachment for the `contact-avatar`
+  slot. Each contact's `id` is its canon character ID, stable across versions.
 - `notes`: the owner's notes.
-- `files`: wallet documents, family photos, two Alderforge tools, two Hearthmere
-  appliances, Maya's weight and blood pressure trackers, and her passcodes.
+- `files`: wallet documents, two Alderforge tools, two Hearthmere appliances,
+  Maya's weight and blood pressure trackers, and her passcodes (family photos
+  live in the `Family Photos` folder container).
   Tracker `rows` are first-class row fields; weights carry their own units and
   every measurement has an explicit time zone. Passcode fields are tearleads'
   `title`, `username`, `password`, `url`, `notes`, and comma-joined `tags`,
@@ -33,16 +39,19 @@ attachments.
 - `groups`: organization groups, each a `name` and the contact `id`s of its
   `members`. One group exists per label in the device's `tearleads.groups`,
   holding everyone saved with that label; today that is `Family` with Maya's
-  mother, husband, and brother. tearleads gives each member an account, adds
-  them to the owner's roster, and then to the group.
+  mother Rosa, father Carlos, husband Daniel, and brother Theo. tearleads gives
+  each member an account, adds them to the owner's roster, and then to the
+  group.
 - `folders`: folders tearleads creates under the owner's root, from
   `tearleads.folders` in `canon/device/folders.ts`. Each `grants` a group
-  `read` or `write` access and holds `notes`. A note's `text` is the owner's;
-  each of its `additions` is a line a group member (by contact `id`) appends
-  as themselves, in order, so the note has several authors. Today a `Family`
-  folder that the Family group can write holds Maya's Thanksgiving plan, with
-  a line each from Rosa, Daniel, and Theo. Canon validation lets only members
-  of a group that can write add to a folder's notes.
+  `read` or `write` access and holds `notes`, optional `files`, and optional
+  `calendars`. A note's `text` is the owner's; each of its `additions` is a
+  line a group member (by contact `id`) appends as themselves, in order, so the
+  note has several authors. Today a `Family` folder that the Family group can
+  write holds Maya's Thanksgiving plan (with a line each from Rosa, Carlos,
+  Daniel, and Theo) and the shared `Family` calendar, while a `Family Photos`
+  album folder holds the three family photos. Canon validation lets only
+  members of a group that can write add to a folder's notes.
 
 | Kind | Attachment slots |
 | --- | --- |

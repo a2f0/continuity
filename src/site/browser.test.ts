@@ -258,7 +258,7 @@ test("all gallery content and downloads work with JavaScript disabled", async ()
     false,
   );
   try {
-    expect(await page.locator(".person").count()).toBe(8);
+    expect(await page.locator(".person").count()).toBe(9);
     expect(await page.locator("#files a[download]").count()).toBeGreaterThan(
       50,
     );

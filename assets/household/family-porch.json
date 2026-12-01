@@ -1,0 +1,14 @@
+{
+  "model": "antigravity-image-gen",
+  "prompt": "Use case: photorealistic-natural. Asset type: fictional family photo in a personal photo library. Reference images in order: Carlos Reyes, Rosa Reyes, Maya Reyes, Daniel Okafor, Theo Reyes; all five are AI-generated fictional people. Create one candid landscape photograph of these five adults relaxing together on the wooden front porch of Rosa and Carlos's cedar-shingled Pacific Northwest home in Cedar Hollow in September 2026. Preserve each reference face faithfully: Carlos 64 with short wavy salt-and-pepper hair and trimmed mustache in a forest green overshirt, Rosa 63 with glasses and silver-streaked hair in a low bun wearing a cardigan, Maya 35 with long dark wavy hair, Daniel 36 with glasses and short beard, Theo 30 with short dark fade and light stubble. They sit and stand closely together on porch chairs and steps holding mugs of coffee and tea, smiling naturally at the camera with lush evergreens and autumn light in the background. Soft overcast afternoon daylight, real skin and fabric texture, believable hands, ordinary lived-in home, authentic family snapshot with all five faces clearly visible. No other people, text, watermarks, collage, illustration, waxy skin, or real-world brand logos. Landscape 3:2 composition.",
+  "generatedOn": "2026-12-01",
+  "imageSha256": "0665285e76b5790c4bc75fc6ae60259edfca0ab4804b4b433d7f797df214528f",
+  "promptSha256": "60d42d4fc29b861cbca43cf45ced9096c59eb77ab028dd9ba971f4554e50b2a8",
+  "references": {
+    "carlos-reyes": "510f4ed831fc77b97b39750b7c8a00dc81263fadc88a094904655269b9a78c4f",
+    "rosa-reyes": "8074d4b6d090d310addd69b12ba5c1d361dd9dd311eedbc6109804b3b20855d1",
+    "maya-reyes": "9b4d2e3f8fea7e36661c9efa1f255368b6ce4e3f1f02fde31a3f71b1f156cbc5",
+    "daniel-okafor": "6832d0fe72dec3af667bc0a02b0395c3beba14f0396e7990cff21b5dce6f01b9",
+    "theo-reyes": "f642b6da0bc6210237a1a898c9437b128465b476d0496214f5406885736747ce"
+  }
+}

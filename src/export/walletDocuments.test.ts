@@ -13,7 +13,7 @@ test("birth certificates derive identity and parent names from canon", () => {
     fullName: "Maya Elena Reyes",
     dateOfBirth: "1991-03-14",
     placeOfBirth: "Aurelia, Utopia",
-    parentNames: "Rosa María Reyes",
+    parentNames: "Rosa María Reyes; Carlos Eduardo Reyes",
     issuingAuthority: "Aurelia Civil Registry, Utopia",
     issueDate: "1991-03-20",
   });
@@ -32,7 +32,7 @@ test("birth certificates derive identity and parent names from canon", () => {
     buildTearleadsSeed(renamed, loadHouseholdPhotos(world)).files.find(
       (file) => file.kind === "birth_certificate",
     )?.fields ?? {};
-  expect(parentNames).toBe("Rosalind Reyes");
+  expect(parentNames).toBe("Rosalind Reyes; Carlos Eduardo Reyes");
 });
 
 test("credit cards export fields and both attachment slots used by Tearleads", () => {

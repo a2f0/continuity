@@ -14,12 +14,19 @@ import {
 } from "../canon/documentFields";
 import type { Passcode, World } from "../canon/types";
 import {
+  familyPhotoFile,
   type HouseholdExpectations,
   type HouseholdPhotoMetadata,
   householdExpectations,
   householdFiles,
 } from "./householdSeed";
-import type { SeedFile, SeedFolder, SeedGroup, SeedSpec } from "./seedTypes";
+import type {
+  SeedCalendar,
+  SeedFile,
+  SeedFolder,
+  SeedGroup,
+  SeedSpec,
+} from "./seedTypes";
 
 interface PasscodeExpectation {
   readonly title: string;
@@ -35,15 +42,30 @@ interface FolderNoteExpectation {
   readonly authors: readonly string[];
 }
 
+interface FolderFileExpectation {
+  readonly kind: string;
+  readonly title: string;
+  readonly imageCount: number;
+}
+
+interface FolderCalendarExpectation {
+  readonly name: string;
+  readonly color: SeedCalendar["color"];
+  readonly timeZone: string;
+  readonly eventTitles: readonly string[];
+}
+
 interface FolderExpectation {
   readonly name: string;
   readonly grants: SeedFolder["grants"];
   readonly notes: readonly FolderNoteExpectation[];
+  readonly files?: readonly FolderFileExpectation[];
+  readonly calendars?: readonly FolderCalendarExpectation[];
 }
 
 /** Strings tearleads' screenshot run asserts on after loading the seed. */
 export interface SeedExpectations extends HouseholdExpectations {
-  readonly schemaVersion: 5;
+  readonly schemaVersion: 6;
   /** Each group with its members' roster names in place of contact IDs. */
   readonly groups: readonly SeedGroup[];
   readonly passcodes: readonly PasscodeExpectation[];
@@ -178,15 +200,36 @@ function passcodeFile(passcode: Passcode): SeedFile {
   };
 }
 
-function sharedFolders(world: World): SeedFolder[] {
-  return world.device.tearleads.folders.map((folder) => ({
-    name: folder.name,
-    grants: folder.grants,
-    notes: folder.notes.map((note) => ({
-      text: resolveNoteText(world, note),
-      additions: note.additions,
-    })),
-  }));
+function sharedFolders(
+  world: World,
+  photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
+): SeedFolder[] {
+  const photosById = new Map(
+    world.device.household.photos.map((photo) => [photo.id, photo]),
+  );
+  return world.device.tearleads.folders.map((folder) => {
+    const files = (folder.photos ?? []).map((photoId) => {
+      const photo = photosById.get(photoId);
+      if (!photo)
+        throw new Error(
+          `Unknown household photo in folder ${folder.name}: ${photoId}`,
+        );
+      return familyPhotoFile(photo, photos);
+    });
+    const calendars: SeedCalendar[] = (folder.calendars ?? []).map(
+      ({ id: _id, ...calendar }) => calendar,
+    );
+    return {
+      name: folder.name,
+      grants: folder.grants,
+      notes: folder.notes.map((note) => ({
+        text: resolveNoteText(world, note),
+        additions: note.additions,
+      })),
+      ...(files.length ? { files } : {}),
+      ...(calendars.length ? { calendars } : {}),
+    };
+  });
 }
 
 /** One group per configured label, holding everyone saved with it. */
@@ -207,7 +250,7 @@ export function buildTearleadsSeed(
 ): SeedSpec {
   const { device } = world;
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     contacts: device.addressBook.map((entry) => {
       const character = findCharacter(world, entry.character);
       return {
@@ -217,6 +260,7 @@ export function buildTearleadsSeed(
           mimeType: "image/png",
         },
         fields: {
+          birthday: character.birthDate,
           firstName: firstName(character),
           lastName: character.name.family,
           ...(entry.nickname ? { nickname: entry.nickname } : {}),
@@ -229,9 +273,45 @@ export function buildTearleadsSeed(
       ...world.device.passcodes.map(passcodeFile),
     ],
     groups: organizationGroups(world),
-    folders: sharedFolders(world),
+    folders: sharedFolders(world, photos),
     identitySeedPhrase: device.tearleads.identitySeedPhrase,
     notes: device.notes.map((note) => ({ text: resolveNoteText(world, note) })),
+  };
+}
+
+function folderExpectation(
+  folder: SeedFolder,
+  rosterName: (id: string) => string,
+): FolderExpectation {
+  return {
+    name: folder.name,
+    grants: folder.grants,
+    notes: folder.notes.map((note) => ({
+      title: note.text.split("\n")[0] ?? "",
+      text: [note.text, ...note.additions.map(({ text }) => text)].join("\n"),
+      authors: note.additions.map(({ author }) => rosterName(author)),
+    })),
+    ...(folder.files?.length
+      ? {
+          files: folder.files.map(
+            ({ kind, fields: { fileName, title }, attachments }) => ({
+              kind,
+              title: fileName ?? title ?? "",
+              imageCount: attachments.length,
+            }),
+          ),
+        }
+      : {}),
+    ...(folder.calendars?.length
+      ? {
+          calendars: folder.calendars.map((calendar) => ({
+            name: calendar.name,
+            color: calendar.color,
+            timeZone: calendar.timeZone,
+            eventTitles: calendar.events.map(({ title }) => title),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -278,8 +358,8 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
     return `${member.fields.firstName} ${member.fields.lastName}`;
   };
   return {
-    schemaVersion: 5,
-    ...householdExpectations(seed.files),
+    schemaVersion: 6,
+    ...householdExpectations(seed.files, seed.folders),
     groups: seed.groups.map((group) => ({
       name: group.name,
       members: group.members.map(rosterName),
@@ -290,15 +370,9 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
         const { title = "" } = fields;
         return { title, fields, attributeCount: rows?.length ?? 0 };
       }),
-    folders: seed.folders.map((folder) => ({
-      name: folder.name,
-      grants: folder.grants,
-      notes: folder.notes.map((note) => ({
-        title: note.text.split("\n")[0] ?? "",
-        text: [note.text, ...note.additions.map(({ text }) => text)].join("\n"),
-        authors: note.additions.map(({ author }) => rosterName(author)),
-      })),
-    })),
+    folders: seed.folders.map((folder) =>
+      folderExpectation(folder, rosterName),
+    ),
     ...(birthCertificate ? { birthCertificate } : {}),
     ...(creditCard ? { creditCard } : {}),
     contact: {

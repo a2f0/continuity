@@ -37,11 +37,12 @@ export const mayaReyes: Character = {
     organization: "Harborlight Studio",
     department: "Design",
   },
-  bio: "Born in Aurelia, Utopia, Maya moved to Port Alder at seven with her mother Rosa and baby brother Theo, and keeps her Utopian passport alongside her Cascadia license. She studied design at Cascadia State University, where she met Sam Whitfield, and has spent six years at Harborlight Studio, now reporting to Priya Natarajan. She married Daniel Okafor in 2019; they share apartment 3B on Alder Crest Avenue with Pepper, a border collie mix whose vet, Hana Kobayashi, lives across the hall. Saturday mornings she rides with Marcus Bell. She wears contact lenses, so her license carries a corrective-lens restriction.",
+  bio: "Born in Aurelia, Utopia, Maya moved to Port Alder at seven with her parents Rosa and Carlos and baby brother Theo, and keeps her Utopian passport alongside her Cascadia license. She studied design at Cascadia State University, where she met Sam Whitfield, and has spent six years at Harborlight Studio, now reporting to Priya Natarajan. She married Daniel Okafor in 2019; they share apartment 3B on Alder Crest Avenue with Pepper, a border collie mix whose vet, Hana Kobayashi, lives across the hall. Saturday mornings she rides with Marcus Bell. She wears contact lenses, so her license carries a corrective-lens restriction.",
   signature: { font: "la-belle-aurore", text: "Maya E. Reyes" },
   relationships: [
     { to: "daniel-okafor", kind: "spouse" },
     { to: "rosa-reyes", kind: "parent" },
+    { to: "carlos-reyes", kind: "parent" },
     { to: "theo-reyes", kind: "sibling" },
     { to: "priya-natarajan", kind: "manager" },
     { to: "sam-whitfield", kind: "friend" },
