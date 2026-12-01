@@ -11,9 +11,16 @@ describe("buildTearleadsSeed", () => {
   test("seeds the owner's address book, notes, and wallet", () => {
     expect(seed.contacts).toHaveLength(world.device.addressBook.length);
     expect(seed.contacts[0]?.fields).toEqual({
+      birthday: "1963-07-22",
       firstName: "Rosa",
       lastName: "Reyes",
       nickname: "Mom",
+    });
+    expect(seed.contacts[1]?.fields).toEqual({
+      birthday: "1961-10-18",
+      firstName: "Carlos",
+      lastName: "Reyes",
+      nickname: "Dad",
     });
     expect(seed.notes).toHaveLength(world.device.notes.length);
     expect(seed.files.map((file) => file.kind)).toEqual([
@@ -21,8 +28,6 @@ describe("buildTearleadsSeed", () => {
       "passport",
       "birth_certificate",
       "credit_card",
-      "image",
-      "image",
       "tool",
       "tool",
       "appliance",
@@ -80,17 +85,28 @@ describe("buildTearleadsSeed", () => {
     expect(Object.keys(garage?.fields ?? {})).not.toContain("username");
   });
 
-  test("shares the Family folder with its group for writing", () => {
-    expect(seed.folders).toHaveLength(1);
-    const [family] = seed.folders;
+  test("shares the Family folder and Family Photos album with the Family group", () => {
+    expect(seed.folders).toHaveLength(2);
+    const [family, album] = seed.folders;
     expect(family?.name).toBe("Family");
     expect(family?.grants).toEqual([{ group: "Family", access: "write" }]);
     const [note] = family?.notes ?? [];
     expect(note?.text.split("\n")[0]).toBe("Thanksgiving at Mom's");
     expect(note?.additions.map(({ author }) => author)).toEqual([
       "rosa-reyes",
+      "carlos-reyes",
       "daniel-okafor",
       "theo-reyes",
+    ]);
+    expect(family?.calendars).toHaveLength(1);
+    expect(family?.calendars?.[0]?.name).toBe("Family");
+    expect(family?.calendars?.[0]?.events.length).toBeGreaterThanOrEqual(10);
+    expect(album?.name).toBe("Family Photos");
+    expect(album?.grants).toEqual([{ group: "Family", access: "write" }]);
+    expect(album?.files?.map(({ fields: { fileName } }) => fileName)).toEqual([
+      "Sunday dinner at Mom's.jpg",
+      "Waterfront walk with Pepper.jpg",
+      "Porch afternoon at Mom and Dad's.jpg",
     ]);
   });
 
@@ -117,7 +133,7 @@ describe("buildTearleadsSeed", () => {
       fullName: "Maya Elena Reyes",
       issueDate: "1991-03-20",
       issuingAuthority: "Aurelia Civil Registry, Utopia",
-      parentNames: "Rosa María Reyes",
+      parentNames: "Rosa María Reyes; Carlos Eduardo Reyes",
       placeOfBirth: "Aurelia, Utopia",
     });
     expect(birthCertificate?.attachments[0]?.slot).toBe(
@@ -129,7 +145,7 @@ describe("buildTearleadsSeed", () => {
     expect(seed.groups).toEqual([
       {
         name: "Family",
-        members: ["rosa-reyes", "daniel-okafor", "theo-reyes"],
+        members: ["rosa-reyes", "carlos-reyes", "daniel-okafor", "theo-reyes"],
       },
     ]);
     const ids = seed.contacts.map((contact) => contact.id);
@@ -161,6 +177,7 @@ describe("buildTearleadsSeed", () => {
     const gifts = seed.notes.find((note) => note.text.startsWith("Gift ideas"));
     expect(gifts?.text).toContain("Theo (June 2)");
     expect(gifts?.text).toContain("Mom (July 22)");
+    expect(gifts?.text).toContain("Dad (October 18)");
   });
 
   test("derives the strings the screenshot run asserts on", () => {
@@ -176,11 +193,11 @@ describe("buildTearleadsSeed", () => {
       folders,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(5);
+    expect(schemaVersion).toBe(6);
     expect(groups).toEqual([
       {
         name: "Family",
-        members: ["Rosa Reyes", "Daniel Okafor", "Theo Reyes"],
+        members: ["Rosa Reyes", "Carlos Reyes", "Daniel Okafor", "Theo Reyes"],
       },
     ]);
     expect(passcodes.map(({ title }) => title)).toEqual(
@@ -201,10 +218,49 @@ describe("buildTearleadsSeed", () => {
               "Thursday, November 26. Dinner at 4.",
               "- Maya: flan and the folding chairs",
               "- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday",
+              "- Carlos: firewood for the patio and I'll carve the turkey",
               "- Daniel: cider, and I'll set up the long table",
               "- Theo: pumpkin empanadas and the playlist",
             ].join("\n"),
-            authors: ["Rosa Reyes", "Daniel Okafor", "Theo Reyes"],
+            authors: [
+              "Rosa Reyes",
+              "Carlos Reyes",
+              "Daniel Okafor",
+              "Theo Reyes",
+            ],
+          },
+        ],
+        calendars: [
+          {
+            name: "Family",
+            color: "teal",
+            timeZone: "America/Los_Angeles",
+            eventTitles:
+              seed.folders[0]?.calendars?.[0]?.events.map(
+                ({ title }) => title,
+              ) ?? [],
+          },
+        ],
+      },
+      {
+        name: "Family Photos",
+        grants: [{ group: "Family", access: "write" }],
+        notes: [],
+        files: [
+          {
+            kind: "image",
+            title: "Sunday dinner at Mom's.jpg",
+            imageCount: 1,
+          },
+          {
+            kind: "image",
+            title: "Waterfront walk with Pepper.jpg",
+            imageCount: 1,
+          },
+          {
+            kind: "image",
+            title: "Porch afternoon at Mom and Dad's.jpg",
+            imageCount: 1,
           },
         ],
       },
@@ -218,7 +274,10 @@ describe("buildTearleadsSeed", () => {
       "household-refrigerator.jpg",
     ]);
     expect(photos.some((photo) => "avatar" in photo)).toBe(false);
-    expect(photos).toHaveLength(2);
+    expect(photos).toHaveLength(3);
+    expect(photos.every((photo) => photo.folder === "Family Photos")).toBe(
+      true,
+    );
     expect(tools).toHaveLength(2);
     expect(appliances).toHaveLength(2);
     expect(weight.rowCount).toBe(6);

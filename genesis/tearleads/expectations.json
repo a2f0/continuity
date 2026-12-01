@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "photos": [
     {
       "title": "Sunday dinner at Mom's.jpg",
@@ -11,7 +11,8 @@
         "width": "1536",
         "height": "1024",
         "byteLength": "515383"
-      }
+      },
+      "folder": "Family Photos"
     },
     {
       "title": "Waterfront walk with Pepper.jpg",
@@ -23,7 +24,21 @@
         "width": "1536",
         "height": "1024",
         "byteLength": "476869"
-      }
+      },
+      "folder": "Family Photos"
+    },
+    {
+      "title": "Porch afternoon at Mom and Dad's.jpg",
+      "imageCount": 1,
+      "fields": {
+        "fileName": "Porch afternoon at Mom and Dad's.jpg",
+        "mimeType": "image/jpeg",
+        "sourceLastModified": "1790544600000",
+        "width": "1264",
+        "height": "848",
+        "byteLength": "955755"
+      },
+      "folder": "Family Photos"
     }
   ],
   "tools": [
@@ -169,6 +184,7 @@
       "name": "Family",
       "members": [
         "Rosa Reyes",
+        "Carlos Reyes",
         "Daniel Okafor",
         "Theo Reyes"
       ]
@@ -249,12 +265,62 @@
       "notes": [
         {
           "title": "Thanksgiving at Mom's",
-          "text": "Thanksgiving at Mom's\nThursday, November 26. Dinner at 4.\n- Maya: flan and the folding chairs\n- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday\n- Daniel: cider, and I'll set up the long table\n- Theo: pumpkin empanadas and the playlist",
+          "text": "Thanksgiving at Mom's\nThursday, November 26. Dinner at 4.\n- Maya: flan and the folding chairs\n- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday\n- Carlos: firewood for the patio and I'll carve the turkey\n- Daniel: cider, and I'll set up the long table\n- Theo: pumpkin empanadas and the playlist",
           "authors": [
             "Rosa Reyes",
+            "Carlos Reyes",
             "Daniel Okafor",
             "Theo Reyes"
           ]
+        }
+      ],
+      "calendars": [
+        {
+          "name": "Family",
+          "color": "teal",
+          "timeZone": "America/Los_Angeles",
+          "eventTitles": [
+            "Sunday dinner at Mom & Dad's",
+            "Climbing at Port Alder Gym",
+            "Saturday waterfront ride",
+            "Pizza night with Hana",
+            "Family check-in call",
+            "Pepper vet checkup",
+            "Porch railing fix with Dad & Sam",
+            "Saltgrass Kitchen family supper",
+            "Boatyard open house",
+            "Lake Kestrel cabin weekend",
+            "Harborlight design showcase",
+            "Family game night",
+            "Monthly family dinner planning"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Family Photos",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "write"
+        }
+      ],
+      "notes": [],
+      "files": [
+        {
+          "kind": "image",
+          "title": "Sunday dinner at Mom's.jpg",
+          "imageCount": 1
+        },
+        {
+          "kind": "image",
+          "title": "Waterfront walk with Pepper.jpg",
+          "imageCount": 1
+        },
+        {
+          "kind": "image",
+          "title": "Porch afternoon at Mom and Dad's.jpg",
+          "imageCount": 1
         }
       ]
     }

@@ -71,9 +71,9 @@ The JPEGs and CSV are drop-in replacements for tearleads' private
 
 The device owner is Maya Reyes, a product designer in Port Alder, in the
 fictional state of Cascadia. Her address book holds her mother Rosa ("Mom"),
-husband Daniel, brother Theo, manager Priya, friends Sam and Marcus, and
-neighbor Hana. See [docs/canon.md](docs/canon.md) for how the canon is modeled
-and maintained.
+father Carlos ("Dad"), husband Daniel, brother Theo, manager Priya, friends Sam
+and Marcus, and neighbor Hana. See [docs/canon.md](docs/canon.md) for how the
+canon is modeled and maintained.
 
 ## Fiction, not forgery
 

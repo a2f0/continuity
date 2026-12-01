@@ -42,7 +42,7 @@
         "organization": "Harborlight Studio",
         "department": "Design"
       },
-      "bio": "Born in Aurelia, Utopia, Maya moved to Port Alder at seven with her mother Rosa and baby brother Theo, and keeps her Utopian passport alongside her Cascadia license. She studied design at Cascadia State University, where she met Sam Whitfield, and has spent six years at Harborlight Studio, now reporting to Priya Natarajan. She married Daniel Okafor in 2019; they share apartment 3B on Alder Crest Avenue with Pepper, a border collie mix whose vet, Hana Kobayashi, lives across the hall. Saturday mornings she rides with Marcus Bell. She wears contact lenses, so her license carries a corrective-lens restriction.",
+      "bio": "Born in Aurelia, Utopia, Maya moved to Port Alder at seven with her parents Rosa and Carlos and baby brother Theo, and keeps her Utopian passport alongside her Cascadia license. She studied design at Cascadia State University, where she met Sam Whitfield, and has spent six years at Harborlight Studio, now reporting to Priya Natarajan. She married Daniel Okafor in 2019; they share apartment 3B on Alder Crest Avenue with Pepper, a border collie mix whose vet, Hana Kobayashi, lives across the hall. Saturday mornings she rides with Marcus Bell. She wears contact lenses, so her license carries a corrective-lens restriction.",
       "relationships": [
         {
           "to": "daniel-okafor",
@@ -50,6 +50,10 @@
         },
         {
           "to": "rosa-reyes",
+          "kind": "parent"
+        },
+        {
+          "to": "carlos-reyes",
           "kind": "parent"
         },
         {
@@ -89,7 +93,7 @@
           "fullName": "Maya Elena Reyes",
           "dateOfBirth": "1991-03-14",
           "placeOfBirth": "Aurelia, Utopia",
-          "parentNames": "Rosa María Reyes",
+          "parentNames": "Rosa María Reyes; Carlos Eduardo Reyes",
           "issuingAuthority": "Aurelia Civil Registry, Utopia",
           "issueDate": "1991-03-20"
         },
@@ -257,8 +261,12 @@
           "address": "rosa.reyes@inbox.example"
         }
       ],
-      "bio": "Rosa emigrated from Aurelia, Utopia, in 1998 with her children Maya and Theo, and worked twenty-five years as a pediatric nurse at Cedar Hollow Community Hospital before retiring in 2024. She hosts Sunday dinner most weeks, still keeps a landline, and renews her Utopian passport so she can visit her sister in Aurelia.",
+      "bio": "Rosa emigrated from Aurelia, Utopia, in 1998 with her husband Carlos and children Maya and Theo, and worked twenty-five years as a pediatric nurse at Cedar Hollow Community Hospital before retiring in 2024. She and Carlos host Sunday dinner most weeks, still keep a landline, and renew their Utopian passports so they can visit her sister in Aurelia.",
       "relationships": [
+        {
+          "to": "carlos-reyes",
+          "kind": "spouse"
+        },
         {
           "to": "maya-reyes",
           "kind": "child"
@@ -307,6 +315,90 @@
       }
     },
     {
+      "id": "carlos-reyes",
+      "name": {
+        "given": "Carlos",
+        "middle": "Eduardo",
+        "family": "Reyes"
+      },
+      "sex": "M",
+      "pronouns": "he/him",
+      "birthDate": "1961-10-18",
+      "birthPlace": "Aurelia, Utopia",
+      "address": {
+        "street": "88 Juniper Lane",
+        "city": "Cedar Hollow",
+        "region": "CS",
+        "postalCode": "98432",
+        "country": "USA"
+      },
+      "phones": [
+        {
+          "label": "mobile",
+          "number": "(360) 555-0121"
+        }
+      ],
+      "emails": [
+        {
+          "label": "personal",
+          "address": "carlos.reyes@inbox.example"
+        }
+      ],
+      "occupation": {
+        "title": "Marine Electrician",
+        "organization": "Port Alder Boatyard"
+      },
+      "bio": "Carlos grew up in Aurelia, Utopia, where he met Rosa and worked on harbor ferries before moving the family to Cascadia in 1998. He has wired fishing boats and wooden skiffs at Port Alder Boatyard for twenty-five years, keeps an orderly workshop behind the house on Juniper Lane, and has been waiting patiently for Sam Whitfield to help replace the porch railing.",
+      "relationships": [
+        {
+          "to": "rosa-reyes",
+          "kind": "spouse"
+        },
+        {
+          "to": "maya-reyes",
+          "kind": "child"
+        },
+        {
+          "to": "theo-reyes",
+          "kind": "child"
+        }
+      ],
+      "age": 64,
+      "displayName": "Carlos Reyes",
+      "legalName": "Carlos Eduardo Reyes",
+      "appearance": {
+        "description": "Latino man with warm tan skin weathered by outdoor work, short wavy salt-and-pepper hair combed neatly to the side, a trimmed salt-and-pepper mustache, warm brown eyes with crow's feet, an easy closed-mouth smile, wearing a forest green collared overshirt over a heather gray crewneck tee",
+        "eyes": "BRO",
+        "hair": "GRY",
+        "heightCm": 176,
+        "weightKg": 81
+      },
+      "documents": {
+        "driversLicense": {
+          "jurisdiction": "cascadia",
+          "number": "R384-6192-7740",
+          "class": "C",
+          "issued": "2024-09-12",
+          "documentDiscriminator": "2409124829CS3",
+          "donor": true,
+          "expires": "2032-10-18"
+        },
+        "passport": {
+          "issuer": "utopia",
+          "number": "UD2948163",
+          "issued": "2022-04-15",
+          "expires": "2032-04-14"
+        }
+      },
+      "portrait": "photo",
+      "files": {
+        "avatar": "avatars/carlos-reyes.png",
+        "driversLicenseFront": "documents/carlos-reyes/drivers-license-front.jpg",
+        "driversLicenseBack": "documents/carlos-reyes/drivers-license-back.jpg",
+        "passport": "documents/carlos-reyes/passport.jpg"
+      }
+    },
+    {
       "id": "theo-reyes",
       "name": {
         "given": "Teodoro",
@@ -346,6 +438,10 @@
       "relationships": [
         {
           "to": "rosa-reyes",
+          "kind": "parent"
+        },
+        {
+          "to": "carlos-reyes",
           "kind": "parent"
         },
         {

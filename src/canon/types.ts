@@ -268,11 +268,79 @@ export interface FolderGrant {
   readonly access: FolderAccess;
 }
 
+export type CalendarColor =
+  | "blue"
+  | "green"
+  | "amber"
+  | "red"
+  | "purple"
+  | "teal"
+  | "pink"
+  | "slate";
+
+export type CalendarRepeat =
+  | "daily"
+  | "weekdays"
+  | "weekly"
+  | "monthly"
+  | "yearly";
+
+/**
+ * A date resolved relative to the day the seed runs, so the calendar's current
+ * month is always populated without putting a real clock in `genesis/`.
+ */
+export type CalendarDateSpec =
+  | { readonly kind: "offsetDays"; readonly days: number }
+  | {
+      readonly kind: "monthDay";
+      /** Day of the month, 1..28 so every month holds it without clamping. */
+      readonly day: number;
+      readonly monthOffset?: number;
+    }
+  | {
+      readonly kind: "firstWeekdayOfMonth";
+      /** 0 = Sunday .. 6 = Saturday. */
+      readonly weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+      readonly monthOffset?: number;
+    };
+
+export interface CalendarEvent {
+  readonly title: string;
+  readonly start: CalendarDateSpec;
+  /** Additional days past the start date; omitted or 0 is a single-day event. */
+  readonly durationDays?: number;
+  readonly allDay?: boolean;
+  /** 24-hour HH:MM when `allDay` is false. */
+  readonly startTime?: string;
+  /** 24-hour HH:MM when `allDay` is false. */
+  readonly endTime?: string;
+  readonly location?: string;
+  readonly notes?: string;
+  readonly repeat?: CalendarRepeat;
+  readonly repeatInterval?: number;
+}
+
+/** A shared calendar document with relative event schedules. */
+export interface SharedCalendar {
+  /** Stable kebab-case ID. */
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  readonly color: CalendarColor;
+  /** IANA time zone identifier, e.g. "America/Los_Angeles". */
+  readonly timeZone: string;
+  readonly events: readonly CalendarEvent[];
+}
+
 /** A folder under the owner's root, opened to device groups. */
 export interface SharedFolder {
   readonly name: string;
   readonly grants: readonly FolderGrant[];
   readonly notes: readonly SharedNote[];
+  /** Household photo IDs stored inside this folder container. */
+  readonly photos?: readonly string[];
+  /** Calendar documents stored inside this folder container. */
+  readonly calendars?: readonly SharedCalendar[];
 }
 
 /** A password-manager entry on the owner's device. */

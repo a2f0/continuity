@@ -40,6 +40,7 @@ export const theoReyes: Character = {
   signature: { font: "homemade-apple", text: "Theo Reyes" },
   relationships: [
     { to: "rosa-reyes", kind: "parent" },
+    { to: "carlos-reyes", kind: "parent" },
     { to: "maya-reyes", kind: "sibling" },
   ],
   documents: {

@@ -15,6 +15,18 @@ export const household: Household = {
       characters: ["maya-reyes", "daniel-okafor"],
       capturedAt: "2026-09-26T15:00:00-07:00",
     },
+    {
+      id: "family-porch",
+      fileName: "Porch afternoon at Mom and Dad's.jpg",
+      characters: [
+        "carlos-reyes",
+        "rosa-reyes",
+        "maya-reyes",
+        "daniel-okafor",
+        "theo-reyes",
+      ],
+      capturedAt: "2026-09-27T14:30:00-07:00",
+    },
   ],
   equipment: [
     {

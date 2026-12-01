@@ -31,6 +31,7 @@ export const notes: readonly Note[] = [
         "Gift ideas",
         `- Theo (${formatMonthDay(character("theo-reyes").birthDate)}): Japanese whetstone set`,
         `- Mom (${formatMonthDay(character("rosa-reyes").birthDate)}): framed print of Aurelia harbor`,
+        `- Dad (${formatMonthDay(character("carlos-reyes").birthDate)}): brass marine tide clock`,
         `- Daniel (${formatMonthDay(character("daniel-okafor").birthDate)}): new climbing shoes, size 11`,
       ].join("\n"),
   },
