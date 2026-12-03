@@ -5,6 +5,18 @@ import { googleContactsCsv } from "./googleContactsCsv";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
 import { addressBookVcard } from "./vcard";
 
+const recordTitles: Readonly<Record<string, string>> = {
+  insurance_policy: "Cedar Hollow Mutual Home Insurance",
+  blood_pressure: "Dad's Blood Pressure",
+  todo_list: "Porch railing",
+};
+const rosterNames: Readonly<Record<string, string>> = {
+  "rosa-reyes": "Rosa Reyes",
+  "carlos-reyes": "Carlos Reyes",
+  "daniel-okafor": "Daniel Okafor",
+  "theo-reyes": "Theo Reyes",
+};
+
 describe("buildTearleadsSeed", () => {
   const seed = buildTearleadsSeed(world, loadHouseholdPhotos(world));
 
@@ -97,6 +109,21 @@ describe("buildTearleadsSeed", () => {
       "carlos-reyes",
       "daniel-okafor",
       "theo-reyes",
+    ]);
+    // The records several members add to: a policy's fields, then two
+    // documents' rows.
+    expect(
+      family?.files?.map(({ kind, additions }) => [
+        kind,
+        additions?.map(({ author }) => author),
+      ]),
+    ).toEqual([
+      ["insurance_policy", ["rosa-reyes", "carlos-reyes", "daniel-okafor"]],
+      ["blood_pressure", ["carlos-reyes", "rosa-reyes", "carlos-reyes"]],
+      [
+        "todo_list",
+        ["carlos-reyes", "rosa-reyes", "daniel-okafor", "theo-reyes"],
+      ],
     ]);
     expect(family?.calendars).toHaveLength(1);
     expect(family?.calendars?.[0]?.name).toBe("Family");
@@ -193,7 +220,7 @@ describe("buildTearleadsSeed", () => {
       folders,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(6);
+    expect(schemaVersion).toBe(7);
     expect(groups).toEqual([
       {
         name: "Family",
@@ -230,6 +257,17 @@ describe("buildTearleadsSeed", () => {
             ],
           },
         ],
+        files: (seed.folders[0]?.files ?? []).map((file) => ({
+          kind: file.kind,
+          title: recordTitles[file.kind] ?? "",
+          imageCount: 0,
+          fields: file.fields,
+          ...(file.rows ? { rows: file.rows } : {}),
+          additions: (file.additions ?? []).map((addition) => ({
+            ...addition,
+            author: rosterNames[addition.author] ?? "",
+          })),
+        })),
         calendars: [
           {
             name: "Family",

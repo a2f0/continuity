@@ -49,6 +49,21 @@ export interface SeedFolderNote {
   readonly additions: readonly SeedNoteAddition[];
 }
 
+/** What a group member changes in a folder file under their own account. */
+export interface SeedFileAddition {
+  /** The member's contact ID. */
+  readonly author: string;
+  /** Structured fields the member sets. */
+  readonly fields?: Readonly<Record<string, string>>;
+  /** Rows the member appends, in order. */
+  readonly rows?: readonly Readonly<Record<string, string>>[];
+}
+
+/** A folder file: the owner writes it, then each addition follows. */
+export interface SeedFolderFile extends SeedFile {
+  readonly additions?: readonly SeedFileAddition[];
+}
+
 /** A group's access to a folder, by the group's name. */
 export interface SeedFolderGrant {
   readonly group: string;
@@ -102,12 +117,12 @@ export interface SeedFolder {
   readonly name: string;
   readonly grants: readonly SeedFolderGrant[];
   readonly notes: readonly SeedFolderNote[];
-  readonly files?: readonly SeedFile[];
+  readonly files?: readonly SeedFolderFile[];
   readonly calendars?: readonly SeedCalendar[];
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 6;
+  readonly schemaVersion: 7;
   readonly identitySeedPhrase: string;
   readonly contacts: readonly SeedContact[];
   readonly notes: readonly { readonly text: string }[];

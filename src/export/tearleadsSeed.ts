@@ -23,10 +23,13 @@ import {
 import type {
   SeedCalendar,
   SeedFile,
+  SeedFileAddition,
   SeedFolder,
+  SeedFolderFile,
   SeedGroup,
   SeedSpec,
 } from "./seedTypes";
+import { folderFileTitle, sharedRecordFile } from "./sharedRecords";
 
 interface PasscodeExpectation {
   readonly title: string;
@@ -46,6 +49,13 @@ interface FolderFileExpectation {
   readonly kind: string;
   readonly title: string;
   readonly imageCount: number;
+  /**
+   * For a file members add to: the owner's fields and rows, then what each
+   * member changes, in order, with roster names in place of contact IDs.
+   */
+  readonly fields?: Readonly<Record<string, string>>;
+  readonly rows?: readonly Readonly<Record<string, string>>[];
+  readonly additions?: readonly SeedFileAddition[];
 }
 
 interface FolderCalendarExpectation {
@@ -65,7 +75,7 @@ interface FolderExpectation {
 
 /** Strings tearleads' screenshot run asserts on after loading the seed. */
 export interface SeedExpectations extends HouseholdExpectations {
-  readonly schemaVersion: 6;
+  readonly schemaVersion: 7;
   /** Each group with its members' roster names in place of contact IDs. */
   readonly groups: readonly SeedGroup[];
   readonly passcodes: readonly PasscodeExpectation[];
@@ -208,7 +218,7 @@ function sharedFolders(
     world.device.household.photos.map((photo) => [photo.id, photo]),
   );
   return world.device.tearleads.folders.map((folder) => {
-    const files = (folder.photos ?? []).map((photoId) => {
+    const files: SeedFolderFile[] = (folder.photos ?? []).map((photoId) => {
       const photo = photosById.get(photoId);
       if (!photo)
         throw new Error(
@@ -216,6 +226,7 @@ function sharedFolders(
         );
       return familyPhotoFile(photo, photos);
     });
+    files.push(...(folder.records ?? []).map(sharedRecordFile));
     const calendars: SeedCalendar[] = (folder.calendars ?? []).map(
       ({ id: _id, ...calendar }) => calendar,
     );
@@ -250,7 +261,7 @@ export function buildTearleadsSeed(
 ): SeedSpec {
   const { device } = world;
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     contacts: device.addressBook.map((entry) => {
       const character = findCharacter(world, entry.character);
       return {
@@ -293,13 +304,21 @@ function folderExpectation(
     })),
     ...(folder.files?.length
       ? {
-          files: folder.files.map(
-            ({ kind, fields: { fileName, title }, attachments }) => ({
-              kind,
-              title: fileName ?? title ?? "",
-              imageCount: attachments.length,
-            }),
-          ),
+          files: folder.files.map((file) => ({
+            kind: file.kind,
+            title: folderFileTitle(file),
+            imageCount: file.attachments.length,
+            ...(file.additions
+              ? {
+                  fields: file.fields,
+                  ...(file.rows ? { rows: file.rows } : {}),
+                  additions: file.additions.map((addition) => ({
+                    ...addition,
+                    author: rosterName(addition.author),
+                  })),
+                }
+              : {}),
+          })),
         }
       : {}),
     ...(folder.calendars?.length
@@ -358,7 +377,7 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
     return `${member.fields.firstName} ${member.fields.lastName}`;
   };
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     ...householdExpectations(seed.files, seed.folders),
     groups: seed.groups.map((group) => ({
       name: group.name,
