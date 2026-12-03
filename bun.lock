@@ -5,7 +5,7 @@
     "": {
       "name": "@a2f0/continuity",
       "devDependencies": {
-        "@a2f0/agent-tool": "0.1.83",
+        "@a2f0/agent-tool": "0.1.87",
         "@a2f0/ct-client": "0.1.6",
         "@biomejs/biome": "2.6.4",
         "@commitlint/cli": "21.2.4",
@@ -27,7 +27,7 @@
     },
   },
   "packages": {
-    "@a2f0/agent-tool": ["@a2f0/agent-tool@0.1.83", "", { "dependencies": { "@resvg/resvg-wasm": "2.6.2" }, "bin": { "agent-tool": "src/index.ts" } }, "sha512-Xcp+W+R1NxaW66+PXqpvPl8LzDqZEAJ9rMKpmmoPzCa9DuGJGETdQSOVaj2V8hoF8yzdei5I/RtTbWw13oA+oA=="],
+    "@a2f0/agent-tool": ["@a2f0/agent-tool@0.1.87", "", { "dependencies": { "@resvg/resvg-wasm": "2.6.2" }, "bin": { "agent-tool": "src/index.ts" } }, "sha512-+kqXYFr1sFhZou2QxizkU0VK2Smm3asDCoQEZYiKsv2IJLZ+hqOa9cyQV/zfX7KX2tW8vRcyaEZF3v5gXnci0w=="],
 
     "@a2f0/ct-client": ["@a2f0/ct-client@0.1.6", "", {}, "sha512-DlDg2DKCilbrX5jIh3D+jctG66+xwpjnead8L4YY3jnIVFZ4fOBHbpJk7yY9KFBcuhNAy9UhvbgmHJgI97dI4w=="],
 
