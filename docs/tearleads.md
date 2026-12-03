@@ -75,7 +75,9 @@ attachments.
   completion is attributed to whoever wrote its `completedAt`, so a member
   completes only items they add. Canon validation keeps each record to its
   kind's fields and cells (`src/canon/validation/records.ts`), and rejects an
-  addition that changes nothing or repeats a row.
+  addition that changes nothing or repeats a row. The owner sets the fields
+  tearleads titles a record from, and no addition changes them, so the title
+  in `expectations.json` holds once every addition is in.
 
 | Kind | Attachment slots |
 | --- | --- |

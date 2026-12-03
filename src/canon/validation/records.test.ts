@@ -147,20 +147,27 @@ test("an insurance policy keeps a known type, real dates in order, and a fiction
             {
               author: "rosa-reyes",
               fields: {
-                effectiveDate: "2026-07-01",
-                expirationDate: "2026-06-30",
+                effectiveDate: "July 1",
                 agentPhone: "(360) 867-5309",
               },
             },
-            { author: "carlos-reyes", fields: { effectiveDate: "July 1" } },
+            // A later value does not excuse the one it replaces: the seed
+            // still writes both.
+            {
+              author: "carlos-reyes",
+              fields: {
+                effectiveDate: "2026-07-01",
+                agentPhone: "(360) 555-0164",
+              },
+            },
           ],
         },
       ]),
     ),
   ).toEqual([
     "record home-insurance has an unknown policyType pet",
-    "record home-insurance effectiveDate July 1 is not a calendar date",
-    'record home-insurance agentPhone (360) 867-5309 must be "(NPA) 555-01XX" (reserved for fiction)',
+    "record home-insurance addition by rosa-reyes effectiveDate July 1 is not a calendar date",
+    'record home-insurance addition by rosa-reyes agentPhone (360) 867-5309 must be "(NPA) 555-01XX" (reserved for fiction)',
   ]);
   expect(
     validateWorld(
@@ -168,18 +175,58 @@ test("an insurance policy keeps a known type, real dates in order, and a fiction
         {
           ...policy,
           additions: [
+            { author: "rosa-reyes", fields: { effectiveDate: "2026-07-01" } },
             {
-              author: "rosa-reyes",
-              fields: {
-                effectiveDate: "2026-07-01",
-                expirationDate: "2026-06-30",
-              },
+              author: "carlos-reyes",
+              fields: { expirationDate: "2026-06-30" },
             },
           ],
         },
       ]),
     ),
   ).toEqual(["record home-insurance expires before it takes effect"]);
+});
+
+test("the owner sets what titles a record, and no addition changes it", () => {
+  expect(
+    validateWorld(
+      withRecords([
+        {
+          ...policy,
+          fields: { insurer: "Cedar Hollow Mutual" },
+          additions: [
+            { author: "rosa-reyes", fields: { policyType: "home" } },
+            { author: "carlos-reyes", fields: { insurer: "Juniper Mutual" } },
+          ],
+        },
+        {
+          ...todo,
+          additions: [
+            { author: "theo-reyes", fields: { listName: "Porch" } },
+            { author: "rosa-reyes", fields: {}, rows: [{ text: "Stain" }] },
+          ],
+        },
+      ]),
+    ),
+  ).toEqual([
+    "record home-insurance needs the owner to set policyType",
+    "record home-insurance addition by rosa-reyes changes policyType, which titles the record",
+    "record home-insurance addition by carlos-reyes changes insurer, which titles the record",
+    "record porch addition by theo-reyes changes listName, which titles the record",
+    "record porch addition by rosa-reyes lists no fields; leave fields out",
+  ]);
+});
+
+test("a to-do list holds no more items than tearleads' order keys reach", () => {
+  const rows = Array.from({ length: 62 }, (_, index) => ({
+    text: `Item ${index}`,
+  }));
+  expect(validateWorld(withRecords([{ ...todo, rows }]))).toEqual([
+    "record porch has more than 61 items",
+  ]);
+  expect(
+    validateWorld(withRecords([{ ...todo, rows: rows.slice(0, 61) }])),
+  ).toEqual([]);
 });
 
 test("readings are dated once each, not in the future, with plausible values", () => {
