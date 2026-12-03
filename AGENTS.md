@@ -95,12 +95,22 @@ directly; it starts a server.
 
 ## Binary files
 
-Binary files are allowed only where `binaries.allow` in `agent-tool.json` lists
-them: fonts under `assets/fonts/`, portraits under `assets/portraits/`,
-household JPEGs under `assets/household/`, and images under `genesis/`, each at
-most 3 MiB (`bun run lint:binary-files`). The push gate's binary guard reads the
-same list. Regenerating images adds to history, so avoid churning renders
-without a reason.
+Binary files are allowed only at the paths `binaries.allow` in
+`agent-tool.json` lists, each at most 3 MiB (`bun run lint:binary-files`):
+
+- `assets/fonts/*/*.ttf`: vendored fonts, one folder per family.
+- `assets/portraits/*.jpg`: one portrait per character.
+- `assets/household/*.jpg`: family and equipment photos.
+- `genesis/avatars/*.png`, `genesis/documents/*/*.jpg`, and
+  `genesis/tearleads/*.{jpg,png}`: rendered output.
+
+agent-tool's binary guard, in the push gate and CI, reads that list from the
+commit a change starts from, never from the change itself, so a change cannot
+allow its own binaries. Add a path only when the user names it, and ship that
+addition in its own PR before the files it allows. When the guard refuses a
+binary, stop and ask the user; never widen the list to get past it.
+Regenerating images adds to history, so avoid churning renders without a
+reason.
 
 ## State machines
 

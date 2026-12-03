@@ -4,9 +4,10 @@ import { resolve } from "node:path";
 
 // Binary files belong here, unlike in tearleads, but only where they are
 // expected: vendored fonts, portraits, and generated genesis output. Each must
-// match a `binaries.allow` glob in agent-tool.json, which the push gate's
-// binary guard reads too, and stay small enough to keep clones and history
-// light.
+// match a `binaries.allow` glob in agent-tool.json and stay small enough to
+// keep clones and history light. agent-tool's own binary guard reads that list
+// from the commit a change starts from instead, so a change cannot allow its
+// own binaries there.
 //
 //   bun run lint:binary-files            check every tracked file as checked out
 //   bun run lint:binary-files --staged   check the staged version of staged

@@ -23,13 +23,16 @@ pre-push hook refuses stale copies.
 and must match it byte for byte; change what a push runs in the `pushGate`
 section of `agent-tool.json` instead. The gate checks installed hooks, managed
 skills and harness rules, branch names, commit attribution, and binary paths
-(the `binaries.allow` globs) for exactly the pushed commits, then runs the
-static `check:fast` steps except the managed-skill check, which the guards
-already run, and the push-gate check. Tests, canon and genesis checks, and the
-gallery build run in CI. `bun run agent-tool runs list` shows each push's step
-timings. `bun run lint:push-gate`, part of `check:fast`, fails when the hook
-differs from the generated one or a declared step reaches a test runner, a
-build, or an install.
+for exactly the pushed commits, then runs the static `check:fast` steps except
+the managed-skill check, which the guards already run, and the push-gate check.
+Binary paths are judged by the `binaries.allow` committed where the pushed
+branch meets `main`, never by the pushed commits' own copy, so a branch cannot
+allow its own binaries ([binary files](../AGENTS.md#binary-files)). Tests,
+canon and genesis checks, and the gallery build run in CI.
+`bun run agent-tool runs list` shows each push's step timings.
+`bun run lint:push-gate`, part of `check:fast`, fails when the hook differs
+from the generated one or a declared step reaches a test runner, a build, or an
+install.
 
 Branch names use the same Conventional Commits types and 50-character limit as
 commit headers, with `main` exempt. `bun run lint:branch-name <name>` validates
@@ -50,12 +53,15 @@ Inspect reports with `bun run agent-tool runs list` and logs with
 
 CI runs on every pull request and on every push to `main`: `Lint` runs
 `check:fast`, and `Verify` runs tests, canon, genesis, and the gallery build on
-Linux and macOS. The required `CI gate` job passes only when both succeed.
+Linux and macOS. The required `CI gate` job passes only when both succeed. On a
+pull request, `Lint` also runs `agent-tool checks binaries` on the PR's changes
+against the allowlist committed on the base branch.
 
-`scripts/checks/` holds project-owned checks: binary location and 3 MiB limits,
-project skill mirror consistency, and the CI gate's required job names. These
-policies remain local while branch validation, hook installation, generic CI
-result evaluation, and command receipts come from the exact agent-tool pin.
+`scripts/checks/` holds project-owned checks: binary location against the
+checked-out `binaries.allow` and the 3 MiB limit, project skill mirror
+consistency, and the CI gate's required job names. These policies remain local
+while branch validation, hook installation, generic CI result evaluation, and
+command receipts come from the exact agent-tool pin.
 Keep public package command names stable and update all callers when moving
 internal scripts. Application commands remain in `src/` by domain.
 
