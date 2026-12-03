@@ -107,10 +107,12 @@
   },
   "binaries": {
     "allow": [
-      "assets/fonts/**/*.ttf",
-      "assets/portraits/**/*.{jpg,png}",
-      "assets/household/**/*.jpg",
-      "genesis/**/*.{jpg,png}"
+      "assets/fonts/*/*.ttf",
+      "assets/portraits/*.jpg",
+      "assets/household/*.jpg",
+      "genesis/avatars/*.png",
+      "genesis/documents/*/*.jpg",
+      "genesis/tearleads/*.{jpg,png}"
     ]
   },
   "commits": {

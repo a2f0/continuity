@@ -22,6 +22,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The binary check below reads the merge commit's first parent.
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Set up Bun and ShellCheck
@@ -41,6 +43,14 @@ jobs:
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: bun run lint:branch-name "$BRANCH_NAME"
+
+      # On a pull request the checkout is GitHub's merge commit, whose first
+      # parent is the base branch tip. This judges exactly the PR's binaries by
+      # the allowlist committed on the base, which the PR cannot widen for
+      # itself; fetch-depth 2 makes that parent available.
+      - name: Check binaries against the base allowlist
+        if: github.event_name == 'pull_request'
+        run: bun run agent-tool checks binaries --range HEAD^1..HEAD
 
       - name: Run static checks
         run: bun run check:fast
