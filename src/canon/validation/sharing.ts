@@ -10,6 +10,7 @@ import type {
   World,
 } from "../types";
 import { duplicates } from "./identifiers";
+import { checkFolderRecords } from "./records";
 
 const FOLDER_ACCESS: readonly FolderAccess[] = ["read", "write"];
 const CALENDAR_COLORS: ReadonlySet<string> = new Set<CalendarColor>([
@@ -242,7 +243,7 @@ export function checkPasscodes(world: World): string[] {
   ];
 }
 
-/** Who may add to a folder's notes: members of groups that can write. */
+/** Who may add to a folder's notes and records: members of groups that can write. */
 function folderWriters(world: World, folder: SharedFolder): Set<string> {
   const groups = new Set(
     folder.grants
@@ -305,6 +306,7 @@ function checkFolder(world: World, folder: SharedFolder): string[] {
     ...duplicates(calendars.map((calendar) => calendar.name)).map(
       (name) => `${where} lists calendar ${name} more than once`,
     ),
+    ...checkFolderRecords(folder, writers, world.asOf),
   );
   return problems;
 }
@@ -322,6 +324,11 @@ export function checkFolders(world: World): string[] {
     ...duplicates(allFolderPhotos).map(
       (photoId) => `photo ${photoId} is placed in more than one folder`,
     ),
+    ...duplicates(
+      folders.flatMap((folder) =>
+        (folder.records ?? []).map((record) => record.id),
+      ),
+    ).map((id) => `record ID "${id}" is used more than once`),
     ...folders.flatMap((folder) => checkFolder(world, folder)),
   ];
 }

@@ -11,8 +11,12 @@ attachments.
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
 `packages/app/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `6`; consumers must reject unsupported versions.
-  Version 6 adds contact `birthday` fields, folder `files` (used for the shared
+- `schemaVersion`: currently `7`; consumers must reject unsupported versions.
+  Version 7 adds `additions` to folder `files`: the fields a group member
+  sets and the rows they append under their own account, so a record, a
+  tracker, and a to-do list each have several authors, as folder notes do. A
+  version 6 consumer would write those files without their members' parts.
+  Version 6 added contact `birthday` fields, folder `files` (used for the shared
   `Family Photos` album container), and folder `calendars` with relative date
   schedules (`offsetDays`, `monthDay`, `firstWeekdayOfMonth`) so tearleads
   resolves a populated `Family` calendar relative to the seed date without
@@ -53,6 +57,26 @@ attachments.
   album folder holds the three family photos. Canon validation lets only
   members of a group that can write add to a folder's notes.
 
+  A folder file may also carry `additions`, from the folder's `records` in
+  canon. The owner writes the file's `fields` and `rows`; each addition then
+  names a member (by contact `id`) and the `fields` they set, the `rows` they
+  append, or both, applied in order. A member may add more than once. The
+  `Family` folder holds three such records, each for a different structure:
+
+  | Kind | Members add | Shows in tearleads |
+  | --- | --- | --- |
+  | `insurance_policy` | Fields: the policy number, agent, and dates | Who last set each field |
+  | `blood_pressure` | Rows: Carlos's readings | Who created and set each reading |
+  | `todo_list` | Rows: each person's items, some completed | Who completed each item |
+
+  To-do rows carry tearleads' `text`, an optional `completedAt` timestamp and
+  `notes`, and an `order` cell: tearleads' base-62 order key, one digit per
+  item, numbered through the owner's rows and then each addition's. An item's
+  completion is attributed to whoever wrote its `completedAt`, so a member
+  completes only items they add. Canon validation keeps each record to its
+  kind's fields and cells (`src/canon/validation/records.ts`), and rejects an
+  addition that changes nothing or repeats a row.
+
 | Kind | Attachment slots |
 | --- | --- |
 | `drivers_license` | `front`, `back` (resolved by the seeder) |
@@ -83,7 +107,10 @@ members' roster names (`firstName lastName`). Optional wallet kinds are
 omitted when the device does not select them. Each passcode lists its title,
 fields, and attribute count; each tool and appliance names its `avatar` file;
 and each folder lists its grants and, per note, its title, the full text once
-every addition is in, and the roster names of the members who add to it.
+every addition is in, and the roster names of the members who add to it. A
+folder file lists its kind, the title tearleads derives for it, and its image
+count; one that members add to also lists the owner's `fields` and `rows` and
+its `additions`, with roster names in place of contact IDs.
 
 ## Household photos and checks
 

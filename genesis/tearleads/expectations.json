@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "photos": [
     {
       "title": "Sunday dinner at Mom's.jpg",
@@ -271,6 +271,169 @@
             "Carlos Reyes",
             "Daniel Okafor",
             "Theo Reyes"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "kind": "insurance_policy",
+          "title": "Cedar Hollow Mutual Home Insurance",
+          "imageCount": 0,
+          "fields": {
+            "policyType": "home",
+            "insurer": "Cedar Hollow Mutual",
+            "insured": "88 Juniper Lane, Cedar Hollow"
+          },
+          "additions": [
+            {
+              "author": "Rosa Reyes",
+              "fields": {
+                "policyNumber": "CHM-HO-2291-0457",
+                "policyholder": "Rosa and Carlos Reyes"
+              }
+            },
+            {
+              "author": "Carlos Reyes",
+              "fields": {
+                "agentName": "Lena Whitlock",
+                "agentPhone": "(360) 555-0164"
+              }
+            },
+            {
+              "author": "Daniel Okafor",
+              "fields": {
+                "effectiveDate": "2026-07-01",
+                "expirationDate": "2027-06-30"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "blood_pressure",
+          "title": "Dad's Blood Pressure",
+          "imageCount": 0,
+          "fields": {
+            "trackerName": "Dad's Blood Pressure"
+          },
+          "rows": [
+            {
+              "measuredAt": "2026-09-08T10:15:00-07:00",
+              "systolic": "138",
+              "diastolic": "86",
+              "pulse": "74",
+              "notes": "Clinic checkup"
+            }
+          ],
+          "additions": [
+            {
+              "author": "Carlos Reyes",
+              "rows": [
+                {
+                  "measuredAt": "2026-09-12T07:10:00-07:00",
+                  "systolic": "134",
+                  "diastolic": "84",
+                  "pulse": "72",
+                  "notes": "Before coffee"
+                },
+                {
+                  "measuredAt": "2026-09-19T07:05:00-07:00",
+                  "systolic": "131",
+                  "diastolic": "82",
+                  "pulse": "70",
+                  "notes": "After the morning walk"
+                }
+              ]
+            },
+            {
+              "author": "Rosa Reyes",
+              "rows": [
+                {
+                  "measuredAt": "2026-09-24T20:30:00-07:00",
+                  "systolic": "129",
+                  "diastolic": "81",
+                  "pulse": "69",
+                  "notes": "Evening, seated five minutes"
+                }
+              ]
+            },
+            {
+              "author": "Carlos Reyes",
+              "rows": [
+                {
+                  "measuredAt": "2026-09-29T07:15:00-07:00",
+                  "systolic": "127",
+                  "diastolic": "80",
+                  "pulse": "68",
+                  "notes": "Before coffee"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "todo_list",
+          "title": "Porch railing",
+          "imageCount": 0,
+          "fields": {
+            "listName": "Porch railing",
+            "description": "New cedar rails for the porch at Mom and Dad's"
+          },
+          "rows": [
+            {
+              "text": "Order cedar rails from Rowan Hardware",
+              "completedAt": "2026-09-21T12:40:00-07:00",
+              "order": "1"
+            },
+            {
+              "text": "Book Sam for the install weekend",
+              "order": "2"
+            }
+          ],
+          "additions": [
+            {
+              "author": "Carlos Reyes",
+              "rows": [
+                {
+                  "text": "Measure the old railing",
+                  "completedAt": "2026-09-19T16:20:00-07:00",
+                  "order": "3"
+                },
+                {
+                  "text": "Pull the old rails and posts",
+                  "order": "4"
+                }
+              ]
+            },
+            {
+              "author": "Rosa Reyes",
+              "rows": [
+                {
+                  "text": "Pick the stain color",
+                  "completedAt": "2026-09-23T11:05:00-07:00",
+                  "notes": "Harbor gray, to match the shutters",
+                  "order": "5"
+                }
+              ]
+            },
+            {
+              "author": "Daniel Okafor",
+              "rows": [
+                {
+                  "text": "Borrow the miter saw from Sam",
+                  "completedAt": "2026-09-27T09:30:00-07:00",
+                  "order": "6"
+                }
+              ]
+            },
+            {
+              "author": "Theo Reyes",
+              "rows": [
+                {
+                  "text": "Sand and stain the new rails",
+                  "order": "7"
+                }
+              ]
+            }
           ]
         }
       ],

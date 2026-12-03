@@ -332,11 +332,44 @@ export interface SharedCalendar {
   readonly events: readonly CalendarEvent[];
 }
 
+/** The structured tearleads document kinds a shared record can be. */
+export type SharedRecordKind =
+  | "insurance_policy"
+  | "blood_pressure"
+  | "todo_list";
+
+/** What a group member changes in a shared record under their own account. */
+export interface RecordAddition {
+  /** The character who makes it: a member of a group that can write. */
+  readonly author: string;
+  /** Fields the member sets, by tearleads' field names. */
+  readonly fields?: Readonly<Record<string, string>>;
+  /** Rows the member appends, in order. */
+  readonly rows?: readonly Readonly<Record<string, string>>[];
+}
+
+/**
+ * A structured document in a shared folder. The owner writes `fields` and
+ * `rows`, then each addition follows in order, so its fields and rows have
+ * several authors. `src/canon/validation/records.ts` lists each kind's fields
+ * and row cells.
+ */
+export interface SharedRecord {
+  /** Stable kebab-case ID. */
+  readonly id: string;
+  readonly kind: SharedRecordKind;
+  readonly fields: Readonly<Record<string, string>>;
+  readonly rows?: readonly Readonly<Record<string, string>>[];
+  readonly additions: readonly RecordAddition[];
+}
+
 /** A folder under the owner's root, opened to device groups. */
 export interface SharedFolder {
   readonly name: string;
   readonly grants: readonly FolderGrant[];
   readonly notes: readonly SharedNote[];
+  /** Structured documents group members add to. */
+  readonly records?: readonly SharedRecord[];
   /** Household photo IDs stored inside this folder container. */
   readonly photos?: readonly string[];
   /** Calendar documents stored inside this folder container. */

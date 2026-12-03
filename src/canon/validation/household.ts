@@ -65,24 +65,40 @@ function checkMeasurements({ weight, bloodPressure }: Household): string[] {
       problems.push("household: invalid weight reading");
   }
   for (const row of bloodPressure) {
-    if (
-      ![row.systolic, row.diastolic, row.pulse].every(
-        (value) =>
-          /^\d+$/u.test(value) && Number(value) >= 1 && Number(value) <= 400,
-      ) ||
-      Number(row.systolic) <= Number(row.diastolic)
-    )
+    if (!isBloodPressureReading(row))
       problems.push("household: invalid blood pressure reading");
   }
   return problems;
 }
 
+/** Whole numbers in a plausible range, with systolic above diastolic. */
+export function isBloodPressureReading(row: {
+  readonly systolic?: string | undefined;
+  readonly diastolic?: string | undefined;
+  readonly pulse?: string | undefined;
+}): boolean {
+  return (
+    [row.systolic, row.diastolic, row.pulse].every(
+      (value) =>
+        value !== undefined &&
+        /^\d+$/u.test(value) &&
+        Number(value) >= 1 &&
+        Number(value) <= 400,
+    ) && Number(row.systolic) > Number(row.diastolic)
+  );
+}
+
+/** A calendar date and wall-clock time with an explicit UTC offset. */
+export function isOffsetTimestamp(value: string): boolean {
+  return (
+    isIsoDate(value.slice(0, 10)) &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/u.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+
 function checkDate(value: string, asOf: string, problems: string[]): void {
-  if (
-    !isIsoDate(value.slice(0, 10)) ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/u.test(value) ||
-    !Number.isFinite(Date.parse(value))
-  )
+  if (!isOffsetTimestamp(value))
     problems.push(`household: invalid timestamp ${value}`);
   if (value.slice(0, 10) > asOf) {
     problems.push(`household: future timestamp ${value}`);

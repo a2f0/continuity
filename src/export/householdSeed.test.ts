@@ -8,7 +8,7 @@ test("household seed supplies photos, two makes, equipment identifiers, and date
   const assets = loadHouseholdPhotos(world);
   const seed = buildTearleadsSeed(world, assets);
   const expected = buildSeedExpectations(seed);
-  expect(seed.schemaVersion).toBe(6);
+  expect(seed.schemaVersion).toBe(7);
   expect(assets.size).toBe(12);
   expect(expected.photos).toHaveLength(3);
   expect(expected.tools).toHaveLength(2);

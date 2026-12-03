@@ -157,7 +157,11 @@ describe("shared folders", () => {
 
   test("let only members of a writing group add to a note", () => {
     const readOnly = withFolders([
-      { ...family, grants: [{ group: "Family", access: "read" }] },
+      {
+        ...family,
+        grants: [{ group: "Family", access: "read" }],
+        records: [],
+      },
     ]);
     expect(validateWorld(readOnly)).toEqual([
       "note thanksgiving: rosa-reyes cannot write in Family",
@@ -190,7 +194,7 @@ describe("shared folders", () => {
       validateWorld(
         withFolders([
           family,
-          { ...family, name: "Family", notes: [], calendars: [] },
+          { ...family, name: "Family", notes: [], calendars: [], records: [] },
           {
             name: "a/b",
             grants: [],

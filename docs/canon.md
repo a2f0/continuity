@@ -14,7 +14,7 @@ it, and `bun run canon:check` enforces its continuity rules.
 | `canon/device/device.ts` | The owner, address book, wallet, and tearleads identity |
 | `canon/device/notes.ts` | The owner's notes |
 | `canon/device/passcodes.ts` | The owner's passcodes |
-| `canon/device/folders.ts` | Folders shared with groups, and their notes |
+| `canon/device/folders.ts` | Folders shared with groups, and their notes, records, and calendars |
 
 The schema lives in `src/canon/types.ts`. Canon stores facts, and
 `src/canon/derive.ts` computes everything that follows from them:
@@ -76,7 +76,11 @@ the portrait stale.
 
 Edit `canon/device/device.ts`, `notes.ts`, `passcodes.ts`, or `folders.ts`.
 Passcode IDs and titles are unique, and only members of a group a folder
-grants `write` may add to its notes. The first note, and
+grants `write` may add to its notes and records. A record is a structured
+tearleads document (an insurance policy, a blood pressure tracker, or a to-do
+list) whose owner sets `fields` and `rows` and whose `additions` are the
+fields and rows each member adds after; `src/canon/validation/records.ts`
+lists each kind's fields and cells. The first note, and
 the first address book entry without a nickname, are the ones tearleads'
 screenshot run asserts on; `genesis/tearleads/expectations.json` records them,
 so tearleads can read them instead of hard-coding strings.
