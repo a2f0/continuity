@@ -3,6 +3,7 @@ import { folders } from "./folders";
 import { household } from "./household";
 import { notes } from "./notes";
 import { passcodes } from "./passcodes";
+import { pdfs } from "./pdfs";
 
 // Maya's phone: what a fresh tearleads install is seeded with.
 export const device: Device = {
@@ -28,5 +29,6 @@ export const device: Device = {
   ],
   notes,
   passcodes,
+  pdfs,
   wallet: ["drivers_license", "passport", "birth_certificate", "credit_card"],
 };

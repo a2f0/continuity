@@ -568,3 +568,41 @@ footer {
 .household-item figcaption {
   font-size: 0.85rem;
 }
+.pdf-section {
+  margin-top: 3rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--line);
+}
+.subsection-title {
+  font-family: "Plex Serif", serif;
+  font-size: 1.45rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.4rem;
+}
+.pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.5rem;
+}
+.pdf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+}
+.pdf-card h4 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.pdf-actions {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.88rem;
+}

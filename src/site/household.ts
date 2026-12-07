@@ -1,4 +1,5 @@
 import { assetUrl, escapeHtml as e } from "./html";
+import { pdfDocuments } from "./pdfs";
 import type { Gallery } from "./types";
 
 export function householdGallery(gallery: Gallery): string {
@@ -29,5 +30,5 @@ export function householdGallery(gallery: Gallery): string {
       return `<article class="household-item"><h3>${e(title)}</h3>${serialNumber ? `<p>Serial: ${e(serialNumber)}</p>` : ""}${images}</article>`;
     })
     .join("");
-  return `<section id="household" aria-labelledby="household-title"><div class="section-heading"><h2 id="household-title">Family and home.</h2><p>Fictional family photos and household inventory.</p></div><div class="household-grid">${cards}</div></section>`;
+  return `<section id="household" aria-labelledby="household-title"><div class="section-heading"><h2 id="household-title">Family and home.</h2><p>Fictional family photos, household inventory, statements, and filings.</p></div><div class="household-grid">${cards}</div>${pdfDocuments(gallery)}</section>`;
 }

@@ -42,6 +42,19 @@ describe("asset gallery", () => {
     expect(html).toContain("Circular Saw Alderforge AF-CS165</h3>");
     expect(html).toContain("Washing Machine Hearthmere HM-W8</h3>");
   });
+
+  test("lists every seeded PDF with a download link", () => {
+    const pdfFiles = gallery.seedFiles.filter((file) => file.kind === "pdf");
+    expect(pdfFiles.length).toBeGreaterThanOrEqual(3);
+    for (const file of pdfFiles) {
+      const attachment = file.attachments[0];
+      if (!attachment) throw new Error("Missing PDF attachment");
+      const { fileName } = file.fields;
+      const url = assetUrl(`tearleads/${attachment.file}`);
+      expect(html).toContain(`href="${url}" download`);
+      expect(html).toContain(`<h4>${fileName}</h4>`);
+    }
+  });
   test("counts every rendered document image", () => {
     const count = gallery.assets.filter((asset) =>
       asset.path.startsWith("documents/"),

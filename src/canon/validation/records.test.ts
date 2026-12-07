@@ -15,9 +15,10 @@ function withRecords(
     ...world,
     device: {
       ...world.device,
+      pdfs: [],
       tearleads: {
         ...world.device.tearleads,
-        folders: [{ ...family, notes: [], ...folder, records }],
+        folders: [{ ...family, notes: [], pdfs: [], ...folder, records }],
       },
     },
   };

@@ -12,6 +12,7 @@ import { addressBookVcard } from "../export/vcard";
 import { canonSnapshot } from "./canonSnapshot";
 import { renderCharacters } from "./characters";
 import { loadHouseholdPhotos } from "./household";
+import { renderAllPdfs } from "./pdfs";
 
 // Everything under genesis/, built in memory from canon. The same canon always
 // yields the same bytes, which is what `bun run genesis:check` relies on.
@@ -87,7 +88,9 @@ export function buildGenesis(world: World): readonly GenesisFile[] {
   const photos = loadHouseholdPhotos(world);
   for (const [id, photo] of photos)
     files.set(`tearleads/household-${id}.jpg`, photo.bytes);
-  const seed = buildTearleadsSeed(world, photos);
+  const pdfs = renderAllPdfs(world);
+  for (const [id, pdf] of pdfs) files.set(`tearleads/${id}.pdf`, pdf.bytes);
+  const seed = buildTearleadsSeed(world, photos, pdfs);
   files.set("tearleads/seed.json", json(seed));
   files.set("tearleads/expectations.json", json(buildSeedExpectations(seed)));
   copyTearleadsAttachments(world, files);

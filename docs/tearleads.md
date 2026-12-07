@@ -12,6 +12,11 @@ attachments.
 `packages/app/src/document-types/continuity/seedTypes.ts`:
 
 - `schemaVersion`: currently `7`; consumers must reject unsupported versions.
+  Version 7 consumers already accept `kind: "pdf"` files (both root and folder)
+  with unslotted `application/pdf` attachments and `fileName`, `mimeType`,
+  `byteLength`, `sourceLastModified`, and `pageCount` fields, so adding seeded
+  PDFs (and the additive `pdfs` list in `expectations.json`) stays on
+  version 7.
   Version 7 adds `additions` to folder `files`: the fields a group member
   sets and the rows they append under their own account, so a record, a
   tracker, and a to-do list each have several authors, as folder notes do. A
@@ -33,8 +38,10 @@ attachments.
   slot. Each contact's `id` is its canon character ID, stable across versions.
 - `notes`: the owner's notes.
 - `files`: wallet documents, two Alderforge tools, two Hearthmere appliances,
-  Maya's weight and blood pressure trackers, and her passcodes (family photos
-  live in the `Family Photos` folder container).
+  Maya's weight and blood pressure trackers, her passcodes, and her personal
+  PDF documents (her Alder Grove Bank statement and Reyes–Okafor marriage
+  record filing; family photos live in the `Family Photos` folder container,
+  and Mom and Dad's mortgage statement lives in the shared `Family` folder).
   Tracker `rows` are first-class row fields; weights carry their own units and
   every measurement has an explicit time zone. Passcode fields are tearleads'
   `title`, `username`, `password`, `url`, `notes`, and comma-joined `tags`,
@@ -86,7 +93,7 @@ attachments.
 | `birth_certificate` | `birth-certificate-image` |
 | `credit_card` | `credit-card-front-image`, `credit-card-back-image` |
 | `tool`, `appliance` | `equipment-photos` (repeatable), `receipt-image` |
-| `image` | Unslotted attachment |
+| `image`, `pdf` | Unslotted attachment |
 | `passcode` | None |
 
 An attachment with `avatar: true` is the photo the document shows as its
@@ -104,9 +111,10 @@ their non-payment numbers start with `0000` and the specimen CVV is `000`.
 
 `genesis/tearleads/expectations.json` lists the strings the screenshot run
 asserts on: a contact's display name, the first note's title and body line,
-each wallet document's title and image count, and each group's name with its
-members' roster names (`firstName lastName`). Optional wallet kinds are
-omitted when the device does not select them. Each passcode lists its title,
+each wallet document's title and image count, each seeded PDF's title,
+attachment count, page count, fields, and optional folder, and each group's
+name with its members' roster names (`firstName lastName`). Optional wallet
+kinds are omitted when the device does not select them. Each passcode lists its
 fields, and attribute count; each tool and appliance names its `avatar` file;
 and each folder lists its grants and, per note, its title, the full text once
 every addition is in, and the roster names of the members who add to it. A
@@ -134,9 +142,9 @@ replace/remove behavior. Its existing `receipt-image` slot remains separate.
 
 Canon validation rejects invalid dates, unknown people, duplicate IDs/serials,
 and invalid measurements. Genesis rejects missing, edited, or undersized photos.
-The manifest covers seed JSON, expectations, and every image. Consumers verify
-these hashes before writing any document and check the written rows and image
-counts.
+The manifest covers seed JSON, expectations, and every attachment. Consumers
+verify these hashes before writing any document and check the written rows and
+attachment counts.
 Expectations include every household image and inventory item plus the tracker
 rows, so screenshots can assert visible fields and plotted points.
 
@@ -181,5 +189,12 @@ image integrity checks as household photos and have no specimen watermark.
 
 Generated document artwork omits visible specimen marks and demo disclaimers.
 Fictional issuers, non-payment card numbers, and reserved contact data remain
-part of canon. `documentMarkings.test.ts` guards all six document faces against
-visible specimen text returning.
+part of canon. `documentMarkings.test.ts` guards all six document faces and
+every seeded PDF against visible specimen text returning.
+
+Seeded PDFs are emitted by `src/render/pdf/` as uncompressed 7-bit ASCII PDF
+1.4 files using PDF Standard 14 fonts (which tearleads' `pdfjs-dist` viewer
+renders from its bundled `standard_fonts/` without host system fonts). They
+contain no NUL bytes and stay small and diffable; `.gitattributes` marks
+`genesis/tearleads/*.pdf -text` so line-ending conversion cannot shift byte
+offsets in the PDF cross-reference table.

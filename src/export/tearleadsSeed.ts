@@ -20,6 +20,13 @@ import {
   householdExpectations,
   householdFiles,
 } from "./householdSeed";
+import {
+  type PdfExpectation,
+  type PdfMetadata,
+  pdfExpectations,
+  pdfSeedFile,
+  rootPdfFiles,
+} from "./pdfSeed";
 import type {
   SeedCalendar,
   SeedFile,
@@ -79,6 +86,7 @@ export interface SeedExpectations extends HouseholdExpectations {
   /** Each group with its members' roster names in place of contact IDs. */
   readonly groups: readonly SeedGroup[];
   readonly passcodes: readonly PasscodeExpectation[];
+  readonly pdfs: readonly PdfExpectation[];
   readonly folders: readonly FolderExpectation[];
   readonly contact: { readonly displayName: string };
   readonly note: { readonly title: string; readonly bodyLine: string };
@@ -213,10 +221,12 @@ function passcodeFile(passcode: Passcode): SeedFile {
 function sharedFolders(
   world: World,
   photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
+  pdfs: ReadonlyMap<string, PdfMetadata>,
 ): SeedFolder[] {
   const photosById = new Map(
     world.device.household.photos.map((photo) => [photo.id, photo]),
   );
+  const pdfsById = new Map(world.device.pdfs.map((pdf) => [pdf.id, pdf]));
   return world.device.tearleads.folders.map((folder) => {
     const files: SeedFolderFile[] = (folder.photos ?? []).map((photoId) => {
       const photo = photosById.get(photoId);
@@ -227,6 +237,13 @@ function sharedFolders(
       return familyPhotoFile(photo, photos);
     });
     files.push(...(folder.records ?? []).map(sharedRecordFile));
+    for (const pdfId of folder.pdfs ?? []) {
+      const pdf = pdfsById.get(pdfId);
+      if (!pdf) {
+        throw new Error(`Unknown PDF in folder ${folder.name}: ${pdfId}`);
+      }
+      files.push(pdfSeedFile(pdf, pdfs));
+    }
     const calendars: SeedCalendar[] = (folder.calendars ?? []).map(
       ({ id: _id, ...calendar }) => calendar,
     );
@@ -258,6 +275,7 @@ function organizationGroups(world: World): SeedGroup[] {
 export function buildTearleadsSeed(
   world: World,
   photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
+  pdfs: ReadonlyMap<string, PdfMetadata>,
 ): SeedSpec {
   const { device } = world;
   return {
@@ -282,9 +300,10 @@ export function buildTearleadsSeed(
       ...walletFiles(world),
       ...householdFiles(world, photos),
       ...world.device.passcodes.map(passcodeFile),
+      ...rootPdfFiles(world, pdfs),
     ],
     groups: organizationGroups(world),
-    folders: sharedFolders(world, photos),
+    folders: sharedFolders(world, photos, pdfs),
     identitySeedPhrase: device.tearleads.identitySeedPhrase,
     notes: device.notes.map((note) => ({ text: resolveNoteText(world, note) })),
   };
@@ -389,6 +408,7 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
         const { title = "" } = fields;
         return { title, fields, attributeCount: rows?.length ?? 0 };
       }),
+    pdfs: pdfExpectations(seed.files, seed.folders),
     folders: seed.folders.map((folder) =>
       folderExpectation(folder, rosterName),
     ),

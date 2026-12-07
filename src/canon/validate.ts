@@ -14,6 +14,7 @@ import {
   checkIssuers,
   checkUniqueDocumentNumbers,
 } from "./validation/identifiers";
+import { checkPdfs } from "./validation/pdfs";
 import { checkFolders, checkPasscodes } from "./validation/sharing";
 
 export function validateWorld(world: World): readonly string[] {
@@ -44,6 +45,7 @@ export function validateWorld(world: World): readonly string[] {
     ...checkDevice(world, world.device),
     ...checkNotes(world),
     ...checkPasscodes(world),
+    ...checkPdfs(world),
     ...checkFolders(world),
     ...checkHousehold(world),
   ];

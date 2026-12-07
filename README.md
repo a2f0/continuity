@@ -2,7 +2,8 @@
 
 Canonical fictional characters, and the genesis data rendered from them:
 driver's licenses, passports, birth certificates, credit cards, contact cards,
-avatars, family photos, household inventory, health trackers, and notes that
+avatars, family photos, household inventory, health trackers, PDF statements
+and filings, and notes that
 seed [tearleads](https://github.com/a2f0/tearleads) for screenshots, demos, and
 import testing.
 This repo is available on the web at <https://continuity.tearleads.com>.
@@ -39,7 +40,7 @@ bun run site:dev            # preview the gallery at http://localhost:8787
 | --- | --- |
 | `canon/` | The story: characters, places, and the owner's device |
 | `src/canon/` | Canon schema, derived facts, and continuity rules |
-| `src/render/` | Deterministic SVG renderers for documents and avatars |
+| `src/render/` | Deterministic SVG and PDF renderers for documents and avatars |
 | `src/export/` | tearleads seed, Google Contacts CSV, and vCard writers |
 | `src/genesis/` | Builds `genesis/` and compares it with what is on disk |
 | `src/portraits/` | Portrait prompts, provenance, and image generation |
@@ -56,7 +57,7 @@ bun run site:dev            # preview the gallery at http://localhost:8787
 | --- | --- |
 | `genesis/tearleads/seed.json` | tearleads `SeedSpec`: contacts, notes, wallet documents |
 | `genesis/tearleads/expectations.json` | Strings tearleads' screenshot run asserts on |
-| `genesis/tearleads/*.jpg`, `*.png` | Attachments referenced by `seed.json` |
+| `genesis/tearleads/*.jpg`, `*.png`, `*.pdf` | Attachments referenced by `seed.json` |
 | `genesis/documents/<id>/` | Character documents: licenses, passports, birth certificates, and credit cards |
 | `genesis/avatars/<id>.png` | 512 px contact photos |
 | `genesis/contacts/contacts.csv` | The owner's address book as a Google Contacts export |

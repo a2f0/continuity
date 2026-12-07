@@ -257,6 +257,19 @@ function folderWriters(world: World, folder: SharedFolder): Set<string> {
   );
 }
 
+function checkFolderPdfs(world: World, folder: SharedFolder): string[] {
+  const where = `folder ${folder.name}`;
+  const pdfIds = new Set(world.device.pdfs.map((pdf) => pdf.id));
+  return [
+    ...(folder.pdfs ?? [])
+      .filter((pdfId) => !pdfIds.has(pdfId))
+      .map((pdfId) => `${where} references unknown pdf ${pdfId}`),
+    ...duplicates(folder.pdfs ?? []).map(
+      (pdfId) => `${where} lists pdf ${pdfId} more than once`,
+    ),
+  ];
+}
+
 function checkFolder(world: World, folder: SharedFolder): string[] {
   const problems: string[] = [];
   const where = `folder ${folder.name}`;
@@ -302,6 +315,7 @@ function checkFolder(world: World, folder: SharedFolder): string[] {
   );
   const calendars = folder.calendars ?? [];
   problems.push(
+    ...checkFolderPdfs(world, folder),
     ...calendars.flatMap((calendar) => checkCalendar(where, calendar)),
     ...duplicates(calendars.map((calendar) => calendar.name)).map(
       (name) => `${where} lists calendar ${name} more than once`,
@@ -314,6 +328,7 @@ function checkFolder(world: World, folder: SharedFolder): string[] {
 export function checkFolders(world: World): string[] {
   const { folders } = world.device.tearleads;
   const allFolderPhotos = folders.flatMap((folder) => folder.photos ?? []);
+  const allFolderPdfs = folders.flatMap((folder) => folder.pdfs ?? []);
   return [
     ...folders
       .filter((folder) => !folder.name.trim() || folder.name.includes("/"))
@@ -323,6 +338,9 @@ export function checkFolders(world: World): string[] {
     ),
     ...duplicates(allFolderPhotos).map(
       (photoId) => `photo ${photoId} is placed in more than one folder`,
+    ),
+    ...duplicates(allFolderPdfs).map(
+      (pdfId) => `pdf ${pdfId} is placed in more than one folder`,
     ),
     ...duplicates(
       folders.flatMap((folder) =>

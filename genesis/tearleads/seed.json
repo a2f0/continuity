@@ -438,6 +438,38 @@
           "protected": "true"
         }
       ]
+    },
+    {
+      "kind": "pdf",
+      "fields": {
+        "fileName": "Alder Grove Bank Statement - Sep 2026.pdf",
+        "mimeType": "application/pdf",
+        "sourceLastModified": "1790866800000",
+        "byteLength": "19283",
+        "pageCount": "2"
+      },
+      "attachments": [
+        {
+          "file": "alder-grove-statement-2026-09.pdf",
+          "mimeType": "application/pdf"
+        }
+      ]
+    },
+    {
+      "kind": "pdf",
+      "fields": {
+        "fileName": "Reyes-Okafor Marriage Record Filing - 2019.pdf",
+        "mimeType": "application/pdf",
+        "sourceLastModified": "1560893400000",
+        "byteLength": "18898",
+        "pageCount": "2"
+      },
+      "attachments": [
+        {
+          "file": "reyes-okafor-marriage-filing-2019.pdf",
+          "mimeType": "application/pdf"
+        }
+      ]
     }
   ],
   "groups": [
@@ -639,6 +671,22 @@
                   "order": "7"
                 }
               ]
+            }
+          ]
+        },
+        {
+          "kind": "pdf",
+          "fields": {
+            "fileName": "88 Juniper Lane Mortgage Statement - Sep 2026.pdf",
+            "mimeType": "application/pdf",
+            "sourceLastModified": "1790352000000",
+            "byteLength": "15707",
+            "pageCount": "2"
+          },
+          "attachments": [
+            {
+              "file": "juniper-lane-mortgage-2026-09.pdf",
+              "mimeType": "application/pdf"
             }
           ]
         }

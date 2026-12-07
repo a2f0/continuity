@@ -11,6 +11,7 @@ import {
   birthCertificateFields,
   creditCardFields,
 } from "../canon/documentFields";
+import { renderAllPdfs } from "../genesis/pdfs";
 import { birthCertificatePage } from "./birthCertificate";
 import { creditCardBack, creditCardFront } from "./creditCard";
 import { driversLicenseBack } from "./drivers-license/back";
@@ -56,5 +57,9 @@ test("every generated document face renders without visible specimen marks", () 
   for (const face of faces) {
     expect(face.body).toContain("<text");
     expect(face.body).not.toContain("SPECIMEN");
+  }
+  for (const [, rendered] of renderAllPdfs(world)) {
+    const body = new TextDecoder("ascii").decode(rendered.bytes);
+    expect(body).not.toMatch(/specimen|demo only|disclaimer/iu);
   }
 });
