@@ -11,8 +11,8 @@ import { drawCountyClerkSeal, drawHandwrittenSignature } from "./emblems";
 import { formatLongDate } from "./format";
 
 export interface FilingParty {
-  readonly characterId: string;
   readonly legalName: string;
+  readonly signatureLabel: string;
   readonly birthDate: string;
   readonly birthPlace: string;
   readonly addressLines: readonly string[];
@@ -297,8 +297,9 @@ function drawClerkSignatureBlock(
     boxY + 86,
     165,
     30,
-    `clerk:${spec.clerkName}`,
+    spec.clerkName.split(",")[0] ?? spec.clerkName,
     PALETTE.ink,
+    true,
   );
   page.line(
     rightX,
@@ -426,7 +427,7 @@ function drawPageTwoBody(page: PdfPage, data: LegalFilingData): void {
       sigY + 6,
       145,
       32,
-      party.characterId,
+      party.signatureLabel,
       PALETTE.ink,
     );
     page.line(x, sigY + 42, x + colW, sigY + 42, PALETTE.rule, 0.8);

@@ -19,6 +19,7 @@ export const pdfs: readonly SeededPdf[] = [
     periodEnd: "2026-09-30",
     branchAddress:
       "Port Alder Main Branch, 410 Harbor Way, Port Alder, CS 98471",
+    depositInsurer: "Cascadia Deposit Insurance Corp.",
     phone: "(360) 555-0190",
     website: "aldergrovebank.example",
     openingBalanceCents: 684215,
@@ -61,12 +62,14 @@ export const pdfs: readonly SeededPdf[] = [
       },
       {
         date: "2026-09-14",
+        kind: "card_autopay",
         description: "Alder Grove Card Autopay",
         category: "Credit Card",
         amountCents: -61230,
       },
       {
         date: "2026-09-15",
+        kind: "payroll",
         description: "Payroll Direct Deposit",
         category: "Payroll",
         amountCents: 384500,
@@ -115,6 +118,7 @@ export const pdfs: readonly SeededPdf[] = [
       },
       {
         date: "2026-09-30",
+        kind: "payroll",
         description: "Payroll Direct Deposit",
         category: "Payroll",
         amountCents: 384500,
@@ -130,6 +134,7 @@ export const pdfs: readonly SeededPdf[] = [
     issuedAt: "2026-09-25T09:00:00-07:00",
     servicer: "Cascadia Home Lending",
     servicerAddress: "200 Cedar Parkway, Suite 400, Cedar Hollow, CS 98432",
+    taxAuthority: "Cedar Hollow County",
     phone: "(360) 555-0194",
     website: "cascadiahomelending.example",
     loanNumber: "CHL-2016-008842",
@@ -148,27 +153,12 @@ export const pdfs: readonly SeededPdf[] = [
     ytdInterestCents: 581015,
     ytdEscrowCents: 416250,
     activity: [
+      { kind: "autopay", date: "2026-07-01" },
+      { kind: "insurance_escrow", date: "2026-07-03" },
+      { kind: "autopay", date: "2026-08-01" },
+      { kind: "autopay", date: "2026-09-01" },
       {
-        date: "2026-07-01",
-        description: "Monthly AutoPay Received (Principal, Interest, Escrow)",
-        amountCents: 184605,
-      },
-      {
-        date: "2026-07-03",
-        description: "Escrow Disbursement - Homeowners Insurance",
-        amountCents: -168000,
-      },
-      {
-        date: "2026-08-01",
-        description: "Monthly AutoPay Received (Principal, Interest, Escrow)",
-        amountCents: 184605,
-      },
-      {
-        date: "2026-09-01",
-        description: "Monthly AutoPay Received (Principal, Interest, Escrow)",
-        amountCents: 184605,
-      },
-      {
+        kind: "tax_escrow",
         date: "2026-09-15",
         description: "Escrow Disbursement - Cedar Hollow County Tax (2nd Half)",
         amountCents: -193500,

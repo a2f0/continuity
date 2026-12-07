@@ -1,7 +1,7 @@
 // Canonical source facts for PDF documents seeded into tearleads. Derived
 // values (running balances, deposit/withdrawal sums, monthly payment total,
-// YTD total, and statement/filing calendar dates from `issuedAt`) are computed
-// during rendering so figures cannot drift.
+// YTD total, recurring autopay/escrow entries, and calendar dates from
+// `issuedAt`) are computed during rendering so figures cannot drift.
 
 type PdfIsoDate = string;
 
@@ -18,6 +18,8 @@ export interface BankStatementTransaction {
   readonly date: PdfIsoDate;
   readonly description: string;
   readonly category: string;
+  /** Optional typed link to canon employer or credit card facts. */
+  readonly kind?: "payroll" | "card_autopay";
   /** Signed integer cents: positive for deposits/credits, negative for debits. */
   readonly amountCents: number;
 }
@@ -35,6 +37,7 @@ export interface BankStatementPdf extends SeededPdfBase {
   readonly periodStart: PdfIsoDate;
   readonly periodEnd: PdfIsoDate;
   readonly branchAddress: string;
+  readonly depositInsurer: string;
   readonly phone: string;
   /** Reserved RFC 2606 domain, e.g. `aldergrovebank.example`. */
   readonly website: string;
@@ -42,12 +45,22 @@ export interface BankStatementPdf extends SeededPdfBase {
   readonly transactions: readonly BankStatementTransaction[];
 }
 
-export interface MortgageActivityEntry {
-  readonly date: PdfIsoDate;
-  readonly description: string;
-  /** Signed integer cents applied to the loan or escrow ledger. */
-  readonly amountCents: number;
-}
+export type MortgageActivityEntry =
+  | {
+      readonly kind: "autopay";
+      readonly date: PdfIsoDate;
+    }
+  | {
+      readonly kind: "insurance_escrow";
+      readonly date: PdfIsoDate;
+    }
+  | {
+      readonly kind: "tax_escrow";
+      readonly date: PdfIsoDate;
+      readonly description: string;
+      /** Negative integer cents disbursed for property tax. */
+      readonly amountCents: number;
+    };
 
 export interface MortgageStatementPdf extends SeededPdfBase {
   readonly kind: "mortgage_statement";
@@ -57,6 +70,7 @@ export interface MortgageStatementPdf extends SeededPdfBase {
   readonly insuranceRecordId: string;
   readonly servicer: string;
   readonly servicerAddress: string;
+  readonly taxAuthority: string;
   readonly phone: string;
   /** Reserved RFC 2606 domain, e.g. `cascadiahomelending.example`. */
   readonly website: string;

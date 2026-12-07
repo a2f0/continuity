@@ -8,6 +8,7 @@ import {
   type RenderedPdf,
 } from "./document";
 import { drawCascadiaLendingEmblem } from "./emblems";
+import { wrapText } from "./fontMetrics";
 import {
   formatCents,
   formatLongDate,
@@ -16,12 +17,19 @@ import {
   formatSignedCents,
 } from "./format";
 
+export interface ResolvedMortgageActivity {
+  readonly date: string;
+  readonly description: string;
+  readonly amountCents: number;
+}
+
 export interface MortgageStatementData {
   readonly borrowerNames: string;
   readonly propertyAddress: readonly string[];
   readonly insurerName: string;
   readonly policyNumber: string;
   readonly policyExpirationDate: string;
+  readonly activity: readonly ResolvedMortgageActivity[];
   readonly spec: MortgageStatementPdf;
 }
 
@@ -344,8 +352,8 @@ function drawActivity(
   data: MortgageStatementData,
   y: number,
 ): void {
-  const firstDate = data.spec.activity[0]?.date;
-  const lastDate = data.spec.activity.at(-1)?.date;
+  const firstDate = data.activity[0]?.date;
+  const lastDate = data.activity.at(-1)?.date;
   const rangeLabel =
     firstDate && lastDate ? ` (${formatMonthRange(firstDate, lastDate)})` : "";
   page.text(
@@ -376,13 +384,10 @@ function drawActivity(
     PALETTE.white,
   );
   let rowY = ty + 20;
-  for (const [index, entry] of data.spec.activity.entries()) {
+  for (const [index, entry] of data.activity.entries()) {
     if (index % 2 === 1) {
       page.fillRect(MARGIN, rowY, CONTENT_W, 22, PALETTE.rowAlt);
     }
-    const description = entry.description.includes("Homeowners Insurance")
-      ? `${entry.description} (${data.insurerName} ${data.policyNumber})`
-      : entry.description;
     page.text(
       formatShortDate(entry.date),
       MARGIN + 10,
@@ -392,7 +397,7 @@ function drawActivity(
       PALETTE.muted,
     );
     page.text(
-      description,
+      entry.description,
       MARGIN + 84,
       rowY + 14.5,
       "helvetica",
@@ -425,7 +430,18 @@ function drawAccountMessages(
   msgY: number,
 ): void {
   const { spec } = data;
-  page.roundedRect(MARGIN, msgY, CONTENT_W, 138, 5, {
+  const paragraphs = [
+    `1. Account Status: Your mortgage loan is current with zero past-due balance. Your next scheduled monthly payment of ${formatCents(monthlyPaymentCents(spec))} will draft automatically on ${formatLongDate(spec.paymentDueDate)}.`,
+    `2. Insurance Verification: Renewal evidence for ${data.insurerName} policy ${data.policyNumber} is on file through ${formatLongDate(data.policyExpirationDate)}. No action is needed from you at this time.`,
+    `3. Customer Service & Written Inquiries: Call ${spec.phone} (Mon\u2013Fri, 8 AM \u2013 6 PM PT), visit https://${spec.website}, or write to ${spec.servicer}, ${spec.servicerAddress}.`,
+  ];
+  const lineCount = paragraphs.reduce(
+    (sum, text) =>
+      sum + wrapText(text, "helvetica", 8.4, CONTENT_W - 28).length,
+    0,
+  );
+  const boxH = 44 + lineCount * 12 + (paragraphs.length - 1) * 4;
+  page.roundedRect(MARGIN, msgY, CONTENT_W, boxH, 5, {
     fill: PALETTE.tint,
     stroke: PALETTE.border,
     lineWidth: 0.75,
@@ -438,38 +454,20 @@ function drawAccountMessages(
     8.5,
     PALETTE.primary,
   );
-  let cursor = page.paragraph(
-    `1. Account Status: Your mortgage loan is current with zero past-due balance. Your next scheduled monthly payment of ${formatCents(monthlyPaymentCents(spec))} will draft automatically on ${formatLongDate(spec.paymentDueDate)}.`,
-    MARGIN + 14,
-    msgY + 36,
-    CONTENT_W - 28,
-    "helvetica",
-    8.4,
-    12,
-    PALETTE.ink,
-  );
-  cursor += 4;
-  cursor = page.paragraph(
-    `2. Insurance Verification: Renewal evidence for ${data.insurerName} policy ${data.policyNumber} is on file through ${formatLongDate(data.policyExpirationDate)}. No action is needed from you at this time.`,
-    MARGIN + 14,
-    cursor,
-    CONTENT_W - 28,
-    "helvetica",
-    8.4,
-    12,
-    PALETTE.ink,
-  );
-  cursor += 4;
-  page.paragraph(
-    `3. Customer Service & Written Inquiries: Call ${spec.phone} (Mon\u2013Fri, 8 AM \u2013 6 PM PT), visit https://${spec.website}, or write to ${spec.servicer}, ${spec.servicerAddress}.`,
-    MARGIN + 14,
-    cursor,
-    CONTENT_W - 28,
-    "helvetica",
-    8.4,
-    12,
-    PALETTE.ink,
-  );
+  let cursor = msgY + 36;
+  for (const text of paragraphs) {
+    cursor =
+      page.paragraph(
+        text,
+        MARGIN + 14,
+        cursor,
+        CONTENT_W - 28,
+        "helvetica",
+        8.4,
+        12,
+        PALETTE.ink,
+      ) + 4;
+  }
 }
 
 function drawEscrowAndMessages(
@@ -498,7 +496,7 @@ function drawEscrowAndMessages(
         `${formatCents(spec.annualInsuranceCents)} / yr`,
       ],
       [
-        "Cedar Hollow County Property Taxes (Semi-Annual)",
+        `${spec.taxAuthority} Property Taxes (Semi-Annual)`,
         `${formatCents(spec.annualPropertyTaxCents)} / yr`,
       ],
       [

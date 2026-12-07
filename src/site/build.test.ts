@@ -43,7 +43,7 @@ describe("asset gallery", () => {
     expect(html).toContain("Washing Machine Hearthmere HM-W8</h3>");
   });
 
-  test("lists every seeded PDF with open and download links", () => {
+  test("lists every seeded PDF with a download link", () => {
     const pdfFiles = gallery.seedFiles.filter((file) => file.kind === "pdf");
     expect(pdfFiles.length).toBeGreaterThanOrEqual(3);
     for (const file of pdfFiles) {
@@ -51,7 +51,7 @@ describe("asset gallery", () => {
       if (!attachment) throw new Error("Missing PDF attachment");
       const { fileName } = file.fields;
       const url = assetUrl(`tearleads/${attachment.file}`);
-      expect(html).toContain(`href="${url}"`);
+      expect(html).toContain(`href="${url}" download`);
       expect(html).toContain(`<h4>${fileName}</h4>`);
     }
   });

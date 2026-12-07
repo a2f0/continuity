@@ -1,7 +1,8 @@
+import { seededRandom } from "../card";
 import type { PdfPage, Rgb } from "./document";
 
-// Crisp vector emblems, official seals, and handwritten signature paths drawn
-// directly with PDF graphics operators so PDFs stay razor-sharp at any zoom.
+// Crisp vector emblems, official seals, and deterministic procedural cursive
+// signatures drawn directly with PDF graphics operators.
 
 /** Stylized grove badge for Alder Grove Bank. */
 export function drawAlderGroveEmblem(
@@ -16,7 +17,6 @@ export function drawAlderGroveEmblem(
   page.roundedRect(x, y, size, size, size * 0.22, { fill: primary });
   const cx = x + size * 0.5;
   const base = y + size * 0.78;
-  // Three stylized alder/evergreen canopies arranged in a balanced grove.
   const trees: readonly [number, number, number][] = [
     [cx - size * 0.2, size * 0.24, size * 0.42],
     [cx + size * 0.2, size * 0.24, size * 0.42],
@@ -125,7 +125,6 @@ export function drawCountyClerkSeal(
   page.circle(cx, cy, radius - 3.5, { stroke: color, lineWidth: 0.6 });
   page.circle(cx, cy, radius - 9.5, { stroke: color, lineWidth: 0.6 });
 
-  // 36 subtle radial ticks between the outer rings.
   for (let index = 0; index < 36; index += 1) {
     const angle = (index * Math.PI * 2) / 36;
     const r0 = radius - 3.5;
@@ -140,7 +139,6 @@ export function drawCountyClerkSeal(
     );
   }
 
-  // Central four-point heraldic star inside the inner ring.
   const star: [number, number][] = [];
   for (let i = 0; i < 8; i += 1) {
     const angle = (i * Math.PI) / 4 - Math.PI / 2;
@@ -151,108 +149,63 @@ export function drawCountyClerkSeal(
   drawCountyClerkSealText(page, cx, cy, countyLabel, stateName, color);
 }
 
-function drawMayaSignature(
-  page: PdfPage,
-  sx: (u: number) => number,
-  sy: (v: number) => number,
-  color: Rgb,
-): void {
-  page.curvePath(
-    [sx(0.02), sy(0.76)],
-    [
-      [sx(0.07), sy(0.04), sx(0.12), sy(0.06), sx(0.11), sy(0.68)],
-      [sx(0.16), sy(0.12), sx(0.22), sy(0.14), sx(0.21), sy(0.66)],
-      [sx(0.25), sy(0.45), sx(0.31), sy(0.44), sx(0.33), sy(0.64)],
-      [sx(0.36), sy(0.95), sx(0.42), sy(0.98), sx(0.44), sy(0.56)],
-      [sx(0.47), sy(0.38), sx(0.51), sy(0.42), sx(0.54), sy(0.64)],
-    ],
-    color,
-    1.05,
-  );
-  page.curvePath(
-    [sx(0.6), sy(0.72)],
-    [
-      [sx(0.63), sy(0.06), sx(0.75), sy(0.08), sx(0.71), sy(0.42)],
-      [sx(0.67), sy(0.52), sx(0.76), sy(0.52), sx(0.79), sy(0.68)],
-      [sx(0.83), sy(0.46), sx(0.87), sy(0.5), sx(0.9), sy(0.66)],
-      [sx(0.92), sy(0.82), sx(0.96), sy(0.64), sx(0.99), sy(0.56)],
-    ],
-    color,
-    1.05,
-  );
-}
+const ASCENDERS = new Set(["b", "d", "f", "h", "k", "l", "t"]);
+const DESCENDERS = new Set(["g", "j", "p", "q", "y"]);
 
-function drawDanielSignature(
-  page: PdfPage,
+function wordStroke(
+  word: string,
+  startU: number,
+  spanU: number,
   sx: (u: number) => number,
   sy: (v: number) => number,
-  color: Rgb,
-): void {
-  page.curvePath(
-    [sx(0.08), sy(0.16)],
-    [
-      [sx(0.04), sy(0.74), sx(0.03), sy(0.8), sx(0.06), sy(0.74)],
-      [sx(0.18), sy(0.7), sx(0.24), sy(0.22), sx(0.12), sy(0.16)],
-    ],
-    color,
-    1.1,
-  );
-  page.curvePath(
-    [sx(0.22), sy(0.66)],
-    [
-      [sx(0.27), sy(0.44), sx(0.32), sy(0.46), sx(0.35), sy(0.65)],
-      [sx(0.39), sy(0.42), sx(0.44), sy(0.46), sx(0.47), sy(0.66)],
-      [sx(0.51), sy(0.12), sx(0.56), sy(0.14), sx(0.54), sy(0.66)],
-    ],
-    color,
-    1.05,
-  );
-  page.curvePath(
-    [sx(0.63), sy(0.34)],
-    [
-      [sx(0.58), sy(0.72), sx(0.73), sy(0.74), sx(0.75), sy(0.4)],
-      [sx(0.77), sy(0.2), sx(0.66), sy(0.22), sx(0.68), sy(0.58)],
-      [sx(0.74), sy(0.66), sx(0.82), sy(0.42), sx(0.87), sy(0.62)],
-      [sx(0.91), sy(0.48), sx(0.95), sy(0.48), sx(0.99), sy(0.56)],
-    ],
-    color,
-    1.05,
-  );
-}
-
-function drawClerkSignature(
-  page: PdfPage,
-  sx: (u: number) => number,
-  sy: (v: number) => number,
-  color: Rgb,
-): void {
-  page.curvePath(
-    [sx(0.02), sy(0.76)],
-    [
-      [sx(0.08), sy(0.1), sx(0.13), sy(0.08), sx(0.17), sy(0.72)],
-      [sx(0.19), sy(0.52), sx(0.26), sy(0.5), sx(0.3), sy(0.6)],
-    ],
-    color,
-    1.05,
-  );
-  page.curvePath(
-    [sx(0.35), sy(0.74)],
-    [
-      [sx(0.39), sy(0.08), sx(0.52), sy(0.1), sx(0.47), sy(0.42)],
-      [sx(0.42), sy(0.56), sx(0.54), sy(0.46), sx(0.58), sy(0.64)],
-      [sx(0.62), sy(0.44), sx(0.68), sy(0.46), sx(0.72), sy(0.64)],
-      [sx(0.76), sy(0.16), sx(0.81), sy(0.18), sx(0.82), sy(0.64)],
-      [sx(0.86), sy(0.48), sx(0.93), sy(0.48), sx(0.99), sy(0.58)],
-    ],
-    color,
-    1.05,
-  );
-  page.line(sx(0.05), sy(0.86), sx(0.72), sy(0.82), color, 0.7);
+  rand: () => number,
+): {
+  readonly start: readonly [number, number];
+  readonly segments: readonly (readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ])[];
+} {
+  const letters = [...word.replace(/[^A-Za-z]/gu, "")];
+  const count = Math.max(2, Math.min(letters.length, 7));
+  const step = spanU / count;
+  const slant = 0.014 + rand() * 0.012;
+  const baseV = 0.66 + (rand() - 0.5) * 0.06;
+  const start: readonly [number, number] = [sx(startU), sy(baseV + 0.04)];
+  const segments: [number, number, number, number, number, number][] = [];
+  for (let i = 0; i < count; i += 1) {
+    const ch = letters[i] ?? "a";
+    const lower = ch.toLowerCase();
+    const isCapital = i === 0 && ch === ch.toUpperCase();
+    const peakV = isCapital
+      ? 0.08 + rand() * 0.08
+      : ASCENDERS.has(lower)
+        ? 0.16 + rand() * 0.1
+        : DESCENDERS.has(lower)
+          ? 0.88 + rand() * 0.08
+          : 0.38 + rand() * 0.14;
+    const u0 = startU + i * step;
+    const u1 = u0 + step;
+    const midU = u0 + step * (0.42 + rand() * 0.16);
+    segments.push([
+      sx(u0 + step * 0.2 + slant),
+      sy(peakV),
+      sx(midU + slant),
+      sy(peakV + (rand() - 0.5) * 0.12),
+      sx(u1),
+      sy(baseV + (rand() - 0.5) * 0.07),
+    ]);
+  }
+  return { start, segments };
 }
 
 /**
- * Smooth vector cursive strokes selected deterministically from the signer's
- * stable key (character ID or official name), never positional order.
+ * Deterministic procedural cursive signature seeded from the signer's canon
+ * signature text, with no hardcoded character IDs.
  */
 export function drawHandwrittenSignature(
   page: PdfPage,
@@ -260,25 +213,31 @@ export function drawHandwrittenSignature(
   y: number,
   width: number,
   height: number,
-  signerKey: string,
+  signatureLabel: string,
   color: Rgb,
+  underline = false,
 ): void {
+  const rand = seededRandom(`pdf-signature:${signatureLabel}`);
+  const words = signatureLabel
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => /[A-Za-z]/u.test(part))
+    .slice(0, 3);
+  if (words.length === 0) return;
   const sx = (u: number) => x + u * width;
   const sy = (v: number) => y + v * height;
-  if (signerKey.startsWith("clerk:")) {
-    drawClerkSignature(page, sx, sy, color);
-    return;
+  const gap = 0.06;
+  const usable = 0.94 - gap * (words.length - 1);
+  const totalLetters = words.reduce((sum, w) => sum + Math.min(w.length, 7), 0);
+  let cursor = 0.02;
+  for (const word of words) {
+    const share = Math.min(word.length, 7) / Math.max(1, totalLetters);
+    const span = usable * share;
+    const { start, segments } = wordStroke(word, cursor, span, sx, sy, rand);
+    page.curvePath(start, segments, color, 1.05);
+    cursor += span + gap;
   }
-  if (signerKey === "maya-reyes") {
-    drawMayaSignature(page, sx, sy, color);
-    return;
+  if (underline) {
+    page.line(sx(0.04), sy(0.86), sx(0.76), sy(0.82), color, 0.7);
   }
-  if (signerKey === "daniel-okafor") {
-    drawDanielSignature(page, sx, sy, color);
-    return;
-  }
-  const hash = [...signerKey].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  if (hash % 3 === 0) drawMayaSignature(page, sx, sy, color);
-  else if (hash % 3 === 1) drawDanielSignature(page, sx, sy, color);
-  else drawClerkSignature(page, sx, sy, color);
 }

@@ -16,12 +16,19 @@ import {
   formatSignedCents,
 } from "./format";
 
+export interface ResolvedBankTransaction {
+  readonly date: string;
+  readonly description: string;
+  readonly category: string;
+  readonly amountCents: number;
+}
+
 export interface BankStatementData {
   readonly bankName: string;
   readonly holderName: string;
   readonly holderAddress: readonly string[];
-  readonly employerName?: string;
   readonly cardLastFour?: string;
+  readonly transactions: readonly ResolvedBankTransaction[];
   readonly spec: BankStatementPdf;
 }
 
@@ -50,20 +57,6 @@ const PALETTE = {
   debit: hexRgb("#24302B"),
 };
 
-function enrichDescription(
-  description: string,
-  category: string,
-  data: BankStatementData,
-): string {
-  if (category === "Payroll" && data.employerName) {
-    return `${data.employerName} - ${description}`;
-  }
-  if (category === "Credit Card" && data.cardLastFour) {
-    return `${description} (Ending ${data.cardLastFour})`;
-  }
-  return description;
-}
-
 function buildLedger(data: BankStatementData): {
   readonly rows: readonly LedgerRow[];
   readonly depositsCents: number;
@@ -74,13 +67,13 @@ function buildLedger(data: BankStatementData): {
   let depositsCents = 0;
   let withdrawalsCents = 0;
   const rows: LedgerRow[] = [];
-  for (const tx of data.spec.transactions) {
+  for (const tx of data.transactions) {
     balance += tx.amountCents;
     if (tx.amountCents > 0) depositsCents += tx.amountCents;
     else withdrawalsCents += Math.abs(tx.amountCents);
     rows.push({
       date: tx.date,
-      description: enrichDescription(tx.description, tx.category, data),
+      description: tx.description,
       category: tx.category,
       amountCents: tx.amountCents,
       balanceCents: balance,
@@ -407,7 +400,7 @@ function drawCategoryBreakdown(
   y: number,
 ): number {
   const totals = new Map<string, number>();
-  for (const tx of data.spec.transactions) {
+  for (const tx of data.transactions) {
     if (tx.amountCents < 0) {
       totals.set(
         tx.category,
@@ -528,7 +521,7 @@ function drawNoticesCard(
     PALETTE.muted,
   );
   page.text(
-    "Deposits insured by Cascadia Deposit Insurance Corp.",
+    `Deposits insured by ${data.spec.depositInsurer}`,
     x + 14,
     cursor + 50,
     "helvetica-oblique",
@@ -554,18 +547,27 @@ export function renderBankStatement(data: BankStatementData): RenderedPdf {
   );
   const firstBatch = rows.slice(0, PAGE_ONE_ROWS);
   const secondBatch = rows.slice(PAGE_ONE_ROWS);
-  drawTransactionTable(page1, "Transaction Activity", firstBatch, 248, {
-    date: data.spec.periodStart,
-    balanceCents: data.spec.openingBalanceCents,
-  });
-  page1.textRight(
-    "Continued on next page",
-    PAGE_WIDTH - MARGIN,
-    PAGE_HEIGHT - 64,
-    "helvetica-oblique",
-    8,
-    PALETTE.muted,
+  drawTransactionTable(
+    page1,
+    "Transaction Activity",
+    firstBatch,
+    248,
+    {
+      date: data.spec.periodStart,
+      balanceCents: data.spec.openingBalanceCents,
+    },
+    secondBatch.length === 0 ? endingBalanceCents : undefined,
   );
+  if (secondBatch.length > 0) {
+    page1.textRight(
+      "Continued on next page",
+      PAGE_WIDTH - MARGIN,
+      PAGE_HEIGHT - 64,
+      "helvetica-oblique",
+      8,
+      PALETTE.muted,
+    );
+  }
   drawFooter(page1, data, 1, 2);
 
   const page2 = doc.addPage();
@@ -588,15 +590,17 @@ export function renderBankStatement(data: BankStatementData): RenderedPdf {
   );
   page2.line(MARGIN, 44, PAGE_WIDTH - MARGIN, 44, PALETTE.border, 0.8);
 
-  const afterTable = drawTransactionTable(
-    page2,
-    "Transaction Activity (Continued)",
-    secondBatch,
-    66,
-    undefined,
-    endingBalanceCents,
-  );
-  const summaryY = afterTable + 24;
+  const summaryY =
+    secondBatch.length > 0
+      ? drawTransactionTable(
+          page2,
+          "Transaction Activity (Continued)",
+          secondBatch,
+          66,
+          undefined,
+          endingBalanceCents,
+        ) + 24
+      : 66;
   const cardH = drawCategoryBreakdown(page2, data, withdrawalsCents, summaryY);
   drawNoticesCard(page2, data, summaryY, cardH);
   drawFooter(page2, data, 2, 2);

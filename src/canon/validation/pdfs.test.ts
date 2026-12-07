@@ -26,9 +26,9 @@ describe("PDF canon validation", () => {
     expect(validateWorld(world)).toEqual([]);
   });
 
-  test("rejects non-fictional phones, real domains, non-pdf names, and duplicate fileNames", () => {
-    const [first, second] = world.device.pdfs;
-    if (first?.kind !== "bank_statement" || !second) {
+  test("rejects non-fictional phones, real domains, non-pdf names, bad issuedAt, and duplicate fileNames", () => {
+    const [first, second, third] = world.device.pdfs;
+    if (first?.kind !== "bank_statement" || !second || !third) {
       throw new Error("Expected PDF fixtures");
     }
     const problems = validateWorld(
@@ -36,11 +36,16 @@ describe("PDF canon validation", () => {
         {
           ...first,
           fileName: "statement.txt",
+          issuedAt: "not-a-timestamp",
           phone: "(360) 555-1234",
           website: "aldergrovebank.com",
         },
-        { ...second, fileName: "statement.txt" },
-        ...world.device.pdfs.slice(2),
+        {
+          ...second,
+          fileName: "statement.txt",
+          issuedAt: "2099-01-01T00:00:00Z",
+        },
+        third,
       ]),
     );
     expect(problems).toContain(
@@ -50,6 +55,12 @@ describe("PDF canon validation", () => {
       `pdf ${first.id}: fileName must be a non-empty .pdf name`,
     );
     expect(problems).toContain(
+      `pdf ${first.id}: invalid issuedAt timestamp not-a-timestamp`,
+    );
+    expect(problems).toContain(
+      `pdf ${second.id}: issuedAt 2099-01-01T00:00:00Z is after story date`,
+    );
+    expect(problems).toContain(
       `pdf ${first.id}: phone (360) 555-1234 must use the 555-01XX range`,
     );
     expect(problems).toContain(
@@ -57,7 +68,7 @@ describe("PDF canon validation", () => {
     );
   });
 
-  test("rejects out-of-order bank transactions, blank metadata, non-0000 routing, and row overflow", () => {
+  test("rejects bank holder, account, period, transaction count, category count, and ordering errors", () => {
     const first = world.device.pdfs[0];
     if (first?.kind !== "bank_statement") {
       throw new Error("Expected bank statement fixture");
@@ -65,19 +76,26 @@ describe("PDF canon validation", () => {
     const overflow = Array.from({ length: 19 }, (_, index) => ({
       date: `2026-09-${String(index + 1).padStart(2, "0")}`,
       description: `Entry ${index + 1}`,
-      category: "Other",
+      category: `Category ${index + 1}`,
       amountCents: -100,
     }));
     const problems = validateWorld(
       withPdfs([
         {
           ...first,
+          holder: "missing-person",
+          accountNumber: "9999-7419",
           branchAddress: " ",
           routingNumber: "121000248",
+          periodStart: "2026-09-30",
+          periodEnd: "2026-09-01",
           transactions: overflow,
         },
         ...world.device.pdfs.slice(1),
       ]),
+    );
+    expect(problems).toContain(
+      `pdf ${first.id}: unknown account holder missing-person`,
     );
     expect(problems).toContain(
       `pdf ${first.id}: required bank statement text field is blank`,
@@ -86,7 +104,38 @@ describe("PDF canon validation", () => {
       `pdf ${first.id}: routingNumber must start with 0000`,
     );
     expect(problems).toContain(
-      `pdf ${first.id}: bank statement needs 1 to 18 transactions`,
+      `pdf ${first.id}: accountNumber must start with 0000`,
+    );
+    expect(problems).toContain(
+      `pdf ${first.id}: statement period is out of range`,
+    );
+    expect(problems).toContain(
+      `pdf ${first.id}: bank statement needs 10 to 18 transactions`,
+    );
+    expect(problems).toContain(
+      `pdf ${first.id}: bank statement may have at most 10 debit categories`,
+    );
+
+    const noCardHolder = world.characters.find(
+      (person) => !person.documents.creditCard,
+    );
+    if (!noCardHolder)
+      throw new Error("Expected character without credit card");
+    const underflowAndNoCard = validateWorld(
+      withPdfs([
+        {
+          ...first,
+          holder: noCardHolder.id,
+          transactions: first.transactions.slice(0, 5),
+        },
+        ...world.device.pdfs.slice(1),
+      ]),
+    );
+    expect(underflowAndNoCard).toContain(
+      `pdf ${first.id}: holder ${noCardHolder.id} has no bank card issuer`,
+    );
+    expect(underflowAndNoCard).toContain(
+      `pdf ${first.id}: bank statement needs 10 to 18 transactions`,
     );
 
     const reversed = validateWorld(
@@ -100,7 +149,7 @@ describe("PDF canon validation", () => {
     ).toBe(true);
   });
 
-  test("validates mortgage borrowers, policy, dates, escrow math, cents, and activity", () => {
+  test("validates mortgage borrowers, policy fields, dates, escrow math, cents, and activity", () => {
     const mortgage = world.device.pdfs.find(
       (pdf) => pdf.kind === "mortgage_statement",
     );
@@ -121,7 +170,12 @@ describe("PDF canon validation", () => {
                 principalDueCents: -50,
                 escrowDueCents: 100,
                 activity: [
-                  { date: "2026-09-29", description: "Future", amountCents: 0 },
+                  {
+                    kind: "tax_escrow" as const,
+                    date: "2026-09-29",
+                    description: "Future",
+                    amountCents: 0,
+                  },
                 ],
               }
             : pdf,
@@ -152,9 +206,48 @@ describe("PDF canon validation", () => {
     expect(problems).toContain(
       `pdf ${mortgage.id}: invalid activity entry on 2026-09-29`,
     );
+
+    const overflowAndBadBorrowers = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) =>
+          pdf.id === mortgage.id
+            ? {
+                ...mortgage,
+                borrowers: ["carlos-reyes", "carlos-reyes"],
+                activity: Array.from({ length: 8 }, (_, index) => ({
+                  kind: "autopay" as const,
+                  date: `2026-09-0${index + 1}`,
+                })),
+              }
+            : pdf,
+        ),
+      ),
+    );
+    expect(overflowAndBadBorrowers).toContain(
+      `pdf ${mortgage.id}: invalid borrowers list`,
+    );
+    expect(overflowAndBadBorrowers).toContain(
+      `pdf ${mortgage.id}: mortgage statement needs 1 to 7 activity entries`,
+    );
+
+    const incompletePolicy = validateWorld(
+      withFolders(
+        world.device.tearleads.folders.map((folder) => ({
+          ...folder,
+          records: (folder.records ?? []).map((record) =>
+            record.id === mortgage.insuranceRecordId
+              ? { ...record, additions: [] }
+              : record,
+          ),
+        })),
+      ),
+    );
+    expect(incompletePolicy).toContain(
+      `pdf ${mortgage.id}: insurance policy record ${mortgage.insuranceRecordId} is missing insurer, policyNumber, or expirationDate`,
+    );
   });
 
-  test("validates legal filing spouses, witnesses, ceremony age, dates, and blank fields", () => {
+  test("validates legal filing jurisdiction, spouses, witnesses, ceremony age, dates, and blank fields", () => {
     const filing = world.device.pdfs.find((pdf) => pdf.kind === "legal_filing");
     if (filing?.kind !== "legal_filing") {
       throw new Error("Expected legal filing fixture");
@@ -165,6 +258,7 @@ describe("PDF canon validation", () => {
           pdf.id === filing.id
             ? {
                 ...filing,
+                jurisdiction: "unknown-state",
                 spouses: ["maya-reyes", "theo-reyes"],
                 witnesses: ["maya-reyes", "sam-whitfield"],
                 ceremonyDate: "2020-01-01",
@@ -173,6 +267,9 @@ describe("PDF canon validation", () => {
             : pdf,
         ),
       ),
+    );
+    expect(problems).toContain(
+      `pdf ${filing.id}: unknown jurisdiction unknown-state`,
     );
     expect(problems).toContain(
       `pdf ${filing.id}: spouses must be distinct married characters`,

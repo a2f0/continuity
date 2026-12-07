@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
-import { assertValidPdfStructure } from "../render/pdf/document.test";
+import { assertValidPdfStructure } from "../render/pdf/pdfStructure";
 import { renderAllPdfs, renderPdfFromWorld } from "./pdfs";
 
 describe("renderAllPdfs", () => {

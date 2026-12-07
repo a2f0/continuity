@@ -1,55 +1,28 @@
 import { describe, expect, test } from "bun:test";
+import { renderBankStatement } from "./bankStatement";
 import { hexRgb, PdfDocument } from "./document";
+import { drawHandwrittenSignature } from "./emblems";
+import { assertValidPdfStructure } from "./pdfStructure";
 
-export function assertValidPdfStructure(
-  bytes: Uint8Array,
-  expectedPages: number,
-): void {
-  // Strictly 7-bit ASCII (every byte < 0x80 and no NUL bytes).
-  for (const byte of bytes) {
-    expect(byte).toBeGreaterThan(0);
-    expect(byte).toBeLessThan(0x80);
-  }
-  const text = new TextDecoder("ascii").decode(bytes);
-  expect(text.startsWith("%PDF-1.4\n")).toBe(true);
-  expect(text.endsWith("%%EOF\n")).toBe(true);
-  expect(text).toContain(`/Count ${expectedPages}`);
-
-  // Verify startxref points at the exact xref table offset.
-  const startxrefMatch = /startxref\n(\d+)\n%%EOF\n$/u.exec(text);
-  expect(startxrefMatch).not.toBeNull();
-  const xrefOffset = Number(startxrefMatch?.[1]);
-  expect(text.slice(xrefOffset, xrefOffset + 5)).toBe("xref\n");
-
-  // Parse xref entries and verify every object offset points at `N 0 obj\n`.
-  const xrefHeader = /^xref\n0 (\d+)\n/u.exec(text.slice(xrefOffset));
-  expect(xrefHeader).not.toBeNull();
-  const totalObjects = Number(xrefHeader?.[1]);
-  const trailerOffset = text.indexOf("\ntrailer\n", xrefOffset);
-  const tableLines = text
-    .slice(xrefOffset + (xrefHeader?.[0].length ?? 0), trailerOffset)
-    .split("\n");
-  expect(tableLines).toHaveLength(totalObjects);
-  expect(tableLines[0]).toBe("0000000000 65535 f ");
-  for (let id = 1; id < totalObjects; id += 1) {
-    const entry = tableLines[id] ?? "";
-    expect(entry).toMatch(/^\d{10} 00000 n $/u);
-    const offset = Number(entry.slice(0, 10));
-    expect(text.slice(offset, offset + `${id} 0 obj\n`.length)).toBe(
-      `${id} 0 obj\n`,
-    );
-  }
-
-  // Verify every stream `/Length` matches its exact byte length.
-  const streamMatches = [
-    ...text.matchAll(/<< \/Length (\d+) >>\nstream\n([\s\S]*?)endstream/gu),
-  ];
-  expect(streamMatches).toHaveLength(expectedPages);
-  for (const match of streamMatches) {
-    const declared = Number(match[1]);
-    const body = match[2] ?? "";
-    expect(Buffer.byteLength(body, "ascii")).toBe(declared);
-  }
+function renderSignatureBytes(label: string, underline = false): Uint8Array {
+  const doc = new PdfDocument();
+  const page = doc.addPage();
+  drawHandwrittenSignature(
+    page,
+    40,
+    40,
+    180,
+    30,
+    label,
+    hexRgb("#112233"),
+    underline,
+  );
+  return doc.encode({
+    title: "Signature Test",
+    author: "Continuity",
+    subject: "Signature",
+    issuedAt: "2026-10-01T08:00:00Z",
+  }).bytes;
 }
 
 describe("PdfDocument", () => {
@@ -118,5 +91,64 @@ describe("PdfDocument", () => {
         issuedAt: "2026-10-01T08:00:00Z",
       }),
     ).toThrow("PDF /Info string must be printable ASCII");
+  });
+
+  test("draws deterministic, distinct procedural signatures and ignores blank labels", () => {
+    const mayaA = renderSignatureBytes("Maya Reyes");
+    const mayaB = renderSignatureBytes("Maya Reyes");
+    const daniel = renderSignatureBytes("Daniel Okafor");
+    const clerk = renderSignatureBytes("Arthur Pendelton", true);
+    const blank = renderSignatureBytes("   ");
+    expect(mayaA).toEqual(mayaB);
+    expect(mayaA).not.toEqual(daniel);
+    expect(daniel).not.toEqual(clerk);
+    expect(mayaA).not.toEqual(clerk);
+    expect(new TextDecoder("ascii").decode(blank)).not.toContain(" c\n");
+  });
+
+  test("renders a bank statement with no cardLastFour and fewer than 10 rows", () => {
+    const rendered = renderBankStatement({
+      bankName: "Harbor Trust",
+      holderName: "Jordan Sample",
+      holderAddress: ["12 Main St", "Port Alder, CS 98471"],
+      transactions: [
+        {
+          date: "2026-09-05",
+          description: "Direct Deposit",
+          category: "Payroll",
+          amountCents: 120000,
+        },
+        {
+          date: "2026-09-12",
+          description: "Corner Market",
+          category: "Groceries",
+          amountCents: -4500,
+        },
+      ],
+      spec: {
+        kind: "bank_statement",
+        id: "sample-bank",
+        fileName: "Sample Bank Statement.pdf",
+        holder: "maya-reyes",
+        issuedAt: "2026-10-01T08:00:00-07:00",
+        accountType: "Checking",
+        accountNumber: "0000-1111",
+        routingNumber: "000000111",
+        statementNumber: "HT-202609",
+        periodStart: "2026-09-01",
+        periodEnd: "2026-09-30",
+        branchAddress: "12 Harbor Way, Port Alder, CS 98471",
+        depositInsurer: "Cascadia Deposit Insurance Corp.",
+        phone: "(360) 555-0190",
+        website: "harbortrust.example",
+        openingBalanceCents: 50000,
+        transactions: [],
+      },
+    });
+    assertValidPdfStructure(rendered.bytes, 2);
+    const text = new TextDecoder("ascii").decode(rendered.bytes);
+    expect(text).toContain("enrolled in paperless monthly");
+    expect(text).toContain("(Ending Balance)");
+    expect(text).not.toContain("Continued on next page");
   });
 });

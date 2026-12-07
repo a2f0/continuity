@@ -14,7 +14,7 @@ export function pdfDocuments(gallery: Gallery): string {
       const title = fileName ?? attachment.file;
       const pages = pageCount ?? "1";
       const pageLabel = pages === "1" ? "1 page" : `${pages} pages`;
-      return `<article class="pdf-card"><span class="eyebrow">PDF · ${e(pageLabel)} · ${fileSize(asset.bytes)}</span><h4>${e(title)}</h4><div class="pdf-actions"><a class="text-link" href="${assetUrl(path)}">Open PDF <span aria-hidden="true">↗</span></a><a href="${assetUrl(path)}" download>Download <span aria-hidden="true">↓</span></a></div></article>`;
+      return `<article class="pdf-card"><span class="eyebrow">PDF · ${e(pageLabel)} · ${fileSize(asset.bytes)}</span><h4>${e(title)}</h4><div class="pdf-actions"><a class="text-link" href="${assetUrl(path)}" download>Download PDF <span aria-hidden="true">↓</span></a></div></article>`;
     })
     .join("");
   if (!cards) return "";

@@ -1,4 +1,10 @@
-import { findCharacter, findJurisdiction, legalName } from "../canon/derive";
+import {
+  findCharacter,
+  findJurisdiction,
+  legalName,
+  mergedRecordFields,
+  signatureText,
+} from "../canon/derive";
 import type {
   BankStatementPdf,
   LegalFilingPdf,
@@ -7,7 +13,10 @@ import type {
 } from "../canon/pdfTypes";
 import type { World } from "../canon/types";
 import type { PdfMetadata } from "../export/pdfSeed";
-import { renderBankStatement } from "../render/pdf/bankStatement";
+import {
+  type ResolvedBankTransaction,
+  renderBankStatement,
+} from "../render/pdf/bankStatement";
 import type { RenderedPdf } from "../render/pdf/document";
 import { formatAddressLines } from "../render/pdf/format";
 import {
@@ -15,7 +24,10 @@ import {
   type FilingWitness,
   renderLegalFiling,
 } from "../render/pdf/legalFiling";
-import { renderMortgageStatement } from "../render/pdf/mortgageStatement";
+import {
+  type ResolvedMortgageActivity,
+  renderMortgageStatement,
+} from "../render/pdf/mortgageStatement";
 
 export interface BuiltPdf extends PdfMetadata {
   readonly bytes: Uint8Array;
@@ -34,11 +46,8 @@ function resolveInsurancePolicy(
       (item) => item.id === recordId && item.kind === "insurance_policy",
     );
     if (!record) continue;
-    const fields: Record<string, string> = Object.assign(
-      { ...record.fields },
-      ...record.additions.map((addition) => addition.fields ?? {}),
-    );
-    const { insurer, policyNumber, expirationDate } = fields;
+    const { insurer, policyNumber, expirationDate } =
+      mergedRecordFields(record);
     if (!insurer?.trim() || !policyNumber?.trim() || !expirationDate?.trim()) {
       throw new Error(
         `Insurance policy record ${recordId} is missing insurer, policyNumber, or expirationDate`,
@@ -49,21 +58,74 @@ function resolveInsurancePolicy(
   throw new Error(`Unknown insurance policy record: ${recordId}`);
 }
 
+function resolveBankTransactions(
+  spec: BankStatementPdf,
+  employerName: string | undefined,
+  cardLastFour: string,
+): readonly ResolvedBankTransaction[] {
+  return spec.transactions.map((tx) => {
+    let { description } = tx;
+    if (tx.kind === "payroll" && employerName) {
+      description = `${employerName} - ${tx.description}`;
+    } else if (tx.kind === "card_autopay") {
+      description = `${tx.description} (Ending ${cardLastFour})`;
+    }
+    return {
+      date: tx.date,
+      description,
+      category: tx.category,
+      amountCents: tx.amountCents,
+    };
+  });
+}
+
 function renderBank(world: World, spec: BankStatementPdf): RenderedPdf {
   const holder = findCharacter(world, spec.holder);
   const card = holder.documents.creditCard;
   if (!card) {
     throw new Error(`Bank statement holder ${spec.holder} has no bank issuer`);
   }
+  const cardLastFour = card.number.slice(-4);
   return renderBankStatement({
     bankName: card.issuer,
     holderName: legalName(holder),
     holderAddress: formatAddressLines(holder.address),
-    ...(holder.occupation?.organization
-      ? { employerName: holder.occupation.organization }
-      : {}),
-    cardLastFour: card.number.slice(-4),
+    cardLastFour,
+    transactions: resolveBankTransactions(
+      spec,
+      holder.occupation?.organization,
+      cardLastFour,
+    ),
     spec,
+  });
+}
+
+function resolveMortgageActivity(
+  spec: MortgageStatementPdf,
+  policy: { readonly insurer: string; readonly policyNumber: string },
+): readonly ResolvedMortgageActivity[] {
+  const monthlyPayment =
+    spec.principalDueCents + spec.interestDueCents + spec.escrowDueCents;
+  return spec.activity.map((entry): ResolvedMortgageActivity => {
+    if (entry.kind === "autopay") {
+      return {
+        date: entry.date,
+        description: "Monthly Payment - AutoPay Received",
+        amountCents: monthlyPayment,
+      };
+    }
+    if (entry.kind === "insurance_escrow") {
+      return {
+        date: entry.date,
+        description: `Escrow Disbursement - ${policy.insurer} (${policy.policyNumber})`,
+        amountCents: -spec.annualInsuranceCents,
+      };
+    }
+    return {
+      date: entry.date,
+      description: entry.description,
+      amountCents: entry.amountCents,
+    };
   });
 }
 
@@ -80,6 +142,7 @@ function renderMortgage(world: World, spec: MortgageStatementPdf): RenderedPdf {
     insurerName: policy.insurer,
     policyNumber: policy.policyNumber,
     policyExpirationDate: policy.expirationDate,
+    activity: resolveMortgageActivity(spec, policy),
     spec,
   });
 }
@@ -89,8 +152,8 @@ function renderFiling(world: World, spec: LegalFilingPdf): RenderedPdf {
   const toParty = (id: string): FilingParty => {
     const character = findCharacter(world, id);
     return {
-      characterId: character.id,
       legalName: legalName(character),
+      signatureLabel: signatureText(character),
       birthDate: character.birthDate,
       birthPlace: character.birthPlace,
       addressLines: formatAddressLines(character.address),

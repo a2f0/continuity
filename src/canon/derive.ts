@@ -8,6 +8,7 @@ import type {
   Note,
   Passport,
   PassportIssuer,
+  SharedRecord,
   World,
 } from "./types";
 
@@ -37,6 +38,20 @@ export function findPassportIssuer(world: World, id: string): PassportIssuer {
     throw new Error(`Unknown passport issuer: ${id}`);
   }
   return issuer;
+}
+
+/** Merge a shared record's owner fields with each member's additions, in order. */
+export function mergedRecordFields(
+  record: SharedRecord,
+): Readonly<Record<string, string>> {
+  const merged: Record<string, string> = { ...record.fields };
+  for (const addition of record.additions) {
+    if (!addition.fields) continue;
+    for (const [key, value] of Object.entries(addition.fields)) {
+      merged[key] = value;
+    }
+  }
+  return merged;
 }
 
 /** A note's text, resolving canon references in computed notes. */
