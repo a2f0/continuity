@@ -1,6 +1,7 @@
 // Canonical source facts for PDF documents seeded into tearleads. Derived
-// totals (running balances, deposit/withdrawal sums, monthly payment total,
-// and YTD total) are computed by the renderer so figures cannot drift.
+// values (running balances, deposit/withdrawal sums, monthly payment total,
+// YTD total, and statement/filing calendar dates from `issuedAt`) are computed
+// during rendering so figures cannot drift.
 
 type PdfIsoDate = string;
 
@@ -26,7 +27,7 @@ export interface BankStatementPdf extends SeededPdfBase {
   /** Canon character ID of the account holder (supplies name, address, bank). */
   readonly holder: string;
   readonly accountType: string;
-  /** Fictional masked or non-real account identifier. */
+  /** Fictional masked or non-real account identifier (starts with 0000). */
   readonly accountNumber: string;
   /** Fictional non-real routing number (starts with 0000). */
   readonly routingNumber: string;
@@ -50,9 +51,9 @@ export interface MortgageActivityEntry {
 
 export interface MortgageStatementPdf extends SeededPdfBase {
   readonly kind: "mortgage_statement";
-  /** Canon character IDs of the borrowers (first supplies the property address). */
+  /** Canon character IDs of the borrowers (all must share the property address). */
   readonly borrowers: readonly string[];
-  /** Shared insurance policy record ID in canon; supplies insurer & policy #. */
+  /** Shared insurance policy record ID in canon; supplies insurer, policy #, expiry. */
   readonly insuranceRecordId: string;
   readonly servicer: string;
   readonly servicerAddress: string;
@@ -63,7 +64,6 @@ export interface MortgageStatementPdf extends SeededPdfBase {
   readonly loanType: string;
   readonly interestRatePercent: string;
   readonly maturityDate: PdfIsoDate;
-  readonly statementDate: PdfIsoDate;
   readonly paymentDueDate: PdfIsoDate;
   readonly principalBalanceCents: number;
   readonly escrowBalanceCents: number;
@@ -97,7 +97,6 @@ export interface LegalFilingPdf extends SeededPdfBase {
   readonly witnesses: readonly [string, string];
   readonly ceremonyDate: PdfIsoDate;
   readonly ceremonyLocation: string;
-  readonly filedDate: PdfIsoDate;
   readonly officiant: string;
   readonly clerkName: string;
   readonly statuteReference: string;

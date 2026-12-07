@@ -11,6 +11,7 @@ import { drawCascadiaLendingEmblem } from "./emblems";
 import {
   formatCents,
   formatLongDate,
+  formatMonthRange,
   formatShortDate,
   formatSignedCents,
 } from "./format";
@@ -20,6 +21,7 @@ export interface MortgageStatementData {
   readonly propertyAddress: readonly string[];
   readonly insurerName: string;
   readonly policyNumber: string;
+  readonly policyExpirationDate: string;
   readonly spec: MortgageStatementPdf;
 }
 
@@ -95,8 +97,9 @@ function drawHeader(page: PdfPage, data: MortgageStatementData): void {
     8.5,
     PALETTE.border,
   );
+  const statementDate = data.spec.issuedAt.slice(0, 10);
   page.textRight(
-    `Statement Date: ${formatShortDate(data.spec.statementDate)}`,
+    `Statement Date: ${formatShortDate(statementDate)}`,
     PAGE_WIDTH - MARGIN,
     32,
     "helvetica-bold",
@@ -341,8 +344,12 @@ function drawActivity(
   data: MortgageStatementData,
   y: number,
 ): void {
+  const firstDate = data.spec.activity[0]?.date;
+  const lastDate = data.spec.activity.at(-1)?.date;
+  const rangeLabel =
+    firstDate && lastDate ? ` (${formatMonthRange(firstDate, lastDate)})` : "";
   page.text(
-    "Transaction Activity (July \u2013 September 2026)",
+    `Transaction Activity${rangeLabel}`,
     MARGIN,
     y,
     "helvetica-bold",
@@ -443,7 +450,7 @@ function drawAccountMessages(
   );
   cursor += 4;
   cursor = page.paragraph(
-    `2. Insurance Verification: Renewal evidence for ${data.insurerName} policy ${data.policyNumber} is on file through June 30, 2027. No action is needed from you at this time.`,
+    `2. Insurance Verification: Renewal evidence for ${data.insurerName} policy ${data.policyNumber} is on file through ${formatLongDate(data.policyExpirationDate)}. No action is needed from you at this time.`,
     MARGIN + 14,
     cursor,
     CONTENT_W - 28,
@@ -540,10 +547,14 @@ function drawCouponRemittanceFields(
     fy += 22;
   }
   page.fillRect(MARGIN + 12, boxY + 164, CONTENT_W - 24, 22, PALETTE.tint);
+  const loanDigits = spec.loanNumber
+    .replace(/\D/gu, "")
+    .slice(-6)
+    .padStart(6, "0");
   const dueCompact = spec.paymentDueDate.replaceAll("-", "");
   const amtCompact = String(monthlyPaymentCents(spec)).padStart(8, "0");
   page.textCenter(
-    `0000  008842  ${dueCompact}  ${amtCompact}  00000000`,
+    `0000  ${loanDigits}  ${dueCompact}  ${amtCompact}  00000000`,
     PAGE_WIDTH / 2,
     boxY + 178.5,
     "courier-bold",
@@ -697,8 +708,9 @@ export function renderMortgageStatement(
     10,
     PALETTE.primary,
   );
+  const statementDate = spec.issuedAt.slice(0, 10);
   page2.textRight(
-    `Loan # ${spec.loanNumber}  \u2022  ${formatShortDate(spec.statementDate)}`,
+    `Loan # ${spec.loanNumber}  \u2022  ${formatShortDate(statementDate)}`,
     PAGE_WIDTH - MARGIN,
     34,
     "helvetica",

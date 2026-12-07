@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { loadHouseholdPhotos } from "../genesis/household";
 import { renderAllPdfs } from "../genesis/pdfs";
+import { pdfExpectations } from "./pdfSeed";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
 
 describe("PDF seed export", () => {
@@ -56,9 +57,33 @@ describe("PDF seed export", () => {
     expect(expectations.pdfs[1]?.folder).toBeUndefined();
   });
 
-  test("rejects missing PDF metadata", () => {
+  test("rejects missing PDF metadata, unknown folder PDF IDs, and invalid expectations", () => {
     expect(() => buildTearleadsSeed(world, photos, new Map())).toThrow(
       "Missing rendered PDF metadata",
     );
+    const badFolder = {
+      ...world,
+      device: {
+        ...world.device,
+        tearleads: {
+          ...world.device.tearleads,
+          folders: world.device.tearleads.folders.map((folder, index) =>
+            index === 0 ? { ...folder, pdfs: ["unknown-pdf"] } : folder,
+          ),
+        },
+      },
+    };
+    expect(() => buildTearleadsSeed(badFolder, photos, pdfs)).toThrow(
+      "Unknown PDF in folder Family: unknown-pdf",
+    );
+    expect(() =>
+      pdfExpectations([
+        {
+          kind: "pdf",
+          fields: { fileName: "Broken.pdf", pageCount: "0" },
+          attachments: [{ file: "broken.pdf", mimeType: "application/pdf" }],
+        },
+      ]),
+    ).toThrow("Invalid seeded PDF metadata for Broken.pdf");
   });
 });

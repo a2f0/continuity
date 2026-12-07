@@ -1,6 +1,6 @@
 // Standard PDF Type 1 font metrics (Adobe AFM widths in 1/1000 em) and
-// WinAnsi string encoding. Using exact glyph widths gives deterministic
-// right-alignment, centering, and word wrapping across Linux and macOS.
+// WinAnsi string encoding. Using exact per-font glyph widths gives
+// deterministic right-alignment, centering, and word wrapping across platforms.
 
 export type PdfFont =
   | "helvetica"
@@ -12,11 +12,7 @@ export type PdfFont =
   | "courier"
   | "courier-bold";
 
-export const PDF_FONT_DEFS: readonly {
-  readonly key: PdfFont;
-  readonly ref: string;
-  readonly baseFont: string;
-}[] = [
+export const PDF_FONT_DEFS = [
   { key: "helvetica", ref: "F1", baseFont: "Helvetica" },
   { key: "helvetica-bold", ref: "F2", baseFont: "Helvetica-Bold" },
   { key: "helvetica-oblique", ref: "F3", baseFont: "Helvetica-Oblique" },
@@ -25,14 +21,20 @@ export const PDF_FONT_DEFS: readonly {
   { key: "times-italic", ref: "F6", baseFont: "Times-Italic" },
   { key: "courier", ref: "F7", baseFont: "Courier" },
   { key: "courier-bold", ref: "F8", baseFont: "Courier-Bold" },
-];
+] as const;
 
-export const FONT_REF: Readonly<Record<PdfFont, string>> = Object.fromEntries(
-  PDF_FONT_DEFS.map(({ key, ref }) => [key, ref]),
-) as Record<PdfFont, string>;
+export const FONT_REF = {
+  helvetica: "F1",
+  "helvetica-bold": "F2",
+  "helvetica-oblique": "F3",
+  times: "F4",
+  "times-bold": "F5",
+  "times-italic": "F6",
+  courier: "F7",
+  "courier-bold": "F8",
+} as const satisfies Readonly<Record<PdfFont, string>>;
 
-// ASCII 32..126 widths from Adobe AFM files for Helvetica, Helvetica-Bold,
-// Times-Roman, Times-Bold, and Times-Italic. Courier is fixed at 600.
+// ASCII 32..126 widths from Adobe AFM files. Courier is fixed at 600.
 const HELVETICA_WIDTHS: readonly number[] = [
   278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
   278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
@@ -83,54 +85,211 @@ const TIMES_ITALIC_WIDTHS: readonly number[] = [
   389, 400, 275, 400, 541,
 ];
 
-// WinAnsi byte values and approximate em widths for non-ASCII characters used
-// in canon names and formal punctuation.
-const WIN_ANSI_MAP: Readonly<Record<string, readonly [number, number]>> = {
-  "\u2013": [0x96, 556], // en dash
-  "\u2014": [0x97, 1000], // em dash
-  "\u2018": [0x91, 222], // left single quote
-  "\u2019": [0x92, 222], // right single quote
-  "\u201c": [0x93, 333], // left double quote
-  "\u201d": [0x94, 333], // right double quote
-  "\u2022": [0x95, 350], // bullet
-  "\u00a7": [0xa7, 556], // section sign
-  "\u00a9": [0xa9, 737], // copyright
-  "\u00e1": [0xe1, 556], // á
-  "\u00e9": [0xe9, 556], // é
-  "\u00ed": [0xed, 278], // í
-  "\u00f1": [0xf1, 556], // ñ
-  "\u00f3": [0xf3, 556], // ó
-  "\u00fa": [0xfa, 556], // ú
+type ProportionalGroup =
+  | "helvetica"
+  | "helvetica-bold"
+  | "times"
+  | "times-bold"
+  | "times-italic";
+
+interface WinAnsiEntry {
+  readonly code: number;
+  readonly widths: Readonly<Record<ProportionalGroup, number>>;
+}
+
+// Exact Adobe AFM glyph widths per proportional family for non-ASCII WinAnsi
+// characters used in canon names and formal punctuation.
+const WIN_ANSI_MAP: Readonly<Record<string, WinAnsiEntry>> = {
+  "\u2013": {
+    code: 0x96,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 556,
+      times: 500,
+      "times-bold": 500,
+      "times-italic": 500,
+    },
+  },
+  "\u2014": {
+    code: 0x97,
+    widths: {
+      helvetica: 1000,
+      "helvetica-bold": 1000,
+      times: 1000,
+      "times-bold": 1000,
+      "times-italic": 1000,
+    },
+  },
+  "\u2018": {
+    code: 0x91,
+    widths: {
+      helvetica: 222,
+      "helvetica-bold": 278,
+      times: 333,
+      "times-bold": 333,
+      "times-italic": 333,
+    },
+  },
+  "\u2019": {
+    code: 0x92,
+    widths: {
+      helvetica: 222,
+      "helvetica-bold": 278,
+      times: 333,
+      "times-bold": 333,
+      "times-italic": 333,
+    },
+  },
+  "\u201c": {
+    code: 0x93,
+    widths: {
+      helvetica: 333,
+      "helvetica-bold": 500,
+      times: 444,
+      "times-bold": 500,
+      "times-italic": 556,
+    },
+  },
+  "\u201d": {
+    code: 0x94,
+    widths: {
+      helvetica: 333,
+      "helvetica-bold": 500,
+      times: 444,
+      "times-bold": 500,
+      "times-italic": 556,
+    },
+  },
+  "\u2022": {
+    code: 0x95,
+    widths: {
+      helvetica: 350,
+      "helvetica-bold": 350,
+      times: 350,
+      "times-bold": 350,
+      "times-italic": 350,
+    },
+  },
+  "\u00a7": {
+    code: 0xa7,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 556,
+      times: 500,
+      "times-bold": 500,
+      "times-italic": 500,
+    },
+  },
+  "\u00a9": {
+    code: 0xa9,
+    widths: {
+      helvetica: 737,
+      "helvetica-bold": 737,
+      times: 760,
+      "times-bold": 747,
+      "times-italic": 760,
+    },
+  },
+  "\u00e1": {
+    code: 0xe1,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 556,
+      times: 444,
+      "times-bold": 500,
+      "times-italic": 500,
+    },
+  },
+  "\u00e9": {
+    code: 0xe9,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 556,
+      times: 444,
+      "times-bold": 444,
+      "times-italic": 444,
+    },
+  },
+  "\u00ed": {
+    code: 0xed,
+    widths: {
+      helvetica: 278,
+      "helvetica-bold": 278,
+      times: 278,
+      "times-bold": 278,
+      "times-italic": 278,
+    },
+  },
+  "\u00f1": {
+    code: 0xf1,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 611,
+      times: 500,
+      "times-bold": 556,
+      "times-italic": 500,
+    },
+  },
+  "\u00f3": {
+    code: 0xf3,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 611,
+      times: 500,
+      "times-bold": 500,
+      "times-italic": 500,
+    },
+  },
+  "\u00fa": {
+    code: 0xfa,
+    widths: {
+      helvetica: 556,
+      "helvetica-bold": 611,
+      times: 500,
+      "times-bold": 556,
+      "times-italic": 500,
+    },
+  },
 };
 
-function fontTable(font: PdfFont): readonly number[] | null {
+function proportionalGroup(font: PdfFont): ProportionalGroup | null {
   switch (font) {
     case "helvetica":
     case "helvetica-oblique":
-      return HELVETICA_WIDTHS;
+      return "helvetica";
     case "helvetica-bold":
-      return HELVETICA_BOLD_WIDTHS;
+      return "helvetica-bold";
     case "times":
-      return TIMES_WIDTHS;
+      return "times";
     case "times-bold":
-      return TIMES_BOLD_WIDTHS;
+      return "times-bold";
     case "times-italic":
-      return TIMES_ITALIC_WIDTHS;
+      return "times-italic";
     case "courier":
     case "courier-bold":
       return null;
   }
 }
 
+const PROPORTIONAL_TABLES: Readonly<
+  Record<ProportionalGroup, readonly number[]>
+> = {
+  helvetica: HELVETICA_WIDTHS,
+  "helvetica-bold": HELVETICA_BOLD_WIDTHS,
+  times: TIMES_WIDTHS,
+  "times-bold": TIMES_BOLD_WIDTHS,
+  "times-italic": TIMES_ITALIC_WIDTHS,
+};
+
 function charWidthUnits(char: string, font: PdfFont): number {
-  const table = fontTable(font);
-  if (!table) return 600;
+  const group = proportionalGroup(font);
+  if (!group) return 600;
   const code = char.charCodeAt(0);
   if (code >= 32 && code <= 126) {
-    return table[code - 32] ?? 556;
+    return PROPORTIONAL_TABLES[group][code - 32] ?? 556;
   }
   const winAnsi = WIN_ANSI_MAP[char];
-  if (winAnsi) return winAnsi[1];
+  if (winAnsi) return winAnsi.widths[group];
   return 556;
 }
 
@@ -186,7 +345,25 @@ export function encodePdfString(text: string): string {
           `Unsupported PDF WinAnsi character: U+${code.toString(16).toUpperCase()}`,
         );
       }
-      out += `\\${mapped[0].toString(8).padStart(3, "0")}`;
+      out += `\\${mapped.code.toString(8).padStart(3, "0")}`;
+    }
+  }
+  return `${out})`;
+}
+
+/** Encode a printable 7-bit ASCII PDFDocEncoding literal for `/Info` fields. */
+export function encodeAsciiPdfString(text: string): string {
+  let out = "(";
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    if (char === "\\" || char === "(" || char === ")") {
+      out += `\\${char}`;
+    } else if (code >= 32 && code <= 126) {
+      out += char;
+    } else {
+      throw new Error(
+        `PDF /Info string must be printable ASCII: U+${code.toString(16).toUpperCase()}`,
+      );
     }
   }
   return `${out})`;

@@ -88,6 +88,9 @@ directly; it starts a server.
   consumers key on them.
 - Rendering must stay deterministic: no system fonts, clocks, or unseeded
   randomness in `src/render/` or `src/genesis/`. Use `seededRandom` for jitter.
+  PDF documents in `src/render/pdf/` are emitted as uncompressed 7-bit ASCII
+  PDF 1.4 using Standard 14 font names (rendered by consumers such as
+  `pdfjs-dist` from bundled standard fonts) and carry no NUL bytes.
 - Use fictional people and issuers, non-AAMVA barcode payloads, 555-01XX
   phone numbers, and reserved email domains. Do not model a real
   jurisdiction's or country's design. Do not add specimen watermarks or

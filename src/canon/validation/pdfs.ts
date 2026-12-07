@@ -1,11 +1,11 @@
-import { isIsoDate } from "../dates";
+import { ageOn, isIsoDate } from "../dates";
 import type {
   BankStatementPdf,
   LegalFilingPdf,
   MortgageStatementPdf,
   SeededPdf,
 } from "../pdfTypes";
-import type { World } from "../types";
+import type { PostalAddress, World } from "../types";
 import { isOffsetTimestamp } from "./household";
 import { duplicates } from "./identifiers";
 
@@ -13,6 +13,20 @@ const PHONE_PATTERN = /^\(\d{3}\) 555-01\d{2}$/;
 const RESERVED_DOMAIN =
   /^(?:(?:[a-z0-9-]+\.)+(?:example|test)|(?:[a-z0-9-]+\.)*example\.(?:com|net|org))$/;
 const RATE_PATTERN = /^\d+(?:\.\d{1,3})?$/;
+const MAX_BANK_TRANSACTIONS = 18;
+const MAX_MORTGAGE_ACTIVITY = 7;
+const MINIMUM_CEREMONY_AGE = 18;
+
+function sameAddress(a: PostalAddress, b: PostalAddress): boolean {
+  return (
+    a.street === b.street &&
+    (a.unit ?? "") === (b.unit ?? "") &&
+    a.city === b.city &&
+    a.region === b.region &&
+    a.postalCode === b.postalCode &&
+    a.country === b.country
+  );
+}
 
 function checkBase(
   pdf: SeededPdf,
@@ -50,6 +64,13 @@ function checkBankStatement(world: World, pdf: BankStatementPdf): string[] {
   } else if (!holder.documents.creditCard) {
     problems.push(`${where}: holder ${pdf.holder} has no bank card issuer`);
   }
+  if (
+    ![pdf.accountType, pdf.statementNumber, pdf.branchAddress].every((v) =>
+      v.trim(),
+    )
+  ) {
+    problems.push(`${where}: required bank statement text field is blank`);
+  }
   if (!pdf.routingNumber.startsWith("0000")) {
     problems.push(`${where}: routingNumber must start with 0000`);
   }
@@ -64,8 +85,13 @@ function checkBankStatement(world: World, pdf: BankStatementPdf): string[] {
   if (!Number.isSafeInteger(pdf.openingBalanceCents)) {
     problems.push(`${where}: openingBalanceCents must be an integer`);
   }
-  if (pdf.transactions.length === 0) {
-    problems.push(`${where}: bank statement needs at least one transaction`);
+  if (
+    pdf.transactions.length === 0 ||
+    pdf.transactions.length > MAX_BANK_TRANSACTIONS
+  ) {
+    problems.push(
+      `${where}: bank statement needs 1 to ${MAX_BANK_TRANSACTIONS} transactions`,
+    );
   }
   let previousDate = "";
   for (const tx of pdf.transactions) {
@@ -86,20 +112,29 @@ function checkBankStatement(world: World, pdf: BankStatementPdf): string[] {
   return problems;
 }
 
-function checkMortgageStatement(
+function checkMortgageBorrowersAndPolicy(
   world: World,
   pdf: MortgageStatementPdf,
 ): string[] {
-  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const problems: string[] = [];
   const where = `pdf ${pdf.id}`;
+  const people = pdf.borrowers
+    .map((id) => world.characters.find((person) => person.id === id))
+    .filter((person) => person !== undefined);
+  const [primary, ...others] = people;
   if (
     pdf.borrowers.length === 0 ||
     new Set(pdf.borrowers).size !== pdf.borrowers.length ||
-    pdf.borrowers.some(
-      (id) => !world.characters.some((person) => person.id === id),
-    )
+    people.length !== pdf.borrowers.length ||
+    !primary
   ) {
     problems.push(`${where}: invalid borrowers list`);
+  } else if (
+    others.some((other) => !sameAddress(primary.address, other.address))
+  ) {
+    problems.push(
+      `${where}: borrowers must share the mortgaged property address`,
+    );
   }
   const hasInsurance = world.device.tearleads.folders.some((folder) =>
     (folder.records ?? []).some(
@@ -113,19 +148,22 @@ function checkMortgageStatement(
       `${where}: unknown insurance policy record ${pdf.insuranceRecordId}`,
     );
   }
-  if (!RATE_PATTERN.test(pdf.interestRatePercent)) {
-    problems.push(`${where}: invalid interestRatePercent`);
-  }
   if (
-    !isIsoDate(pdf.statementDate) ||
-    pdf.statementDate > world.asOf ||
-    !isIsoDate(pdf.paymentDueDate) ||
-    pdf.paymentDueDate < pdf.statementDate ||
-    !isIsoDate(pdf.maturityDate) ||
-    pdf.maturityDate <= pdf.paymentDueDate
+    ![pdf.servicer, pdf.servicerAddress, pdf.loanNumber, pdf.loanType].every(
+      (v) => v.trim(),
+    )
   ) {
-    problems.push(`${where}: mortgage statement dates are out of range`);
+    problems.push(`${where}: required mortgage statement text field is blank`);
   }
+  return problems;
+}
+
+function checkMortgageNumbersAndActivity(
+  pdf: MortgageStatementPdf,
+  statementDate: string,
+): string[] {
+  const problems: string[] = [];
+  const where = `pdf ${pdf.id}`;
   const centsFields = [
     pdf.principalBalanceCents,
     pdf.escrowBalanceCents,
@@ -141,21 +179,88 @@ function checkMortgageStatement(
   if (centsFields.some((value) => !Number.isSafeInteger(value) || value <= 0)) {
     problems.push(`${where}: mortgage cent amounts must be positive integers`);
   }
-  if (pdf.activity.length === 0) {
-    problems.push(`${where}: mortgage statement needs activity entries`);
+  if (
+    pdf.annualInsuranceCents + pdf.annualPropertyTaxCents !==
+    pdf.escrowDueCents * 12
+  ) {
+    problems.push(
+      `${where}: annual insurance and tax must equal 12 monthly escrow payments`,
+    );
   }
+  if (
+    pdf.activity.length === 0 ||
+    pdf.activity.length > MAX_MORTGAGE_ACTIVITY
+  ) {
+    problems.push(
+      `${where}: mortgage statement needs 1 to ${MAX_MORTGAGE_ACTIVITY} activity entries`,
+    );
+  }
+  let previousDate = "";
   for (const entry of pdf.activity) {
     if (
       !isIsoDate(entry.date) ||
-      entry.date > pdf.statementDate ||
+      entry.date > statementDate ||
+      entry.date < previousDate ||
       !entry.description.trim() ||
       !Number.isSafeInteger(entry.amountCents) ||
       entry.amountCents === 0
     ) {
       problems.push(`${where}: invalid activity entry on ${entry.date}`);
     }
+    previousDate = entry.date;
   }
   return problems;
+}
+
+function checkMortgageStatement(
+  world: World,
+  pdf: MortgageStatementPdf,
+): string[] {
+  const problems = [
+    ...checkBase(pdf, pdf.phone, pdf.website, world.asOf),
+    ...checkMortgageBorrowersAndPolicy(world, pdf),
+  ];
+  const where = `pdf ${pdf.id}`;
+  const statementDate = pdf.issuedAt.slice(0, 10);
+  if (!RATE_PATTERN.test(pdf.interestRatePercent)) {
+    problems.push(`${where}: invalid interestRatePercent`);
+  }
+  if (
+    !isIsoDate(statementDate) ||
+    !isIsoDate(pdf.paymentDueDate) ||
+    pdf.paymentDueDate < statementDate ||
+    !isIsoDate(pdf.maturityDate) ||
+    pdf.maturityDate <= pdf.paymentDueDate
+  ) {
+    problems.push(`${where}: mortgage statement dates are out of range`);
+  }
+  return [...problems, ...checkMortgageNumbersAndActivity(pdf, statementDate)];
+}
+
+function checkLegalFilingDates(
+  world: World,
+  pdf: LegalFilingPdf,
+  participants: readonly (typeof world.characters)[number][],
+): string[] {
+  const where = `pdf ${pdf.id}`;
+  const filedDate = pdf.issuedAt.slice(0, 10);
+  if (
+    !isIsoDate(pdf.ceremonyDate) ||
+    !isIsoDate(filedDate) ||
+    pdf.ceremonyDate > filedDate ||
+    filedDate > world.asOf
+  ) {
+    return [`${where}: filing dates are out of range`];
+  }
+  return participants
+    .filter(
+      (person) =>
+        ageOn(person.birthDate, pdf.ceremonyDate) < MINIMUM_CEREMONY_AGE,
+    )
+    .map(
+      (person) =>
+        `${where}: ${person.id} was under ${MINIMUM_CEREMONY_AGE} on ${pdf.ceremonyDate}`,
+    );
 }
 
 function checkLegalFiling(world: World, pdf: LegalFilingPdf): string[] {
@@ -179,24 +284,20 @@ function checkLegalFiling(world: World, pdf: LegalFilingPdf): string[] {
   }
   const [w1, w2] = pdf.witnesses;
   const partyIds = new Set<string>(pdf.spouses);
+  const witnessPeople = pdf.witnesses
+    .map((id) => world.characters.find((person) => person.id === id))
+    .filter((person) => person !== undefined);
   if (
     w1 === w2 ||
-    pdf.witnesses.some(
-      (id) =>
-        partyIds.has(id) ||
-        !world.characters.some((person) => person.id === id),
-    )
+    witnessPeople.length !== pdf.witnesses.length ||
+    pdf.witnesses.some((id) => partyIds.has(id))
   ) {
     problems.push(`${where}: witnesses must be distinct non-party characters`);
   }
-  if (
-    !isIsoDate(pdf.ceremonyDate) ||
-    !isIsoDate(pdf.filedDate) ||
-    pdf.ceremonyDate > pdf.filedDate ||
-    pdf.filedDate > world.asOf
-  ) {
-    problems.push(`${where}: filing dates are out of range`);
-  }
+  const participants = [first, second, ...witnessPeople].filter(
+    (person) => person !== undefined,
+  );
+  problems.push(...checkLegalFilingDates(world, pdf, participants));
   if (
     ![
       pdf.county,

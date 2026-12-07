@@ -12,6 +12,11 @@ attachments.
 `packages/app/src/document-types/continuity/seedTypes.ts`:
 
 - `schemaVersion`: currently `7`; consumers must reject unsupported versions.
+  Version 7 consumers already accept `kind: "pdf"` files (both root and folder)
+  with unslotted `application/pdf` attachments and `fileName`, `mimeType`,
+  `byteLength`, `sourceLastModified`, and `pageCount` fields, so adding seeded
+  PDFs (and the additive `pdfs` list in `expectations.json`) stays on
+  version 7.
   Version 7 adds `additions` to folder `files`: the fields a group member
   sets and the rows they append under their own account, so a record, a
   tracker, and a to-do list each have several authors, as folder notes do. A
@@ -137,9 +142,9 @@ replace/remove behavior. Its existing `receipt-image` slot remains separate.
 
 Canon validation rejects invalid dates, unknown people, duplicate IDs/serials,
 and invalid measurements. Genesis rejects missing, edited, or undersized photos.
-The manifest covers seed JSON, expectations, and every image. Consumers verify
-these hashes before writing any document and check the written rows and image
-counts.
+The manifest covers seed JSON, expectations, and every attachment. Consumers
+verify these hashes before writing any document and check the written rows and
+attachment counts.
 Expectations include every household image and inventory item plus the tracker
 rows, so screenshots can assert visible fields and plotted points.
 
@@ -184,5 +189,12 @@ image integrity checks as household photos and have no specimen watermark.
 
 Generated document artwork omits visible specimen marks and demo disclaimers.
 Fictional issuers, non-payment card numbers, and reserved contact data remain
-part of canon. `documentMarkings.test.ts` guards all six document faces against
-visible specimen text returning.
+part of canon. `documentMarkings.test.ts` guards all six document faces and
+every seeded PDF against visible specimen text returning.
+
+Seeded PDFs are emitted by `src/render/pdf/` as uncompressed 7-bit ASCII PDF
+1.4 files using PDF Standard 14 fonts (which tearleads' `pdfjs-dist` viewer
+renders from its bundled `standard_fonts/` without host system fonts). They
+contain no NUL bytes and stay small and diffable; `.gitattributes` marks
+`genesis/tearleads/*.pdf -text` so line-ending conversion cannot shift byte
+offsets in the PDF cross-reference table.

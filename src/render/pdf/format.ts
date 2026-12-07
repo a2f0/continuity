@@ -50,6 +50,19 @@ export function formatMonthDay(iso: IsoDate): string {
   return `${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
 }
 
+export function formatMonthRange(startIso: IsoDate, endIso: IsoDate): string {
+  const [startYear, startMonth] = parseDateParts(startIso);
+  const [endYear, endMonth] = parseDateParts(endIso);
+  const startName = MONTHS_LONG[startMonth - 1] ?? "";
+  const endName = MONTHS_LONG[endMonth - 1] ?? "";
+  if (startYear === endYear && startMonth === endMonth) {
+    return `${startName} ${startYear}`;
+  }
+  return startYear === endYear
+    ? `${startName} \u2013 ${endName} ${endYear}`
+    : `${startName} ${startYear} \u2013 ${endName} ${endYear}`;
+}
+
 function formatUnsignedDollars(absCents: number): string {
   const dollars = Math.floor(absCents / 100);
   const cents = String(absCents % 100).padStart(2, "0");

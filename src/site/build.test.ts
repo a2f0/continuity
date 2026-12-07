@@ -52,7 +52,7 @@ describe("asset gallery", () => {
       const { fileName } = file.fields;
       const url = assetUrl(`tearleads/${attachment.file}`);
       expect(html).toContain(`href="${url}"`);
-      expect(html).toContain(`<h3>${fileName}</h3>`);
+      expect(html).toContain(`<h4>${fileName}</h4>`);
     }
   });
   test("counts every rendered document image", () => {

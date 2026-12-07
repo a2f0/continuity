@@ -1,4 +1,5 @@
 import {
+  encodeAsciiPdfString,
   encodePdfString,
   FONT_REF,
   measureText,
@@ -10,14 +11,16 @@ import { formatPdfDate } from "./format";
 
 // Deterministic pure-TypeScript PDF 1.4 builder. Coordinates on `PdfPage` use
 // top-down US Letter points (612 x 792) and are converted to bottom-up PDF
-// user space when emitted.
+// user space when emitted. PDFs use the PDF Standard 14 fonts (matching
+// pdfjs-dist's bundled `standard_fonts`), never loading host system fonts at
+// render time.
 
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
 
 export type Rgb = readonly [number, number, number];
 
-export interface PdfMetadata {
+export interface PdfDocumentInfo {
   readonly title: string;
   readonly author: string;
   readonly subject: string;
@@ -50,10 +53,6 @@ export class PdfPage {
 
   private py(y: number): number {
     return PAGE_HEIGHT - y;
-  }
-
-  raw(command: string): void {
-    this.ops.push(command);
   }
 
   fillRect(x: number, y: number, w: number, h: number, fill: Rgb): void {
@@ -269,7 +268,7 @@ export class PdfDocument {
     return page;
   }
 
-  encode(metadata: PdfMetadata): RenderedPdf {
+  encode(info: PdfDocumentInfo): RenderedPdf {
     const objects: string[] = [];
     // 1: Catalog, 2: Pages, 3: Info, 4..11: Standard 14 Fonts
     const fontStart = 4;
@@ -286,11 +285,11 @@ export class PdfDocument {
     objects.push(
       [
         "<<",
-        `/Title ${encodePdfString(metadata.title)}`,
-        `/Author ${encodePdfString(metadata.author)}`,
-        `/Subject ${encodePdfString(metadata.subject)}`,
+        `/Title ${encodeAsciiPdfString(info.title)}`,
+        `/Author ${encodeAsciiPdfString(info.author)}`,
+        `/Subject ${encodeAsciiPdfString(info.subject)}`,
         "/Creator (Continuity)",
-        `/CreationDate (${formatPdfDate(metadata.issuedAt)})`,
+        `/CreationDate (${formatPdfDate(info.issuedAt)})`,
         ">>",
       ].join(" "),
     );
@@ -302,11 +301,12 @@ export class PdfDocument {
     for (const [index, page] of this.pages.entries()) {
       const contentObjId = pageStart + index * 2 + 1;
       const stream = page.stream();
+      assertAscii(stream);
       objects.push(
         `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Resources << /Font << ${fontDict} >> >> /Contents ${contentObjId} 0 R >>`,
       );
       objects.push(
-        `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`,
+        `<< /Length ${stream.length} >>\nstream\n${stream}endstream`,
       );
     }
     return {
@@ -316,14 +316,25 @@ export class PdfDocument {
   }
 }
 
+function assertAscii(source: string): void {
+  for (let i = 0; i < source.length; i += 1) {
+    if (source.charCodeAt(i) > 0x7e) {
+      throw new Error(
+        `Non-ASCII character in serialized PDF at index ${i}: U+${source.charCodeAt(i).toString(16).toUpperCase()}`,
+      );
+    }
+  }
+}
+
 function serializePdfObjects(objects: readonly string[]): Uint8Array {
   let out = "%PDF-1.4\n";
   const offsets: number[] = [0];
   for (const [index, body] of objects.entries()) {
-    offsets.push(Buffer.byteLength(out, "ascii"));
+    assertAscii(body);
+    offsets.push(out.length);
     out += `${index + 1} 0 obj\n${body}\nendobj\n`;
   }
-  const xrefOffset = Buffer.byteLength(out, "ascii");
+  const xrefOffset = out.length;
   out += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
   for (const offset of offsets.slice(1)) {
     out += `${String(offset).padStart(10, "0")} 00000 n \n`;

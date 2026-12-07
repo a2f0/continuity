@@ -86,20 +86,38 @@ function drawCountyClerkSealText(
   page: PdfPage,
   cx: number,
   cy: number,
+  countyLabel: string,
+  stateName: string,
   color: Rgb,
 ): void {
-  page.textCenter("PORT ALDER", cx, cy - 14.5, "times-bold", 5.8, color);
+  page.textCenter(
+    countyLabel.toUpperCase(),
+    cx,
+    cy - 14.5,
+    "times-bold",
+    5.8,
+    color,
+  );
   page.textCenter("COUNTY", cx, cy - 8.8, "times-bold", 4.6, color);
-  page.textCenter("CASCADIA", cx, cy + 12.8, "times-bold", 5.6, color);
+  page.textCenter(
+    stateName.toUpperCase(),
+    cx,
+    cy + 12.8,
+    "times-bold",
+    5.6,
+    color,
+  );
   page.textCenter("CLERK", cx, cy + 18.8, "times-bold", 4.8, color);
 }
 
-/** Formal double-ring official seal for the Port Alder County Clerk. */
+/** Formal double-ring official seal for a county clerk and recorder. */
 export function drawCountyClerkSeal(
   page: PdfPage,
   cx: number,
   cy: number,
   radius: number,
+  countyLabel: string,
+  stateName: string,
   color: Rgb,
   tint: Rgb,
 ): void {
@@ -130,7 +148,7 @@ export function drawCountyClerkSeal(
     star.push([cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist]);
   }
   page.polyline(star, { fill: color, close: true });
-  drawCountyClerkSealText(page, cx, cy, color);
+  drawCountyClerkSealText(page, cx, cy, countyLabel, stateName, color);
 }
 
 function drawMayaSignature(
@@ -232,19 +250,31 @@ function drawClerkSignature(
   page.line(sx(0.05), sy(0.86), sx(0.72), sy(0.82), color, 0.7);
 }
 
-/** Smooth vector cursive strokes for party and clerk signatures. */
+/**
+ * Smooth vector cursive strokes selected deterministically from the signer's
+ * stable key (character ID or official name), never positional order.
+ */
 export function drawHandwrittenSignature(
   page: PdfPage,
   x: number,
   y: number,
   width: number,
   height: number,
-  variant: "maya" | "daniel" | "clerk",
+  signerKey: string,
   color: Rgb,
 ): void {
   const sx = (u: number) => x + u * width;
   const sy = (v: number) => y + v * height;
-  if (variant === "maya") drawMayaSignature(page, sx, sy, color);
-  else if (variant === "daniel") drawDanielSignature(page, sx, sy, color);
+  if (signerKey === "maya-reyes") {
+    drawMayaSignature(page, sx, sy, color);
+    return;
+  }
+  if (signerKey === "daniel-okafor") {
+    drawDanielSignature(page, sx, sy, color);
+    return;
+  }
+  const hash = [...signerKey].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  if (hash % 3 === 0) drawMayaSignature(page, sx, sy, color);
+  else if (hash % 3 === 1) drawDanielSignature(page, sx, sy, color);
   else drawClerkSignature(page, sx, sy, color);
 }

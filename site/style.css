@@ -591,7 +591,9 @@ footer {
   padding: 1.25rem;
   border: 1px solid var(--line);
 }
-.pdf-card h3 {
+.pdf-card h4 {
+  margin: 0;
+  font-weight: 500;
   font-size: 1.05rem;
   line-height: 1.35;
 }

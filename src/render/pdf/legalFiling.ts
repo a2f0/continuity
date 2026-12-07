@@ -11,6 +11,7 @@ import { drawCountyClerkSeal, drawHandwrittenSignature } from "./emblems";
 import { formatLongDate } from "./format";
 
 export interface FilingParty {
+  readonly characterId: string;
   readonly legalName: string;
   readonly birthDate: string;
   readonly birthPlace: string;
@@ -91,10 +92,12 @@ function drawRecordingStamp(page: PdfPage, spec: LegalFilingPdf): void {
     PALETTE.accent,
   );
   page.line(boxX + 8, 60, boxX + boxW - 8, 60, PALETTE.border, 0.6);
+  const filedDate = spec.issuedAt.slice(0, 10);
+  const filedTime = spec.issuedAt.slice(11, 16);
   const stampRows: readonly [string, string][] = [
     ["Instrument No.:", spec.instrumentNumber],
     ["Record:", spec.bookVolume],
-    ["Filed:", `${formatLongDate(spec.filedDate)} 14:30`],
+    ["Filed:", `${formatLongDate(filedDate)} ${filedTime}`],
     ["Docket:", spec.docketNumber],
   ];
   let sy = 71;
@@ -220,11 +223,12 @@ function drawSolemnizationAndWitnesses(
     404,
     "SECTION II.  SOLEMNIZATION AND OFFICIANT RETURN",
   );
+  const filedDate = spec.issuedAt.slice(0, 10);
   const details: readonly [string, string][] = [
     ["Date of Ceremony:", formatLongDate(spec.ceremonyDate)],
     ["Place of Solemnization:", spec.ceremonyLocation],
     ["Officiant:", spec.officiant],
-    ["Date Recorded:", formatLongDate(spec.filedDate)],
+    ["Date Recorded:", formatLongDate(filedDate)],
   ];
   let dy = 426;
   for (const [label, value] of details) {
@@ -281,41 +285,11 @@ function drawSolemnizationAndWitnesses(
   }
 }
 
-function drawClerkCertificate(
+function drawClerkSignatureBlock(
   page: PdfPage,
-  data: LegalFilingData,
-  certY: number,
+  spec: LegalFilingPdf,
+  boxY: number,
 ): void {
-  const { spec } = data;
-  drawSectionHeading(
-    page,
-    certY,
-    "SECTION VI.  CLERK'S CERTIFICATE OF RECORDING AND TRUE COPY",
-  );
-  const boxY = certY + 16;
-  page.roundedRect(MARGIN, boxY, CONTENT_W, 194, 4, {
-    fill: PALETTE.parchment,
-    stroke: PALETTE.accent,
-    lineWidth: 0.9,
-  });
-  page.paragraph(
-    `I, ${spec.clerkName}, do hereby certify that the foregoing is a full, true, and correct copy of the original Certificate and Record of Marriage filed in this office on ${formatLongDate(spec.filedDate)}, as Instrument Number ${spec.instrumentNumber}, recorded in ${spec.bookVolume} of the Official Vital Records of ${spec.county}, State of ${data.stateName}.`,
-    MARGIN + 16,
-    boxY + 24,
-    CONTENT_W - 32,
-    "times",
-    9.4,
-    14,
-    PALETTE.ink,
-  );
-  drawCountyClerkSeal(
-    page,
-    MARGIN + 78,
-    boxY + 132,
-    40,
-    PALETTE.accent,
-    PALETTE.sealTint,
-  );
   const rightX = MARGIN + 156;
   drawHandwrittenSignature(
     page,
@@ -323,7 +297,7 @@ function drawClerkCertificate(
     boxY + 86,
     165,
     30,
-    "clerk",
+    spec.clerkName,
     PALETTE.ink,
   );
   page.line(
@@ -359,6 +333,48 @@ function drawClerkCertificate(
     7.8,
     PALETTE.muted,
   );
+}
+
+function drawClerkCertificate(
+  page: PdfPage,
+  data: LegalFilingData,
+  certY: number,
+): void {
+  const { spec } = data;
+  drawSectionHeading(
+    page,
+    certY,
+    "SECTION VI.  CLERK'S CERTIFICATE OF RECORDING AND TRUE COPY",
+  );
+  const boxY = certY + 16;
+  page.roundedRect(MARGIN, boxY, CONTENT_W, 194, 4, {
+    fill: PALETTE.parchment,
+    stroke: PALETTE.accent,
+    lineWidth: 0.9,
+  });
+  const filedDate = spec.issuedAt.slice(0, 10);
+  const countyLabel = spec.county.replace(/\s+County$/iu, "");
+  page.paragraph(
+    `I, ${spec.clerkName}, do hereby certify that the foregoing is a full, true, and correct copy of the original Certificate and Record of Marriage filed in this office on ${formatLongDate(filedDate)}, as Instrument Number ${spec.instrumentNumber}, recorded in ${spec.bookVolume} of the Official Vital Records of ${spec.county}, State of ${data.stateName}.`,
+    MARGIN + 16,
+    boxY + 24,
+    CONTENT_W - 32,
+    "times",
+    9.4,
+    14,
+    PALETTE.ink,
+  );
+  drawCountyClerkSeal(
+    page,
+    MARGIN + 78,
+    boxY + 132,
+    40,
+    countyLabel,
+    data.stateName,
+    PALETTE.accent,
+    PALETTE.sealTint,
+  );
+  drawClerkSignatureBlock(page, spec, boxY);
 }
 
 function drawPageTwoBody(page: PdfPage, data: LegalFilingData): void {
@@ -398,11 +414,11 @@ function drawPageTwoBody(page: PdfPage, data: LegalFilingData): void {
   );
   const sigY = cursor + 40;
   const colW = (CONTENT_W - 24) / 2;
-  const signers: readonly [FilingParty, "maya" | "daniel", string][] = [
-    [first, "maya", "Party A Signature"],
-    [second, "daniel", "Party B Signature"],
+  const signers: readonly [FilingParty, string][] = [
+    [first, "Party A Signature"],
+    [second, "Party B Signature"],
   ];
-  for (const [index, [party, variant, caption]] of signers.entries()) {
+  for (const [index, [party, caption]] of signers.entries()) {
     const x = MARGIN + index * (colW + 24);
     drawHandwrittenSignature(
       page,
@@ -410,7 +426,7 @@ function drawPageTwoBody(page: PdfPage, data: LegalFilingData): void {
       sigY + 6,
       145,
       32,
-      variant,
+      party.characterId,
       PALETTE.ink,
     );
     page.line(x, sigY + 42, x + colW, sigY + 42, PALETTE.rule, 0.8);
