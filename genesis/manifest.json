@@ -254,7 +254,7 @@
     {
       "bytes": 14887,
       "path": "tearleads/expectations.json",
-      "sha256": "1c10606693487934e6de57a3db54e292bcdb4a8d05b3fd1cb399df77a0605e12"
+      "sha256": "5811486a4cfb50c54d91653c3aed0f07d0b4c1c77bdb6775bb7eab699e16e87c"
     },
     {
       "bytes": 500874,
@@ -327,14 +327,14 @@
       "sha256": "50c1e9f92fce0e9e2bce95a713bcf4caf3143635862be745b0d5374f33f25569"
     },
     {
-      "bytes": 18229,
+      "bytes": 18155,
       "path": "tearleads/reyes-okafor-marriage-filing-2019.pdf",
-      "sha256": "4b96701ba061501a40bc46865d255ae782696018bf00105944e1515ff1f29b84"
+      "sha256": "ada9df7db5ac2dd24fb4b6b12000747e789513c36969b986a2064ed613af7057"
     },
     {
       "bytes": 26271,
       "path": "tearleads/seed.json",
-      "sha256": "ff32e1ce431d6adfe3178f39fb10970332a7271bce7c9dde0ed69831941822f2"
+      "sha256": "de3c3e2f7709bc266a05fd28dea2fd524628afa033bf932f51cb9b6bd9a66368"
     }
   ]
 }

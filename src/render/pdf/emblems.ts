@@ -265,6 +265,10 @@ export function drawHandwrittenSignature(
 ): void {
   const sx = (u: number) => x + u * width;
   const sy = (v: number) => y + v * height;
+  if (signerKey.startsWith("clerk:")) {
+    drawClerkSignature(page, sx, sy, color);
+    return;
+  }
   if (signerKey === "maya-reyes") {
     drawMayaSignature(page, sx, sy, color);
     return;

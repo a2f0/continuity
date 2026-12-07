@@ -297,7 +297,7 @@ function drawClerkSignatureBlock(
     boxY + 86,
     165,
     30,
-    spec.clerkName,
+    `clerk:${spec.clerkName}`,
     PALETTE.ink,
   );
   page.line(
