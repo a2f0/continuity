@@ -4,6 +4,7 @@
 // names) is derived in derive.ts instead of stored, so it cannot drift.
 
 import type { Household } from "./householdTypes";
+import type { SeededPdf } from "./pdfTypes";
 
 /** A calendar date written as YYYY-MM-DD. */
 export type IsoDate = string;
@@ -372,6 +373,8 @@ export interface SharedFolder {
   readonly records?: readonly SharedRecord[];
   /** Household photo IDs stored inside this folder container. */
   readonly photos?: readonly string[];
+  /** Seeded PDF IDs stored inside this folder container. */
+  readonly pdfs?: readonly string[];
   /** Calendar documents stored inside this folder container. */
   readonly calendars?: readonly SharedCalendar[];
 }
@@ -425,6 +428,7 @@ export interface Device {
   readonly addressBook: readonly AddressBookEntry[];
   readonly notes: readonly Note[];
   readonly passcodes: readonly Passcode[];
+  readonly pdfs: readonly SeededPdf[];
   readonly wallet: readonly WalletDocument[];
 }
 

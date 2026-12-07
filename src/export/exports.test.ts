@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { loadHouseholdPhotos } from "../genesis/household";
+import { renderAllPdfs } from "../genesis/pdfs";
 import { googleContactsCsv } from "./googleContactsCsv";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
 import { addressBookVcard } from "./vcard";
@@ -18,7 +19,9 @@ const rosterNames: Readonly<Record<string, string>> = {
 };
 
 describe("buildTearleadsSeed", () => {
-  const seed = buildTearleadsSeed(world, loadHouseholdPhotos(world));
+  const photos = loadHouseholdPhotos(world);
+  const pdfs = renderAllPdfs(world);
+  const seed = buildTearleadsSeed(world, photos, pdfs);
 
   test("seeds the owner's address book, notes, and wallet", () => {
     expect(seed.contacts).toHaveLength(world.device.addressBook.length);
@@ -47,6 +50,8 @@ describe("buildTearleadsSeed", () => {
       "weight",
       "blood_pressure",
       ...world.device.passcodes.map(() => "passcode"),
+      "pdf",
+      "pdf",
     ]);
   });
 
@@ -124,6 +129,7 @@ describe("buildTearleadsSeed", () => {
         "todo_list",
         ["carlos-reyes", "rosa-reyes", "daniel-okafor", "theo-reyes"],
       ],
+      ["pdf", undefined],
     ]);
     expect(family?.calendars).toHaveLength(1);
     expect(family?.calendars?.[0]?.name).toBe("Family");
@@ -181,7 +187,6 @@ describe("buildTearleadsSeed", () => {
   });
 
   test("refuses a group nobody belongs to or a member who is not a contact", () => {
-    const photos = loadHouseholdPhotos(world);
     const lonely = {
       ...world,
       device: {
@@ -189,7 +194,7 @@ describe("buildTearleadsSeed", () => {
         tearleads: { ...world.device.tearleads, groups: ["Nope"] },
       },
     };
-    expect(() => buildTearleadsSeed(lonely, photos)).toThrow(
+    expect(() => buildTearleadsSeed(lonely, photos, pdfs)).toThrow(
       "No address-book entry has the group label Nope.",
     );
     expect(() =>
@@ -217,6 +222,7 @@ describe("buildTearleadsSeed", () => {
       bloodPressure,
       groups,
       passcodes,
+      pdfs: pdfItems,
       folders,
       ...walletExpectations
     } = buildSeedExpectations(seed);
@@ -257,17 +263,26 @@ describe("buildTearleadsSeed", () => {
             ],
           },
         ],
-        files: (seed.folders[0]?.files ?? []).map((file) => ({
-          kind: file.kind,
-          title: recordTitles[file.kind] ?? "",
-          imageCount: 0,
-          fields: file.fields,
-          ...(file.rows ? { rows: file.rows } : {}),
-          additions: (file.additions ?? []).map((addition) => ({
-            ...addition,
-            author: rosterNames[addition.author] ?? "",
-          })),
-        })),
+        files: (seed.folders[0]?.files ?? []).map((file) => {
+          const { fileName = "" } = file.fields;
+          return file.additions
+            ? {
+                kind: file.kind,
+                title: recordTitles[file.kind] ?? "",
+                imageCount: 0,
+                fields: file.fields,
+                ...(file.rows ? { rows: file.rows } : {}),
+                additions: file.additions.map((addition) => ({
+                  ...addition,
+                  author: rosterNames[addition.author] ?? "",
+                })),
+              }
+            : {
+                kind: file.kind,
+                title: fileName,
+                imageCount: file.attachments.length,
+              };
+        }),
         calendars: [
           {
             name: "Family",
@@ -313,6 +328,13 @@ describe("buildTearleadsSeed", () => {
     ]);
     expect(photos.some((photo) => "avatar" in photo)).toBe(false);
     expect(photos).toHaveLength(3);
+    expect(pdfItems).toHaveLength(3);
+    expect(pdfItems.map(({ title }) => title)).toEqual(
+      world.device.pdfs
+        .filter((pdf) => pdf.id !== "juniper-lane-mortgage-2026-09")
+        .map(({ fileName }) => fileName)
+        .concat(["88 Juniper Lane Mortgage Statement - Sep 2026.pdf"]),
+    );
     expect(photos.every((photo) => photo.folder === "Family Photos")).toBe(
       true,
     );

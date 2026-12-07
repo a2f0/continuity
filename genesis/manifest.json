@@ -182,6 +182,11 @@
       "sha256": "5e865e972c266c87260e1deb803901c21cd305754ac0303001320b7d00615b28"
     },
     {
+      "bytes": 19283,
+      "path": "tearleads/alder-grove-statement-2026-09.pdf",
+      "sha256": "0a8627a3c16ed43b6fe7d76db26951f03e6e7e60110ce8eef3cce1151e5d58cf"
+    },
+    {
       "bytes": 531547,
       "path": "tearleads/avatar-carlos-reyes.png",
       "sha256": "f3ae973551925bac01ef7cfe470a97bdb06020de0458c6c6a948423a6da74a01"
@@ -247,9 +252,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 13622,
+      "bytes": 14887,
       "path": "tearleads/expectations.json",
-      "sha256": "cfc3a3a7852bd4ef10370450faab940fc17ab94f2839cef193700ce916c09085"
+      "sha256": "2fa783b9ef89d962880a9de4108226ac847a518feca2c1f1860e152d32f0d326"
     },
     {
       "bytes": 500874,
@@ -312,14 +317,24 @@
       "sha256": "d283ce90547c2764f320c08fe80619393f135cf19ff78c2b0049555fdd61042d"
     },
     {
+      "bytes": 15794,
+      "path": "tearleads/juniper-lane-mortgage-2026-09.pdf",
+      "sha256": "b065489124ec1c03ca106cf1d1be644bfa1c87d17dd7aae841ed31c1e70a8eb6"
+    },
+    {
       "bytes": 496125,
       "path": "tearleads/passport.jpg",
       "sha256": "50c1e9f92fce0e9e2bce95a713bcf4caf3143635862be745b0d5374f33f25569"
     },
     {
-      "bytes": 24948,
+      "bytes": 18162,
+      "path": "tearleads/reyes-okafor-marriage-filing-2019.pdf",
+      "sha256": "6c7c48314be7f5c9dc4f7ae8c87eec14143d3c4622563980fe693ea84eeb5d64"
+    },
+    {
+      "bytes": 26271,
       "path": "tearleads/seed.json",
-      "sha256": "8f6d6f74bb5d355b874af4d77b6f323b08f4b1510237a1419210339a123bf221"
+      "sha256": "4555a1911196fcf6200a068a75d09449e30bac310cbbcb03ebdd9ef5d8cd48b1"
     }
   ]
 }

@@ -2,11 +2,13 @@ import { expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { validateWorld } from "../canon/validate";
 import { loadHouseholdPhotos } from "../genesis/household";
+import { renderAllPdfs } from "../genesis/pdfs";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
 
 test("household seed supplies photos, two makes, equipment identifiers, and dated tracker rows", () => {
   const assets = loadHouseholdPhotos(world);
-  const seed = buildTearleadsSeed(world, assets);
+  const pdfs = renderAllPdfs(world);
+  const seed = buildTearleadsSeed(world, assets, pdfs);
   const expected = buildSeedExpectations(seed);
   expect(seed.schemaVersion).toBe(7);
   expect(assets.size).toBe(12);
@@ -49,7 +51,8 @@ test("household seed supplies photos, two makes, equipment identifiers, and date
 });
 
 test("image metadata is required and tracker defaults follow recorded units", () => {
-  expect(() => buildTearleadsSeed(world, new Map())).toThrow(
+  const pdfs = renderAllPdfs(world);
+  expect(() => buildTearleadsSeed(world, new Map(), pdfs)).toThrow(
     "Missing image metadata",
   );
   const changed = {
@@ -66,7 +69,7 @@ test("image metadata is required and tracker defaults follow recorded units", ()
     },
   };
   expect(
-    buildTearleadsSeed(changed, loadHouseholdPhotos(world)).files.find(
+    buildTearleadsSeed(changed, loadHouseholdPhotos(world), pdfs).files.find(
       (file) => file.kind === "weight",
     )?.fields,
   ).toMatchObject({ unit: "lb" });

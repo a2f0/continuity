@@ -1,0 +1,109 @@
+// Canonical source facts for PDF documents seeded into tearleads. Derived
+// totals (running balances, deposit/withdrawal sums, monthly payment total,
+// and YTD total) are computed by the renderer so figures cannot drift.
+
+type PdfIsoDate = string;
+
+interface SeededPdfBase {
+  /** Stable kebab-case ID; attachment is `<id>.pdf` in `genesis/tearleads/`. */
+  readonly id: string;
+  /** File name shown in tearleads (must end in `.pdf`). */
+  readonly fileName: string;
+  /** Wall-clock issue timestamp with explicit UTC offset (`sourceLastModified`). */
+  readonly issuedAt: string;
+}
+
+export interface BankStatementTransaction {
+  readonly date: PdfIsoDate;
+  readonly description: string;
+  readonly category: string;
+  /** Signed integer cents: positive for deposits/credits, negative for debits. */
+  readonly amountCents: number;
+}
+
+export interface BankStatementPdf extends SeededPdfBase {
+  readonly kind: "bank_statement";
+  /** Canon character ID of the account holder (supplies name, address, bank). */
+  readonly holder: string;
+  readonly accountType: string;
+  /** Fictional masked or non-real account identifier. */
+  readonly accountNumber: string;
+  /** Fictional non-real routing number (starts with 0000). */
+  readonly routingNumber: string;
+  readonly statementNumber: string;
+  readonly periodStart: PdfIsoDate;
+  readonly periodEnd: PdfIsoDate;
+  readonly branchAddress: string;
+  readonly phone: string;
+  /** Reserved RFC 2606 domain, e.g. `aldergrovebank.example`. */
+  readonly website: string;
+  readonly openingBalanceCents: number;
+  readonly transactions: readonly BankStatementTransaction[];
+}
+
+export interface MortgageActivityEntry {
+  readonly date: PdfIsoDate;
+  readonly description: string;
+  /** Signed integer cents applied to the loan or escrow ledger. */
+  readonly amountCents: number;
+}
+
+export interface MortgageStatementPdf extends SeededPdfBase {
+  readonly kind: "mortgage_statement";
+  /** Canon character IDs of the borrowers (first supplies the property address). */
+  readonly borrowers: readonly string[];
+  /** Shared insurance policy record ID in canon; supplies insurer & policy #. */
+  readonly insuranceRecordId: string;
+  readonly servicer: string;
+  readonly servicerAddress: string;
+  readonly phone: string;
+  /** Reserved RFC 2606 domain, e.g. `cascadiahomelending.example`. */
+  readonly website: string;
+  readonly loanNumber: string;
+  readonly loanType: string;
+  readonly interestRatePercent: string;
+  readonly maturityDate: PdfIsoDate;
+  readonly statementDate: PdfIsoDate;
+  readonly paymentDueDate: PdfIsoDate;
+  readonly principalBalanceCents: number;
+  readonly escrowBalanceCents: number;
+  readonly principalDueCents: number;
+  readonly interestDueCents: number;
+  readonly escrowDueCents: number;
+  readonly annualInsuranceCents: number;
+  readonly annualPropertyTaxCents: number;
+  readonly ytdPrincipalCents: number;
+  readonly ytdInterestCents: number;
+  readonly ytdEscrowCents: number;
+  readonly activity: readonly MortgageActivityEntry[];
+}
+
+export interface LegalFilingPdf extends SeededPdfBase {
+  readonly kind: "legal_filing";
+  /** Canon jurisdiction ID (e.g. "cascadia"). */
+  readonly jurisdiction: string;
+  readonly county: string;
+  readonly office: string;
+  readonly officeAddress: string;
+  readonly phone: string;
+  /** Reserved RFC 2606 domain, e.g. `clerk.portalder.cascadia.example`. */
+  readonly website: string;
+  readonly instrumentNumber: string;
+  readonly bookVolume: string;
+  readonly docketNumber: string;
+  /** Exactly two canon character IDs who are reciprocal spouses. */
+  readonly spouses: readonly [string, string];
+  /** Canon character IDs of the ceremony witnesses. */
+  readonly witnesses: readonly [string, string];
+  readonly ceremonyDate: PdfIsoDate;
+  readonly ceremonyLocation: string;
+  readonly filedDate: PdfIsoDate;
+  readonly officiant: string;
+  readonly clerkName: string;
+  readonly statuteReference: string;
+}
+
+export type SeededPdf =
+  | BankStatementPdf
+  | MortgageStatementPdf
+  | LegalFilingPdf;

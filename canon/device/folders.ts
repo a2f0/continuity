@@ -186,6 +186,7 @@ export const folders: readonly SharedFolder[] = [
       },
     ],
     records,
+    pdfs: ["juniper-lane-mortgage-2026-09"],
     calendars: [
       {
         id: "family-calendar",

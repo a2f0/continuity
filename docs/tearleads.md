@@ -33,8 +33,10 @@ attachments.
   slot. Each contact's `id` is its canon character ID, stable across versions.
 - `notes`: the owner's notes.
 - `files`: wallet documents, two Alderforge tools, two Hearthmere appliances,
-  Maya's weight and blood pressure trackers, and her passcodes (family photos
-  live in the `Family Photos` folder container).
+  Maya's weight and blood pressure trackers, her passcodes, and her personal
+  PDF documents (her Alder Grove Bank statement and Reyes–Okafor marriage
+  record filing; family photos live in the `Family Photos` folder container,
+  and Mom and Dad's mortgage statement lives in the shared `Family` folder).
   Tracker `rows` are first-class row fields; weights carry their own units and
   every measurement has an explicit time zone. Passcode fields are tearleads'
   `title`, `username`, `password`, `url`, `notes`, and comma-joined `tags`,
@@ -86,7 +88,7 @@ attachments.
 | `birth_certificate` | `birth-certificate-image` |
 | `credit_card` | `credit-card-front-image`, `credit-card-back-image` |
 | `tool`, `appliance` | `equipment-photos` (repeatable), `receipt-image` |
-| `image` | Unslotted attachment |
+| `image`, `pdf` | Unslotted attachment |
 | `passcode` | None |
 
 An attachment with `avatar: true` is the photo the document shows as its
@@ -104,9 +106,10 @@ their non-payment numbers start with `0000` and the specimen CVV is `000`.
 
 `genesis/tearleads/expectations.json` lists the strings the screenshot run
 asserts on: a contact's display name, the first note's title and body line,
-each wallet document's title and image count, and each group's name with its
-members' roster names (`firstName lastName`). Optional wallet kinds are
-omitted when the device does not select them. Each passcode lists its title,
+each wallet document's title and image count, each seeded PDF's title,
+attachment count, page count, fields, and optional folder, and each group's
+name with its members' roster names (`firstName lastName`). Optional wallet
+kinds are omitted when the device does not select them. Each passcode lists its
 fields, and attribute count; each tool and appliance names its `avatar` file;
 and each folder lists its grants and, per note, its title, the full text once
 every addition is in, and the roster names of the members who add to it. A

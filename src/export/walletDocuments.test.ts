@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { loadHouseholdPhotos } from "../genesis/household";
+import { renderAllPdfs } from "../genesis/pdfs";
 import { buildTearleadsSeed } from "./tearleadsSeed";
 
+const photos = loadHouseholdPhotos(world);
+const pdfs = renderAllPdfs(world);
+
 test("birth certificates derive identity and parent names from canon", () => {
-  const seed = buildTearleadsSeed(world, loadHouseholdPhotos(world));
+  const seed = buildTearleadsSeed(world, photos, pdfs);
   const certificate = seed.files.find(
     (file) => file.kind === "birth_certificate",
   );
@@ -29,14 +33,14 @@ test("birth certificates derive identity and parent names from canon", () => {
     ),
   };
   const { parentNames } =
-    buildTearleadsSeed(renamed, loadHouseholdPhotos(world)).files.find(
+    buildTearleadsSeed(renamed, photos, pdfs).files.find(
       (file) => file.kind === "birth_certificate",
     )?.fields ?? {};
   expect(parentNames).toBe("Rosalind Reyes; Carlos Eduardo Reyes");
 });
 
 test("credit cards export fields and both attachment slots used by Tearleads", () => {
-  const card = buildTearleadsSeed(world, loadHouseholdPhotos(world)).files.find(
+  const card = buildTearleadsSeed(world, photos, pdfs).files.find(
     (file) => file.kind === "credit_card",
   );
   expect(card?.fields).toEqual({
@@ -53,11 +57,11 @@ test("credit cards export fields and both attachment slots used by Tearleads", (
 });
 
 test("wallet selection controls exported sample documents", () => {
-  const photos = loadHouseholdPhotos(world);
-  const full = buildTearleadsSeed(world, photos);
+  const full = buildTearleadsSeed(world, photos, pdfs);
   const empty = buildTearleadsSeed(
     { ...world, device: { ...world.device, wallet: [] } },
     photos,
+    pdfs,
   );
   expect(empty.files).toEqual(
     full.files.filter(

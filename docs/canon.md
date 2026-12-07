@@ -14,7 +14,8 @@ it, and `bun run canon:check` enforces its continuity rules.
 | `canon/device/device.ts` | The owner, address book, wallet, and tearleads identity |
 | `canon/device/notes.ts` | The owner's notes |
 | `canon/device/passcodes.ts` | The owner's passcodes |
-| `canon/device/folders.ts` | Folders shared with groups, and their notes, records, and calendars |
+| `canon/device/pdfs.ts` | Seeded PDF statements and legal filings |
+| `canon/device/folders.ts` | Folders shared with groups, and their notes, records, PDFs, and calendars |
 
 The schema lives in `src/canon/types.ts`. Canon stores facts, and
 `src/canon/derive.ts` computes everything that follows from them:
@@ -74,7 +75,8 @@ the portrait stale.
 
 ### Change what the device holds
 
-Edit `canon/device/device.ts`, `notes.ts`, `passcodes.ts`, or `folders.ts`.
+Edit `canon/device/device.ts`, `notes.ts`, `passcodes.ts`, `pdfs.ts`, or
+`folders.ts`.
 Passcode IDs and titles are unique, and only members of a group a folder
 grants `write` may add to its notes and records. A record is a structured
 tearleads document (an insurance policy, a blood pressure tracker, or a to-do

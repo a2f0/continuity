@@ -12,7 +12,11 @@ function withFolders(folders: readonly SharedFolder[]): World {
     ...world,
     device: {
       ...world.device,
-      tearleads: { ...world.device.tearleads, folders },
+      pdfs: [],
+      tearleads: {
+        ...world.device.tearleads,
+        folders: folders.map((folder) => ({ ...folder, pdfs: [] })),
+      },
     },
   };
 }

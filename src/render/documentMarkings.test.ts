@@ -16,6 +16,7 @@ import { creditCardBack, creditCardFront } from "./creditCard";
 import { driversLicenseBack } from "./drivers-license/back";
 import { driversLicenseFront } from "./drivers-license/front";
 import { passportDataPage } from "./passport/dataPage";
+import { renderSeededPdf } from "./pdf/renderPdf";
 import { loadPortrait } from "./portrait";
 
 test("every generated document face renders without visible specimen marks", () => {
@@ -56,5 +57,11 @@ test("every generated document face renders without visible specimen marks", () 
   for (const face of faces) {
     expect(face.body).toContain("<text");
     expect(face.body).not.toContain("SPECIMEN");
+  }
+  for (const pdf of world.device.pdfs) {
+    const body = new TextDecoder("ascii").decode(
+      renderSeededPdf(world, pdf).bytes,
+    );
+    expect(body).not.toMatch(/specimen|demo only|disclaimer/iu);
   }
 });
