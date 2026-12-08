@@ -5,7 +5,11 @@ import { isIsoDate } from "../canon/dates";
 import type { World } from "../canon/types";
 import { repoPath } from "../paths";
 import { imageSize } from "../render/imageSize";
-import { equipmentFactsHash, receiptFactsHash } from "./householdFacts";
+import {
+  equipmentFactsHash,
+  receiptFactsHash,
+  vehicleFactsHash,
+} from "./householdFacts";
 
 function digest(bytes: string | Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -70,13 +74,14 @@ function validateProvenance(
 
 /** Read verified source assets before constructing the seed; no post-export edits. */
 export function loadHouseholdPhotos(world: World, root = repoPath("assets")) {
-  const { photos, equipment } = world.device.household;
+  const { photos, equipment, vehicles = [] } = world.device.household;
   const ids = new Set([
     ...photos.map((photo) => photo.id),
     ...equipment.flatMap((item) => [
       ...item.photos,
       ...(item.receipt ? [item.receipt.image] : []),
     ]),
+    ...vehicles.flatMap((vehicle) => vehicle.photos),
   ]);
   return new Map(
     [...ids].map((id) => {
@@ -88,13 +93,18 @@ export function loadHouseholdPhotos(world: World, root = repoPath("assets")) {
       );
       const item = equipment.find((item) => item.photos.includes(id));
       const receiptItem = equipment.find((item) => item.receipt?.image === id);
-      const { equipmentSha256, receiptSha256 } = record(provenance)
+      const vehicle = vehicles.find((v) => v.photos.includes(id));
+      const { equipmentSha256, receiptSha256, vehicleSha256 } = record(
+        provenance,
+      )
         ? provenance
         : {};
       if (item && equipmentSha256 !== equipmentFactsHash(item))
         throw new Error(`Stale equipment facts: ${id}`);
       if (receiptItem && receiptSha256 !== receiptFactsHash(receiptItem))
         throw new Error(`Stale receipt facts: ${id}`);
+      if (vehicle && vehicleSha256 !== vehicleFactsHash(vehicle))
+        throw new Error(`Stale vehicle facts: ${id}`);
       validateProvenance(
         provenance,
         id,

@@ -4,17 +4,18 @@ import { assertValidPdfStructure } from "../render/pdf/pdfStructure";
 import { renderAllPdfs, renderPdfFromWorld } from "./pdfs";
 
 describe("renderAllPdfs", () => {
-  test("renders deterministic, structurally valid multi-page PDFs for every canon PDF", () => {
+  test("renders deterministic, structurally valid PDFs for every canon PDF", () => {
     const first = renderAllPdfs(world);
     const second = renderAllPdfs(world);
-    expect(first.size).toBe(3);
+    expect(first.size).toBe(4);
     for (const spec of world.device.pdfs) {
       const a = first.get(spec.id);
       const b = second.get(spec.id);
       if (!a || !b) throw new Error(`Missing rendered PDF ${spec.id}`);
       expect(a.bytes).toEqual(b.bytes);
-      expect(a.pageCount).toBe(2);
-      assertValidPdfStructure(a.bytes, 2);
+      const expectedPages = spec.kind === "vehicle_registration" ? 1 : 2;
+      expect(a.pageCount).toBe(expectedPages);
+      assertValidPdfStructure(a.bytes, expectedPages);
     }
   });
 
@@ -69,6 +70,21 @@ describe("renderAllPdfs", () => {
     expect(text).toContain("(Samuel James Whitfield)");
     expect(text).toContain("(Teodoro Luis Reyes)");
     expect(text).toContain("(PA-2019-MR-04812)");
+  });
+
+  test("derives vehicle registration details from canon vehicle and owners", () => {
+    const reg = world.device.pdfs.find(
+      (item) => item.kind === "vehicle_registration",
+    );
+    if (!reg) throw new Error("Missing vehicle registration fixture");
+    const text = new TextDecoder("ascii").decode(
+      renderPdfFromWorld(world, reg).bytes,
+    );
+    expect(text).toContain("(CS-742-KLP)");
+    expect(text).toContain("(1VR21RDG8MA048392)");
+    expect(text).toContain("(Maya Elena Reyes & Daniel Chidi Okafor)");
+    expect(text).toContain("(Vespera)");
+    expect(text).toContain("(Ridgeway)");
   });
 
   test("throws when a mortgage statement references a missing or incomplete insurance record", () => {

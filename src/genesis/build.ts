@@ -12,6 +12,7 @@ import { addressBookVcard } from "../export/vcard";
 import { canonSnapshot } from "./canonSnapshot";
 import { renderCharacters } from "./characters";
 import { loadHouseholdPhotos } from "./household";
+import { buildDeviceFiles } from "./media";
 import { renderAllPdfs } from "./pdfs";
 
 // Everything under genesis/, built in memory from canon. The same canon always
@@ -90,7 +91,14 @@ export function buildGenesis(world: World): readonly GenesisFile[] {
     files.set(`tearleads/household-${id}.jpg`, photo.bytes);
   const pdfs = renderAllPdfs(world);
   for (const [id, pdf] of pdfs) files.set(`tearleads/${id}.pdf`, pdf.bytes);
-  const seed = buildTearleadsSeed(world, photos, pdfs);
+  const deviceFiles = buildDeviceFiles(world);
+  for (const [id, clip] of deviceFiles.audio)
+    files.set(`tearleads/${id}.wav`, clip.bytes);
+  for (const [id, clip] of deviceFiles.videos)
+    files.set(`tearleads/${id}.mp4`, clip.bytes);
+  for (const item of deviceFiles.generic.values())
+    files.set(`tearleads/${item.fileName}`, item.bytes);
+  const seed = buildTearleadsSeed(world, photos, pdfs, deviceFiles);
   files.set("tearleads/seed.json", json(seed));
   files.set("tearleads/expectations.json", json(buildSeedExpectations(seed)));
   copyTearleadsAttachments(world, files);

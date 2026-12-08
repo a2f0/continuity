@@ -16,9 +16,12 @@ function withRecords(
     device: {
       ...world.device,
       pdfs: [],
+      household: { ...world.device.household, vehicles: [] },
       tearleads: {
         ...world.device.tearleads,
-        folders: [{ ...family, notes: [], pdfs: [], ...folder, records }],
+        folders: [
+          { ...family, notes: [], pdfs: [], folders: [], ...folder, records },
+        ],
       },
     },
   };
@@ -101,7 +104,7 @@ test("records carry only their kind's fields and cells, never blank", () => {
         {
           ...todo,
           id: "errands",
-          rows: [{}, { text: "Stain", priority: "high", notes: "" }],
+          rows: [{}, { text: "Stain", assignee: "Maya", notes: "" }],
         },
       ]),
     ),
@@ -111,7 +114,7 @@ test("records carry only their kind's fields and cells, never blank", () => {
     "record home-insurance cannot have rows",
     "record porch lists no rows; leave rows out",
     "record errands has an empty row",
-    "record errands has an unknown cell priority",
+    "record errands has an unknown cell assignee",
     "record errands has a blank cell notes",
     "record errands has an item without text",
   ]);

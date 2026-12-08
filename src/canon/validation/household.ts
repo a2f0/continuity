@@ -1,13 +1,25 @@
 import { isIsoDate } from "../dates";
-import type { Household } from "../householdTypes";
+import type { Household, Vehicle } from "../householdTypes";
 import type { World } from "../types";
 import { checkReceipts } from "./receipts";
 
+const YEAR_PATTERN = /^\d{4}$/u;
+const VIN_PATTERN = /^[A-Za-z0-9]{1,17}$/u;
+const AMOUNT_PATTERN = /^\d+(?:\.\d{1,2})?$/u;
+const CURRENCY_PATTERN = /^[A-Z]{3}$/u;
+const READING_PATTERN = /^\d+(?:\.\d{1,2})?$/u;
+
 export function checkHousehold(world: World): string[] {
-  const { photos, equipment, weight, bloodPressure } = world.device.household;
+  const {
+    photos,
+    equipment,
+    vehicles = [],
+    weight,
+    bloodPressure,
+  } = world.device.household;
   const problems: string[] = [];
   const ids = new Set<string>();
-  for (const item of [...photos, ...equipment]) {
+  for (const item of [...photos, ...equipment, ...vehicles]) {
     if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(item.id)) {
       problems.push(`household: invalid id ${item.id}`);
     }
@@ -16,14 +28,15 @@ export function checkHousehold(world: World): string[] {
     }
     ids.add(item.id);
   }
-  const equipmentPhotos = new Set(
-    equipment.flatMap((item) => [
+  const itemPhotos = new Set([
+    ...equipment.flatMap((item) => [
       ...item.photos,
       ...(item.receipt ? [item.receipt.image] : []),
     ]),
-  );
+    ...vehicles.flatMap((vehicle) => vehicle.photos),
+  ]);
   for (const photo of photos) {
-    if (equipmentPhotos.has(photo.id))
+    if (itemPhotos.has(photo.id))
       problems.push(`household: conflicting photo id ${photo.id}`);
     checkDate(photo.capturedAt, world.asOf, problems);
     if (
@@ -39,6 +52,7 @@ export function checkHousehold(world: World): string[] {
   problems.push(
     ...checkEquipment(equipment),
     ...checkReceipts(equipment, world.asOf),
+    ...checkVehicles(world, vehicles, equipment),
   );
   for (const rows of [weight, bloodPressure]) {
     const times = new Set<string>();
@@ -120,6 +134,16 @@ function checkEquipment(equipment: Household["equipment"]): string[] {
         `household: incomplete equipment or duplicate serial ${item.id}`,
       );
     serials.add(item.serialNumber);
+    if (item.warrantyYears !== undefined) {
+      if (
+        !Number.isInteger(item.warrantyYears) ||
+        item.warrantyYears < 1 ||
+        item.warrantyYears > 25 ||
+        !item.receipt
+      ) {
+        problems.push(`household: invalid warrantyYears ${item.id}`);
+      }
+    }
     if (
       !item.photos.length ||
       new Set(item.photos).size !== item.photos.length ||
@@ -128,6 +152,120 @@ function checkEquipment(equipment: Household["equipment"]): string[] {
     )
       problems.push(`household: invalid equipment photos ${item.id}`);
     for (const id of item.photos) photoIds.add(id);
+  }
+  return problems;
+}
+
+function hasValidVehicleFields(vehicle: Vehicle): boolean {
+  return (
+    YEAR_PATTERN.test(vehicle.year) &&
+    Number(vehicle.year) >= 1886 &&
+    Boolean(vehicle.make.trim()) &&
+    Boolean(vehicle.model.trim()) &&
+    VIN_PATTERN.test(vehicle.vin) &&
+    Boolean(vehicle.licensePlate.trim()) &&
+    Boolean(vehicle.registrationRegion.trim()) &&
+    Boolean(vehicle.seller.trim())
+  );
+}
+
+function checkVehicleServiceLog(
+  world: World,
+  vehicle: Vehicle,
+  where: string,
+): string[] {
+  const problems: string[] = [];
+  for (const entry of vehicle.serviceLog) {
+    const valid =
+      isIsoDate(entry.serviceDate) &&
+      entry.serviceDate <= world.asOf &&
+      READING_PATTERN.test(entry.odometer) &&
+      (entry.odometerUnit === "mi" || entry.odometerUnit === "km") &&
+      Boolean(entry.work.trim()) &&
+      Boolean(entry.provider.trim()) &&
+      AMOUNT_PATTERN.test(entry.cost) &&
+      CURRENCY_PATTERN.test(entry.currency);
+    if (!valid) {
+      problems.push(`${where}: invalid service log entry ${entry.serviceDate}`);
+    }
+  }
+  return problems;
+}
+
+function checkSingleVehicle(
+  world: World,
+  vehicle: Vehicle,
+  usedPhotos: Set<string>,
+  regPdfs: ReadonlySet<string>,
+): string[] {
+  const problems: string[] = [];
+  const where = `vehicle ${vehicle.id}`;
+  if (!hasValidVehicleFields(vehicle)) {
+    problems.push(`${where}: incomplete or invalid vehicle fields`);
+  }
+  if (
+    !isIsoDate(vehicle.expirationDate) ||
+    !isIsoDate(vehicle.purchaseDate) ||
+    vehicle.purchaseDate > world.asOf
+  ) {
+    problems.push(`${where}: invalid vehicle dates`);
+  }
+  if (
+    !AMOUNT_PATTERN.test(vehicle.purchasePrice) ||
+    !CURRENCY_PATTERN.test(vehicle.purchaseCurrency)
+  ) {
+    problems.push(`${where}: invalid purchase price or currency`);
+  }
+  if (
+    vehicle.photos.length === 0 ||
+    new Set(vehicle.photos).size !== vehicle.photos.length ||
+    vehicle.photos.some(
+      (id) =>
+        usedPhotos.has(id) || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(id),
+    )
+  ) {
+    problems.push(`${where}: invalid vehicle photos`);
+  }
+  for (const id of vehicle.photos) usedPhotos.add(id);
+  if (
+    vehicle.registrationPdf !== undefined &&
+    !regPdfs.has(vehicle.registrationPdf)
+  ) {
+    problems.push(
+      `${where}: unknown registrationPdf ${vehicle.registrationPdf}`,
+    );
+  }
+  problems.push(...checkVehicleServiceLog(world, vehicle, where));
+  return problems;
+}
+
+function checkVehicles(
+  world: World,
+  vehicles: readonly Vehicle[],
+  equipment: Household["equipment"],
+): string[] {
+  const problems: string[] = [];
+  const vins = new Set<string>();
+  const plates = new Set<string>();
+  const usedPhotos = new Set(
+    equipment.flatMap((item) => [
+      ...item.photos,
+      ...(item.receipt ? [item.receipt.image] : []),
+    ]),
+  );
+  const regPdfs = new Set(
+    world.device.pdfs
+      .filter((pdf) => pdf.kind === "vehicle_registration")
+      .map((pdf) => pdf.id),
+  );
+  for (const vehicle of vehicles) {
+    const where = `vehicle ${vehicle.id}`;
+    if (vins.has(vehicle.vin)) problems.push(`${where}: duplicate VIN`);
+    vins.add(vehicle.vin);
+    if (plates.has(vehicle.licensePlate))
+      problems.push(`${where}: duplicate licensePlate`);
+    plates.add(vehicle.licensePlate);
+    problems.push(...checkSingleVehicle(world, vehicle, usedPhotos, regPdfs));
   }
   return problems;
 }

@@ -1,3 +1,4 @@
+import { allFolders } from "../derive";
 import type { World } from "../types";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -17,25 +18,35 @@ export function duplicates(values: readonly string[]): string[] {
 }
 
 export function checkIds(world: World): string[] {
+  const folders = allFolders(world.device.tearleads.folders);
+  const { files } = world.device;
   const groups: [string, readonly string[]][] = [
     ["character", world.characters.map((character) => character.id)],
     ["jurisdiction", world.jurisdictions.map((item) => item.id)],
     ["passport issuer", world.passportIssuers.map((item) => item.id)],
     [
       "note",
-      [
-        ...world.device.notes,
-        ...world.device.tearleads.folders.flatMap((folder) => folder.notes),
-      ].map((note) => note.id),
+      [...world.device.notes, ...folders.flatMap((folder) => folder.notes)].map(
+        (note) => note.id,
+      ),
     ],
     ["passcode", world.device.passcodes.map((passcode) => passcode.id)],
     ["pdf", world.device.pdfs.map((pdf) => pdf.id)],
     [
       "calendar",
-      world.device.tearleads.folders
+      folders
         .flatMap((folder) => folder.calendars ?? [])
         .map((calendar) => calendar.id),
     ],
+    [
+      "vehicle",
+      (world.device.household.vehicles ?? []).map((vehicle) => vehicle.id),
+    ],
+    ["audio", (files?.audio ?? []).map((item) => item.id)],
+    ["video", (files?.videos ?? []).map((item) => item.id)],
+    ["generic file", (files?.generic ?? []).map((item) => item.id)],
+    ["env file", (files?.env ?? []).map((item) => item.id)],
+    ["json file", (files?.json ?? []).map((item) => item.id)],
   ];
   return groups.flatMap(([kind, ids]) => [
     ...ids

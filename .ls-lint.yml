@@ -24,6 +24,10 @@ ls:
   assets/household:
     .*: kebab-case
 
+  # Source video clips and their provenance sidecars.
+  assets/media:
+    .*: kebab-case
+
   # Portrait files are named after character IDs.
   assets/portraits:
     .*: kebab-case

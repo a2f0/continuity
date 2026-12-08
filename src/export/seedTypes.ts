@@ -1,7 +1,7 @@
 // The seed tearleads loads into an account. Its shape is tearleads' SeedSpec
-// (packages/app/src/document-types/continuity/seedTypes.ts); attachment paths
-// are file names beside seed.json. Contact avatars use the "contact-avatar"
-// slot when the tearleads seeder writes the address book.
+// (packages/app-domain/src/document-types/continuity/seedTypes.ts); attachment
+// paths are file names beside seed.json. Contact avatars use the
+// "contact-photos:portrait" slot when the tearleads seeder writes the address book.
 
 export interface SeedAttachment {
   readonly file: string;
@@ -21,6 +21,8 @@ export interface SeedContact {
     readonly nickname?: string;
   };
   readonly avatar?: SeedAttachment;
+  /** Contact rows, such as `recordType: "postalAddress"` entries. */
+  readonly rows?: readonly Readonly<Record<string, string>>[];
 }
 
 export interface SeedFile {
@@ -28,6 +30,8 @@ export interface SeedFile {
   readonly fields: Readonly<Record<string, string>>;
   readonly attachments: readonly SeedAttachment[];
   readonly rows?: readonly Readonly<Record<string, string>>[];
+  /** Plain-text body for text-backed kinds such as `json_file`. */
+  readonly text?: string;
 }
 
 /** An organization group; `members` are contact IDs, who join the roster. */
@@ -112,17 +116,18 @@ export interface SeedCalendar {
   readonly events: readonly SeedCalendarEvent[];
 }
 
-/** A folder under the owner's root, and the groups it is shared with. */
+/** A folder under the owner's root (or nested under another folder). */
 export interface SeedFolder {
   readonly name: string;
   readonly grants: readonly SeedFolderGrant[];
   readonly notes: readonly SeedFolderNote[];
   readonly files?: readonly SeedFolderFile[];
   readonly calendars?: readonly SeedCalendar[];
+  readonly folders?: readonly SeedFolder[];
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 7;
+  readonly schemaVersion: 8;
   readonly identitySeedPhrase: string;
   readonly contacts: readonly SeedContact[];
   readonly notes: readonly { readonly text: string }[];

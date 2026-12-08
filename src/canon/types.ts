@@ -3,6 +3,7 @@
 // can be computed from those facts (ages, expiration dates, MRZ lines, display
 // names) is derived in derive.ts instead of stored, so it cannot drift.
 
+import type { DeviceFiles } from "./fileTypes";
 import type { Household } from "./householdTypes";
 import type { SeededPdf } from "./pdfTypes";
 
@@ -333,11 +334,14 @@ export interface SharedCalendar {
   readonly events: readonly CalendarEvent[];
 }
 
-/** The structured tearleads document kinds a shared record can be. */
+/** The structured tearleads document kinds a record can be. */
 export type SharedRecordKind =
   | "insurance_policy"
   | "blood_pressure"
-  | "todo_list";
+  | "todo_list"
+  | "license"
+  | "eyeglass_prescription"
+  | "medication";
 
 /** What a group member changes in a shared record under their own account. */
 export interface RecordAddition {
@@ -349,34 +353,48 @@ export interface RecordAddition {
   readonly rows?: readonly Readonly<Record<string, string>>[];
 }
 
-/**
- * A structured document in a shared folder. The owner writes `fields` and
- * `rows`, then each addition follows in order, so its fields and rows have
- * several authors. `src/canon/validation/records.ts` lists each kind's fields
- * and row cells.
- */
-export interface SharedRecord {
+/** A personal structured record stored in the owner's root vault. */
+export interface PersonalRecord {
   /** Stable kebab-case ID. */
   readonly id: string;
   readonly kind: SharedRecordKind;
   readonly fields: Readonly<Record<string, string>>;
   readonly rows?: readonly Readonly<Record<string, string>>[];
+}
+
+/**
+ * A structured document in a shared or nested folder. The owner writes `fields`
+ * and `rows`, then each addition follows in order, so its fields and rows have
+ * several authors. `src/canon/validation/records.ts` lists each kind's fields
+ * and row cells.
+ */
+export interface SharedRecord extends PersonalRecord {
   readonly additions: readonly RecordAddition[];
 }
 
-/** A folder under the owner's root, opened to device groups. */
+/** A folder under the owner's root (or nested under another folder). */
 export interface SharedFolder {
   readonly name: string;
   readonly grants: readonly FolderGrant[];
   readonly notes: readonly SharedNote[];
-  /** Structured documents group members add to. */
+  /** Structured documents stored in this folder (optionally with member additions). */
   readonly records?: readonly SharedRecord[];
   /** Household photo IDs stored inside this folder container. */
   readonly photos?: readonly string[];
   /** Seeded PDF IDs stored inside this folder container. */
   readonly pdfs?: readonly string[];
+  /** Video clip IDs stored inside this folder container. */
+  readonly videos?: readonly string[];
+  /** Generic file IDs stored inside this folder container. */
+  readonly genericFiles?: readonly string[];
+  /** `.env` file IDs stored inside this folder container. */
+  readonly envFiles?: readonly string[];
+  /** JSON file IDs stored inside this folder container. */
+  readonly jsonFiles?: readonly string[];
   /** Calendar documents stored inside this folder container. */
   readonly calendars?: readonly SharedCalendar[];
+  /** Nested child folders inside this folder container. */
+  readonly folders?: readonly SharedFolder[];
 }
 
 /** A password-manager entry on the owner's device. */
@@ -387,6 +405,8 @@ export interface Passcode {
   readonly username?: string;
   readonly password: string;
   readonly url?: string;
+  readonly otp?: string;
+  readonly expirationDate?: IsoDate;
   readonly notes?: string;
   readonly tags?: readonly string[];
   /** Extra named values; protected ones stay masked until revealed. */
@@ -429,6 +449,10 @@ export interface Device {
   readonly notes: readonly Note[];
   readonly passcodes: readonly Passcode[];
   readonly pdfs: readonly SeededPdf[];
+  /** Personal structured records stored directly in the owner's root. */
+  readonly records?: readonly PersonalRecord[];
+  /** Non-PDF file documents (audio, video, generic, .env, JSON). */
+  readonly files?: DeviceFiles;
   readonly wallet: readonly WalletDocument[];
 }
 

@@ -30,6 +30,7 @@ const fixtureWorld = {
     household: {
       ...world.device.household,
       photos: [],
+      vehicles: [],
       equipment: [
         {
           id: "drill",
@@ -225,4 +226,20 @@ test("reordering receipt keys does not change its facts fingerprint", () => {
       },
     }),
   ).not.toThrow();
+});
+
+test("vehicle photos reject a changed model", () => {
+  const vehicles = (world.device.household.vehicles ?? []).map(
+    (vehicle, index) =>
+      index === 0 ? { ...vehicle, model: "Ridgeway GT" } : vehicle,
+  );
+  expect(() =>
+    loadHouseholdPhotos({
+      ...world,
+      device: {
+        ...world.device,
+        household: { ...world.device.household, vehicles },
+      },
+    }),
+  ).toThrow("Stale vehicle facts: vehicle-ridgeway");
 });

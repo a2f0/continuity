@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Continuity" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Lake Kestrel Gravel Loop</name>
+    <desc>24.6 mi gravel loop from Port Alder Waterfront to Lake Kestrel overlook, Cascadia.</desc>
+    <time>2026-09-27T15:30:00Z</time>
+  </metadata>
+  <wpt lat="47.9214" lon="-122.7412"><name>Port Alder Waterfront Trailhead</name></wpt>
+  <wpt lat="47.9582" lon="-122.7960"><name>Cedar Ridge Fire Road</name></wpt>
+  <wpt lat="47.9891" lon="-122.8315"><name>Lake Kestrel South Overlook</name></wpt>
+  <trk>
+    <name>Lake Kestrel Loop</name>
+    <trkseg>
+      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>
+      <trkpt lat="47.9420" lon="-122.7685"><ele>112</ele></trkpt>
+      <trkpt lat="47.9582" lon="-122.7960"><ele>245</ele></trkpt>
+      <trkpt lat="47.9891" lon="-122.8315"><ele>318</ele></trkpt>
+      <trkpt lat="47.9648" lon="-122.7790"><ele>164</ele></trkpt>
+      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

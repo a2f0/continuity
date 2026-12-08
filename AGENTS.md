@@ -90,7 +90,12 @@ directly; it starts a server.
   randomness in `src/render/` or `src/genesis/`. Use `seededRandom` for jitter.
   PDF documents in `src/render/pdf/` are emitted as uncompressed 7-bit ASCII
   PDF 1.4 using Standard 14 font names (rendered by consumers such as
-  `pdfjs-dist` from bundled standard fonts) and carry no NUL bytes.
+  `pdfjs-dist` from bundled standard fonts) and carry no NUL bytes. Audio WAV
+  files in `src/render/audio.ts` are synthesized deterministically in pure
+  TypeScript (16 kHz mono 16-bit PCM, no host encoders or timestamps), and
+  source MP4 clips in `assets/media/` carry `*.json` provenance sidecars
+  recording `mediaSha256`, dimensions, `durationMs`, and `sourceReferences`,
+  then copy verbatim into `genesis/tearleads/`.
 - Use fictional people and issuers, non-AAMVA barcode payloads, 555-01XX
   phone numbers, and reserved email domains. Do not model a real
   jurisdiction's or country's design. Do not add specimen watermarks or
@@ -103,8 +108,8 @@ Binary files are allowed only at the paths `binaries.allow` in
 
 - `assets/fonts/*/*.ttf`: vendored fonts, one folder per family.
 - `assets/portraits/*.jpg`: one portrait per character.
-- `assets/household/*.jpg`: family and equipment photos.
-- `assets/media/*.mp4`: source video clips with provenance.
+- `assets/household/*.jpg`: family, equipment, and vehicle photos.
+- `assets/media/*.mp4`: source video clips with `*.json` provenance sidecars.
 - `genesis/avatars/*.png`, `genesis/documents/*/*.jpg`, and
   `genesis/tearleads/*.{jpg,png,wav,mp4}`: rendered output.
 

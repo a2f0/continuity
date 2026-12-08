@@ -1,4 +1,5 @@
 import {
+  allFolders,
   findCharacter,
   findJurisdiction,
   legalName,
@@ -10,6 +11,7 @@ import type {
   LegalFilingPdf,
   MortgageStatementPdf,
   SeededPdf,
+  VehicleRegistrationPdf,
 } from "../canon/pdfTypes";
 import type { World } from "../canon/types";
 import type { PdfMetadata } from "../export/pdfSeed";
@@ -28,6 +30,7 @@ import {
   type ResolvedMortgageActivity,
   renderMortgageStatement,
 } from "../render/pdf/mortgageStatement";
+import { renderVehicleRegistration } from "../render/pdf/vehicleRegistration";
 
 export interface BuiltPdf extends PdfMetadata {
   readonly bytes: Uint8Array;
@@ -41,7 +44,7 @@ function resolveInsurancePolicy(
   readonly policyNumber: string;
   readonly expirationDate: string;
 } {
-  for (const folder of world.device.tearleads.folders) {
+  for (const folder of allFolders(world.device.tearleads.folders)) {
     const record = (folder.records ?? []).find(
       (item) => item.id === recordId && item.kind === "insurance_policy",
     );
@@ -174,6 +177,31 @@ function renderFiling(world: World, spec: LegalFilingPdf): RenderedPdf {
   });
 }
 
+function renderRegistration(
+  world: World,
+  spec: VehicleRegistrationPdf,
+): RenderedPdf {
+  const jurisdiction = findJurisdiction(world, spec.jurisdiction);
+  const vehicle = (world.device.household.vehicles ?? []).find(
+    (item) => item.id === spec.vehicleId,
+  );
+  if (!vehicle) {
+    throw new Error(`Unknown vehicle for registration PDF: ${spec.vehicleId}`);
+  }
+  const owners = spec.owners.map((id) => findCharacter(world, id));
+  const primary = owners[0];
+  if (!primary) {
+    throw new Error(`Vehicle registration ${spec.id} has no owners`);
+  }
+  return renderVehicleRegistration({
+    stateName: jurisdiction.name,
+    ownerNames: owners.map(legalName).join(" & "),
+    ownerAddress: formatAddressLines(primary.address),
+    vehicle,
+    spec,
+  });
+}
+
 export function renderPdfFromWorld(world: World, spec: SeededPdf): RenderedPdf {
   switch (spec.kind) {
     case "bank_statement":
@@ -182,6 +210,8 @@ export function renderPdfFromWorld(world: World, spec: SeededPdf): RenderedPdf {
       return renderMortgage(world, spec);
     case "legal_filing":
       return renderFiling(world, spec);
+    case "vehicle_registration":
+      return renderRegistration(world, spec);
   }
 }
 

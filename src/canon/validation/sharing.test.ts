@@ -7,15 +7,23 @@ function withPasscodes(passcodes: readonly Passcode[]): World {
   return { ...world, device: { ...world.device, passcodes } };
 }
 
-function withFolders(folders: readonly SharedFolder[]): World {
+function withFolders(
+  folders: readonly SharedFolder[],
+  keepSubfolders = false,
+): World {
   return {
     ...world,
     device: {
       ...world.device,
       pdfs: [],
+      household: { ...world.device.household, vehicles: [] },
       tearleads: {
         ...world.device.tearleads,
-        folders: folders.map((folder) => ({ ...folder, pdfs: [] })),
+        folders: folders.map((folder) => ({
+          ...folder,
+          pdfs: [],
+          ...(keepSubfolders ? {} : { folders: [] }),
+        })),
       },
     },
   };
@@ -261,5 +269,38 @@ describe("shared folders", () => {
       "calendar bad-cal event 0 endTime precedes startTime",
       "calendar bad-cal event 0 sets repeatInterval without repeat",
     ]);
+  });
+
+  test("inherit write grants across nested folders and check sibling names", () => {
+    const [note] = family.notes;
+    if (!note) throw new Error("The Family folder has no note.");
+    expect(
+      validateWorld(
+        withFolders(
+          [
+            {
+              name: "Parent",
+              grants: [{ group: "Family", access: "write" }],
+              notes: [],
+              folders: [
+                {
+                  name: "Child",
+                  grants: [],
+                  notes: [
+                    {
+                      ...note,
+                      id: "nested-ok",
+                      additions: [{ author: "rosa-reyes", text: "Inherited" }],
+                    },
+                  ],
+                },
+                { name: "Child", grants: [], notes: [] },
+              ],
+            },
+          ],
+          true,
+        ),
+      ),
+    ).toEqual(["the folder Child is listed more than once"]);
   });
 });

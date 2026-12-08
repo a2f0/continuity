@@ -9,15 +9,23 @@ attachments.
 ## Contract
 
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
-`packages/app/src/document-types/continuity/seedTypes.ts`:
+`packages/app-domain/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `7`; consumers must reject unsupported versions.
-  Version 7 consumers already accept `kind: "pdf"` files (both root and folder)
-  with unslotted `application/pdf` attachments and `fileName`, `mimeType`,
-  `byteLength`, `sourceLastModified`, and `pageCount` fields, so adding seeded
-  PDFs (and the additive `pdfs` list in `expectations.json`) stays on
-  version 7.
-  Version 7 adds `additions` to folder `files`: the fields a group member
+- `schemaVersion`: currently `8`; consumers must reject unsupported versions.
+  Version 8 covers all 25 tearleads document types and adds:
+  - `rows` on `contacts` (`recordType: "postalAddress"` postal address entries);
+  - `text` on `files` (used for `json_file` bodies);
+  - recursive nested `folders` inside `SeedFolder` (child folders inherit write
+    grants from ancestor folders, e.g. `Family/Health`, `Family/Trips/Lake
+    Kestrel`, `Family Photos/Videos`, and private `Work/Harborlight Studio`);
+  - row-backed `env_file`, `medication`, and `vehicle` documents, plus
+    `vehicle` (`vehicle-photos` avatar + `registration` PDF), `license`,
+    `eyeglass_prescription`, `audio` (`.wav`), `video` (`.mp4`), and
+    `generic_file` (`.gpx`, `.csv`) documents;
+  - `purchaseDate` and `warrantyExpirationDate` on `tool` and `appliance`
+    documents, `otp` and `expirationDate` on `passcode` entries, and `priority`,
+    `dueDate`, `repeat`, and `lastCompletedAt` cells on `todo_list` items.
+  Version 7 added `additions` to folder `files`: the fields a group member
   sets and the rows they append under their own account, so a record, a
   tracker, and a to-do list each have several authors, as folder notes do. A
   version 6 consumer would write those files without their members' parts.
@@ -93,8 +101,9 @@ attachments.
 | `birth_certificate` | `birth-certificate-image` |
 | `credit_card` | `credit-card-front-image`, `credit-card-back-image` |
 | `tool`, `appliance` | `equipment-photos` (repeatable), `receipt-image` |
-| `image`, `pdf` | Unslotted attachment |
-| `passcode` | None |
+| `vehicle` | `vehicle-photos` (repeatable), `title`, `registration` |
+| `image`, `pdf`, `audio`, `video`, `generic_file` | Unslotted attachment |
+| `passcode`, `env_file`, `json_file` | None |
 
 An attachment with `avatar: true` is the photo the document shows as its
 avatar. Each tool and appliance marks its first `equipment-photos` photo; the

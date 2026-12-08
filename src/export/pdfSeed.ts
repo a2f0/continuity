@@ -1,3 +1,4 @@
+import { allFolders } from "../canon/derive";
 import type { SeededPdf } from "../canon/pdfTypes";
 import type { World } from "../canon/types";
 import type { SeedFile, SeedFolder } from "./seedTypes";
@@ -40,11 +41,26 @@ export function rootPdfFiles(
   rendered: ReadonlyMap<string, PdfMetadata>,
 ): SeedFile[] {
   const folderPdfIds = new Set(
-    world.device.tearleads.folders.flatMap((folder) => folder.pdfs ?? []),
+    allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.pdfs ?? [],
+    ),
   );
   return world.device.pdfs
-    .filter((pdf) => !folderPdfIds.has(pdf.id))
+    .filter(
+      (pdf) => pdf.kind !== "vehicle_registration" && !folderPdfIds.has(pdf.id),
+    )
     .map((pdf) => pdfSeedFile(pdf, rendered));
+}
+
+function flattenFolderPdfs(
+  folders: readonly SeedFolder[],
+): readonly { readonly file: SeedFile; readonly folder: string }[] {
+  return folders.flatMap((folder) => [
+    ...(folder.files ?? [])
+      .filter((file) => file.kind === "pdf")
+      .map((file) => ({ file, folder: folder.name })),
+    ...flattenFolderPdfs(folder.folders ?? []),
+  ]);
 }
 
 export function pdfExpectations(
@@ -53,25 +69,21 @@ export function pdfExpectations(
 ): PdfExpectation[] {
   const all: readonly { readonly file: SeedFile; readonly folder?: string }[] =
     [
-      ...files.map((file) => ({ file })),
-      ...folders.flatMap((folder) =>
-        (folder.files ?? []).map((file) => ({ file, folder: folder.name })),
-      ),
+      ...files.filter((file) => file.kind === "pdf").map((file) => ({ file })),
+      ...flattenFolderPdfs(folders),
     ];
-  return all
-    .filter(({ file }) => file.kind === "pdf")
-    .map(({ file, folder }) => {
-      const { fileName = "", pageCount = "" } = file.fields;
-      const pages = Number(pageCount);
-      if (!fileName.trim() || !Number.isInteger(pages) || pages < 1) {
-        throw new Error(`Invalid seeded PDF metadata for ${fileName}`);
-      }
-      return {
-        title: fileName,
-        imageCount: file.attachments.length,
-        pageCount: pages,
-        fields: file.fields,
-        ...(folder ? { folder } : {}),
-      };
-    });
+  return all.map(({ file, folder }) => {
+    const { fileName = "", pageCount = "" } = file.fields;
+    const pages = Number(pageCount);
+    if (!fileName.trim() || !Number.isInteger(pages) || pages < 1) {
+      throw new Error(`Invalid seeded PDF metadata for ${fileName}`);
+    }
+    return {
+      title: fileName,
+      imageCount: file.attachments.length,
+      pageCount: pages,
+      fields: file.fields,
+      ...(folder ? { folder } : {}),
+    };
+  });
 }

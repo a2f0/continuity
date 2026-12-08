@@ -8,6 +8,7 @@ import {
 } from "./validation/characters";
 import { checkDevice, checkNotes } from "./validation/device";
 import { checkDocuments } from "./validation/documents";
+import { checkDeviceFiles } from "./validation/files";
 import { checkHousehold } from "./validation/household";
 import {
   checkIds,
@@ -15,6 +16,7 @@ import {
   checkUniqueDocumentNumbers,
 } from "./validation/identifiers";
 import { checkPdfs } from "./validation/pdfs";
+import { checkPersonalRecords } from "./validation/records";
 import { checkFolders, checkPasscodes } from "./validation/sharing";
 
 export function validateWorld(world: World): readonly string[] {
@@ -46,6 +48,8 @@ export function validateWorld(world: World): readonly string[] {
     ...checkNotes(world),
     ...checkPasscodes(world),
     ...checkPdfs(world),
+    ...checkPersonalRecords(world),
+    ...checkDeviceFiles(world),
     ...checkFolders(world),
     ...checkHousehold(world),
   ];

@@ -1,6 +1,6 @@
 import { validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
-import { findCharacter, resolveNoteText } from "../derive";
+import { allFolders, findCharacter, resolveNoteText } from "../derive";
 import type { Device, World } from "../types";
 import { duplicates } from "./identifiers";
 
@@ -82,7 +82,9 @@ export function checkDevice(world: World, device: Device): string[] {
 export function checkNotes(world: World): string[] {
   return [
     ...world.device.notes,
-    ...world.device.tearleads.folders.flatMap((folder) => folder.notes),
+    ...allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.notes,
+    ),
   ].flatMap((note) => {
     try {
       return resolveNoteText(world, note).trim()

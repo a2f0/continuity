@@ -1,7 +1,13 @@
-import { findCharacter, firstName } from "../canon/derive";
-import type { FamilyPhoto } from "../canon/householdTypes";
+import {
+  allFolders,
+  equipmentWarrantyExpiration,
+  findCharacter,
+  firstName,
+} from "../canon/derive";
+import type { FamilyPhoto, Vehicle } from "../canon/householdTypes";
 import type { World } from "../canon/types";
 import type { SeedFile, SeedFolder } from "./seedTypes";
+import { folderFileTitle } from "./sharedRecords";
 
 export interface HouseholdPhotoMetadata {
   readonly width: number;
@@ -31,51 +37,99 @@ export function familyPhotoFile(
   };
 }
 
+function vehicleFile(vehicle: Vehicle): SeedFile {
+  return {
+    kind: "vehicle",
+    fields: {
+      year: vehicle.year,
+      make: vehicle.make,
+      model: vehicle.model,
+      vin: vehicle.vin,
+      licensePlate: vehicle.licensePlate,
+      registrationRegion: vehicle.registrationRegion,
+      expirationDate: vehicle.expirationDate,
+      purchaseDate: vehicle.purchaseDate,
+      purchasePrice: vehicle.purchasePrice,
+      purchaseCurrency: vehicle.purchaseCurrency,
+      seller: vehicle.seller,
+    },
+    attachments: [
+      ...vehicle.photos.map((id, index) => ({
+        file: `household-${id}.jpg`,
+        mimeType: "image/jpeg",
+        slot: "vehicle-photos",
+        ...(index === 0 ? { avatar: true as const } : {}),
+      })),
+      ...(vehicle.registrationPdf
+        ? [
+            {
+              file: `${vehicle.registrationPdf}.pdf`,
+              mimeType: "application/pdf",
+              slot: "registration",
+            },
+          ]
+        : []),
+    ],
+    rows: vehicle.serviceLog.map((entry) => ({
+      serviceDate: entry.serviceDate,
+      odometer: entry.odometer,
+      odometerUnit: entry.odometerUnit,
+      work: entry.work,
+      provider: entry.provider,
+      cost: entry.cost,
+      currency: entry.currency,
+    })),
+  };
+}
+
 export function householdFiles(
   world: World,
   photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
 ): SeedFile[] {
   const { household } = world.device;
   const folderPhotoIds = new Set(
-    world.device.tearleads.folders.flatMap((folder) => folder.photos ?? []),
+    allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.photos ?? [],
+    ),
   );
   const name = firstName(findCharacter(world, world.device.owner));
   return [
     ...household.photos
       .filter((photo) => !folderPhotoIds.has(photo.id))
       .map((photo) => familyPhotoFile(photo, photos)),
-    ...household.equipment.map(
-      ({
-        kind,
-        equipmentType,
-        make,
-        model,
-        serialNumber,
-        photos,
-        receipt,
-      }) => ({
-        kind,
-        fields: { equipmentType, make, model, serialNumber },
+    ...household.equipment.map((item) => {
+      const warrantyExpirationDate = equipmentWarrantyExpiration(item);
+      return {
+        kind: item.kind,
+        fields: {
+          equipmentType: item.equipmentType,
+          make: item.make,
+          model: item.model,
+          serialNumber: item.serialNumber,
+          ...(item.receipt ? { purchaseDate: item.receipt.purchasedAt } : {}),
+          ...(warrantyExpirationDate ? { warrantyExpirationDate } : {}),
+        },
         attachments: [
           // The first photo is the item's avatar.
-          ...photos.map((id, index) => ({
+          ...item.photos.map((id, index) => ({
             file: `household-${id}.jpg`,
             mimeType: "image/jpeg",
             slot: "equipment-photos",
             ...(index === 0 ? { avatar: true as const } : {}),
           })),
-          ...(receipt
+          ...(item.receipt
             ? [
                 {
-                  file: `household-${receipt.image}.jpg`,
+                  file: `household-${item.receipt.image}.jpg`,
                   mimeType: "image/jpeg",
                   slot: "receipt-image",
                 },
               ]
             : []),
         ],
-      }),
-    ),
+      };
+    }),
+    ...(household.vehicles ?? []).map(vehicleFile),
     {
       kind: "weight",
       fields: {
@@ -103,17 +157,37 @@ interface ImageExpectation {
   /** The folder container holding the photo, when not in the root. */
   readonly folder?: string;
 }
+
+export interface VehicleExpectation {
+  readonly title: string;
+  readonly imageCount: number;
+  readonly fields: Readonly<Record<string, string>>;
+  readonly avatar?: string;
+  readonly serviceCount: number;
+}
+
 interface TrackerExpectation {
   readonly title: string;
   readonly rowCount: number;
   readonly rows: readonly Readonly<Record<string, string>>[];
 }
+
 export interface HouseholdExpectations {
   readonly photos: readonly ImageExpectation[];
   readonly tools: readonly ImageExpectation[];
   readonly appliances: readonly ImageExpectation[];
+  readonly vehicles: readonly VehicleExpectation[];
   readonly weight: TrackerExpectation;
   readonly bloodPressure: TrackerExpectation;
+}
+
+function flattenFolderFiles(
+  folders: readonly SeedFolder[],
+): readonly { readonly file: SeedFile; readonly folder: string }[] {
+  return folders.flatMap((folder) => [
+    ...(folder.files ?? []).map((file) => ({ file, folder: folder.name })),
+    ...flattenFolderFiles(folder.folders ?? []),
+  ]);
 }
 
 export function householdExpectations(
@@ -144,12 +218,7 @@ export function householdExpectations(
         };
       });
   const rootFiles = files.map((file) => ({ file }));
-  const allFiles = [
-    ...rootFiles,
-    ...folders.flatMap((folder) =>
-      (folder.files ?? []).map((file) => ({ file, folder: folder.name })),
-    ),
-  ];
+  const allFiles = [...rootFiles, ...flattenFolderFiles(folders)];
   const tracker = (kind: string) => {
     const file = files.find((file) => file.kind === kind);
     if (!file?.rows?.length)
@@ -161,10 +230,23 @@ export function householdExpectations(
       rows: file.rows,
     };
   };
+  const vehicles: VehicleExpectation[] = files
+    .filter((file) => file.kind === "vehicle")
+    .map((file) => {
+      const avatar = file.attachments.find((item) => item.avatar)?.file;
+      return {
+        title: requiredTitle(folderFileTitle(file)),
+        imageCount: file.attachments.length,
+        fields: file.fields,
+        ...(avatar ? { avatar } : {}),
+        serviceCount: file.rows?.length ?? 0,
+      };
+    });
   return {
     photos: details("image", allFiles),
     tools: details("tool", rootFiles),
     appliances: details("appliance", rootFiles),
+    vehicles,
     weight: tracker("weight"),
     bloodPressure: tracker("blood_pressure"),
   };

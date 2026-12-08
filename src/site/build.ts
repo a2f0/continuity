@@ -8,11 +8,18 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { SeedSpec } from "../export/seedTypes";
+import type { SeedFolder, SeedSpec } from "../export/seedTypes";
 import { repoPath } from "../paths";
 import { imageSize } from "../render/imageSize";
 import { galleryPage } from "./page";
 import type { Asset, Gallery, Snapshot } from "./types";
+
+function allSeedFolderFiles(folders: readonly SeedFolder[]): SeedSpec["files"] {
+  return folders.flatMap((folder) => [
+    ...(folder.files ?? []),
+    ...allSeedFolderFiles(folder.folders ?? []),
+  ]);
+}
 
 export function readGallery(root: string): Gallery {
   const manifestBytes = readFileSync(join(root, "manifest.json"));
@@ -39,10 +46,7 @@ export function readGallery(root: string): Gallery {
   ) as SeedSpec;
   return {
     canon,
-    seedFiles: [
-      ...seed.files,
-      ...seed.folders.flatMap((folder) => folder.files ?? []),
-    ],
+    seedFiles: [...seed.files, ...allSeedFolderFiles(seed.folders)],
     notes: seed.notes,
     assets: [...assets, { path: "manifest.json", bytes: manifestBytes.length }],
   };

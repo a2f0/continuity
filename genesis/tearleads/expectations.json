@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "photos": [
     {
       "title": "Sunday dinner at Mom's.jpg",
@@ -49,7 +49,9 @@
         "equipmentType": "drill",
         "make": "Alderforge",
         "model": "AF-D18",
-        "serialNumber": "AF26-D18-004217"
+        "serialNumber": "AF26-D18-004217",
+        "purchaseDate": "2026-02-14",
+        "warrantyExpirationDate": "2029-02-14"
       },
       "avatar": "household-drill.jpg"
     },
@@ -60,7 +62,9 @@
         "equipmentType": "circular_saw",
         "make": "Alderforge",
         "model": "AF-CS165",
-        "serialNumber": "AF26-CS-001832"
+        "serialNumber": "AF26-CS-001832",
+        "purchaseDate": "2026-05-09",
+        "warrantyExpirationDate": "2029-05-09"
       },
       "avatar": "household-circular-saw.jpg"
     }
@@ -73,7 +77,9 @@
         "equipmentType": "washing_machine",
         "make": "Hearthmere",
         "model": "HM-W8",
-        "serialNumber": "HM25-W8-008614"
+        "serialNumber": "HM25-W8-008614",
+        "purchaseDate": "2025-11-15",
+        "warrantyExpirationDate": "2027-11-15"
       },
       "avatar": "household-washing-machine.jpg"
     },
@@ -84,9 +90,32 @@
         "equipmentType": "refrigerator",
         "make": "Hearthmere",
         "model": "HM-R320",
-        "serialNumber": "HM25-R3-006209"
+        "serialNumber": "HM25-R3-006209",
+        "purchaseDate": "2025-08-23",
+        "warrantyExpirationDate": "2028-08-23"
       },
       "avatar": "household-refrigerator.jpg"
+    }
+  ],
+  "vehicles": [
+    {
+      "title": "2021 Vespera Ridgeway",
+      "imageCount": 2,
+      "fields": {
+        "year": "2021",
+        "make": "Vespera",
+        "model": "Ridgeway",
+        "vin": "1VR21RDG8MA048392",
+        "licensePlate": "CS-742-KLP",
+        "registrationRegion": "CS",
+        "expirationDate": "2028-03-31",
+        "purchaseDate": "2021-04-17",
+        "purchasePrice": "28450.00",
+        "purchaseCurrency": "USD",
+        "seller": "Port Alder Auto Mall"
+      },
+      "avatar": "household-vehicle-ridgeway.jpg",
+      "serviceCount": 4
     }
   ],
   "weight": {
@@ -251,6 +280,20 @@
         "tags": "home"
       },
       "attributeCount": 2
+    },
+    {
+      "title": "Harborlight Studio SSO",
+      "fields": {
+        "title": "Harborlight Studio SSO",
+        "username": "maya@harborlight.example",
+        "password": "alder-fern-724-harbor!",
+        "url": "https://sso.harborlight.example",
+        "otp": "otpauth://totp/Harborlight%20Studio:maya%40harborlight.example?secret=JBSWY3DPEHPK3PXP&issuer=Harborlight%20Studio",
+        "expirationDate": "2027-10-01",
+        "notes": "Quarterly rotation; hardware backup key lives in the home safe.",
+        "tags": "work, sso"
+      },
+      "attributeCount": 2
     }
   ],
   "pdfs": [
@@ -321,6 +364,7 @@
           "fields": {
             "policyType": "home",
             "insurer": "Cedar Hollow Mutual",
+            "planName": "Cascade Homeowner Plus",
             "insured": "88 Juniper Lane, Cedar Hollow"
           },
           "additions": [
@@ -420,11 +464,14 @@
           "rows": [
             {
               "text": "Order cedar rails from Rowan Hardware",
+              "priority": "high",
               "completedAt": "2026-09-21T12:40:00-07:00",
               "order": "1"
             },
             {
               "text": "Book Sam for the install weekend",
+              "priority": "high",
+              "dueDate": "2026-10-04",
               "order": "2"
             }
           ],
@@ -434,11 +481,14 @@
               "rows": [
                 {
                   "text": "Measure the old railing",
+                  "priority": "high",
                   "completedAt": "2026-09-19T16:20:00-07:00",
                   "order": "3"
                 },
                 {
                   "text": "Pull the old rails and posts",
+                  "priority": "medium",
+                  "dueDate": "2026-10-10",
                   "order": "4"
                 }
               ]
@@ -448,6 +498,7 @@
               "rows": [
                 {
                   "text": "Pick the stain color",
+                  "priority": "medium",
                   "completedAt": "2026-09-23T11:05:00-07:00",
                   "notes": "Harbor gray, to match the shutters",
                   "order": "5"
@@ -459,6 +510,7 @@
               "rows": [
                 {
                   "text": "Borrow the miter saw from Sam",
+                  "priority": "medium",
                   "completedAt": "2026-09-27T09:30:00-07:00",
                   "order": "6"
                 }
@@ -469,6 +521,8 @@
               "rows": [
                 {
                   "text": "Sand and stain the new rails",
+                  "priority": "low",
+                  "dueDate": "2026-10-11",
                   "order": "7"
                 }
               ]
@@ -502,6 +556,133 @@
             "Monthly family dinner planning"
           ]
         }
+      ],
+      "folders": [
+        {
+          "name": "Health",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "medication",
+              "title": "Lisinopril 10 mg",
+              "imageCount": 0,
+              "fields": {
+                "medicationName": "Lisinopril",
+                "strength": "10 mg",
+                "dosageForm": "Tablet",
+                "directions": "Take 1 tablet by mouth once daily in the morning",
+                "patientName": "Rosa María Reyes",
+                "prescriber": "Dr. Miriam Osei, MD",
+                "pharmacy": "Juniper Pharmacy",
+                "prescriptionNumber": "JP-2026-39214",
+                "startDate": "2026-01-15"
+              },
+              "rows": [
+                {
+                  "takenAt": "2026-09-27T08:00",
+                  "dose": "1 tablet",
+                  "notes": "Picked up refill from Juniper Pharmacy"
+                }
+              ],
+              "additions": [
+                {
+                  "author": "Rosa Reyes",
+                  "rows": [
+                    {
+                      "takenAt": "2026-09-28T07:45",
+                      "dose": "1 tablet",
+                      "notes": "With morning coffee"
+                    },
+                    {
+                      "takenAt": "2026-09-29T07:50",
+                      "dose": "1 tablet",
+                      "notes": "Morning dose"
+                    },
+                    {
+                      "takenAt": "2026-09-30T07:40",
+                      "dose": "1 tablet",
+                      "notes": "Before walk with Carlos"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "eyeglass_prescription",
+              "title": "Eyeglass Prescription Daniel Chidi Okafor · 2026-04-14",
+              "imageCount": 0,
+              "fields": {
+                "patientName": "Daniel Chidi Okafor",
+                "issueDate": "2026-04-14",
+                "expirationDate": "2028-04-14",
+                "rightSphere": "-3.00",
+                "rightCylinder": "-0.50",
+                "rightAxis": "180",
+                "leftSphere": "-2.75",
+                "leftCylinder": "-0.75",
+                "leftAxis": "5"
+              },
+              "additions": [
+                {
+                  "author": "Daniel Okafor",
+                  "fields": {
+                    "prescriber": "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+                    "pupillaryDistance": "65"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trips",
+          "grants": [],
+          "notes": [],
+          "folders": [
+            {
+              "name": "Lake Kestrel",
+              "grants": [],
+              "notes": [
+                {
+                  "title": "Lake Kestrel cabin directions",
+                  "text": "Lake Kestrel cabin directions\n42 Cedar Point Road, Lake Kestrel, CS 98490.\n- Maya: lockbox is by the side porch; check-in after 3 PM\n- Daniel: take the 1:15 PM Port Alder ferry if we want daylight for unloading",
+                  "authors": [
+                    "Daniel Okafor"
+                  ]
+                }
+              ],
+              "files": [
+                {
+                  "kind": "license",
+                  "title": "Cascadia Boating License",
+                  "imageCount": 0,
+                  "fields": {
+                    "licenseType": "boating",
+                    "holderName": "Carlos Eduardo Reyes",
+                    "jurisdiction": "Cascadia",
+                    "issuer": "Cascadia Parks and Marine Board",
+                    "issueDate": "2024-06-30",
+                    "expirationDate": "2028-06-30"
+                  },
+                  "additions": [
+                    {
+                      "author": "Carlos Reyes",
+                      "fields": {
+                        "licenseNumber": "CS-BOAT-2406-8815"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "generic_file",
+                  "title": "Lake Kestrel Cabin Checklist.csv",
+                  "imageCount": 1
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -529,7 +710,365 @@
           "title": "Porch afternoon at Mom and Dad's.jpg",
           "imageCount": 1
         }
+      ],
+      "folders": [
+        {
+          "name": "Videos",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "video",
+              "title": "Waterfront walk with Pepper.mp4",
+              "imageCount": 1
+            }
+          ]
+        }
       ]
+    },
+    {
+      "name": "Work",
+      "grants": [],
+      "notes": [],
+      "calendars": [
+        {
+          "name": "Work",
+          "color": "blue",
+          "timeZone": "America/Los_Angeles",
+          "eventTitles": [
+            "Design standup",
+            "1:1 with Priya",
+            "Design systems office hours",
+            "Onboarding critique",
+            "Engineering redlines handoff",
+            "Quarterly design retrospective"
+          ]
+        }
+      ],
+      "folders": [
+        {
+          "name": "Harborlight Studio",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "todo_list",
+              "title": "Onboarding refresh",
+              "imageCount": 0
+            },
+            {
+              "kind": "env_file",
+              "title": ".env.local",
+              "imageCount": 0
+            },
+            {
+              "kind": "json_file",
+              "title": "harborlight-design-tokens.json",
+              "imageCount": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "insurancePolicies": [
+    {
+      "kind": "insurance_policy",
+      "title": "Cascadia Sound Health Insurance",
+      "imageCount": 0,
+      "fields": {
+        "policyType": "health",
+        "insurer": "Cascadia Sound",
+        "planName": "Gold PPO Family",
+        "policyNumber": "CSH-PPO-884120",
+        "memberId": "CSH904817263",
+        "groupNumber": "GRP-HLS-4410",
+        "rxBin": "610494",
+        "rxPcn": "CSHRX01",
+        "rxGroup": "RXHLS2026",
+        "policyholder": "Maya Elena Reyes",
+        "insured": "Maya Elena Reyes, Daniel Chidi Okafor",
+        "effectiveDate": "2026-01-01",
+        "expirationDate": "2027-12-31",
+        "agentName": "Nadia Kowalski",
+        "agentPhone": "(360) 555-0172"
+      }
+    },
+    {
+      "kind": "insurance_policy",
+      "title": "Cedar Hollow Mutual Home Insurance",
+      "imageCount": 0,
+      "folderPath": [
+        "Family"
+      ],
+      "fields": {
+        "policyType": "home",
+        "insurer": "Cedar Hollow Mutual",
+        "planName": "Cascade Homeowner Plus",
+        "insured": "88 Juniper Lane, Cedar Hollow",
+        "policyNumber": "CHM-HO-2291-0457",
+        "policyholder": "Rosa and Carlos Reyes",
+        "agentName": "Lena Whitlock",
+        "agentPhone": "(360) 555-0164",
+        "effectiveDate": "2026-07-01",
+        "expirationDate": "2027-06-30"
+      }
+    }
+  ],
+  "licenses": [
+    {
+      "kind": "license",
+      "title": "Cascadia Fishing License",
+      "imageCount": 0,
+      "fields": {
+        "licenseType": "fishing",
+        "holderName": "Maya Elena Reyes",
+        "jurisdiction": "Cascadia",
+        "issuer": "Cascadia Department of Fish and Wildlife",
+        "licenseNumber": "CS-FSH-2026-48192",
+        "customerId": "WILD-8041927",
+        "residency": "resident",
+        "privileges": "Freshwater trout, coastal salmon stamp",
+        "issueDate": "2026-04-01",
+        "expirationDate": "2027-10-31"
+      }
+    },
+    {
+      "kind": "license",
+      "title": "Cascadia Boating License",
+      "imageCount": 0,
+      "folderPath": [
+        "Family",
+        "Trips",
+        "Lake Kestrel"
+      ],
+      "fields": {
+        "licenseType": "boating",
+        "holderName": "Carlos Eduardo Reyes",
+        "jurisdiction": "Cascadia",
+        "issuer": "Cascadia Parks and Marine Board",
+        "issueDate": "2024-06-30",
+        "expirationDate": "2028-06-30",
+        "licenseNumber": "CS-BOAT-2406-8815"
+      }
+    }
+  ],
+  "eyeglassPrescriptions": [
+    {
+      "kind": "eyeglass_prescription",
+      "title": "Eyeglass Prescription Maya Elena Reyes · 2026-03-10",
+      "imageCount": 0,
+      "fields": {
+        "patientName": "Maya Elena Reyes",
+        "prescriber": "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+        "issueDate": "2026-03-10",
+        "expirationDate": "2028-03-10",
+        "rightSphere": "-2.25",
+        "rightCylinder": "-0.75",
+        "rightAxis": "175",
+        "rightAdd": "+0.00",
+        "rightPrism": "None",
+        "leftSphere": "-2.00",
+        "leftCylinder": "-0.50",
+        "leftAxis": "10",
+        "leftAdd": "+0.00",
+        "leftPrism": "None",
+        "pupillaryDistance": "62"
+      }
+    },
+    {
+      "kind": "eyeglass_prescription",
+      "title": "Eyeglass Prescription Daniel Chidi Okafor · 2026-04-14",
+      "imageCount": 0,
+      "folderPath": [
+        "Family",
+        "Health"
+      ],
+      "fields": {
+        "patientName": "Daniel Chidi Okafor",
+        "issueDate": "2026-04-14",
+        "expirationDate": "2028-04-14",
+        "rightSphere": "-3.00",
+        "rightCylinder": "-0.50",
+        "rightAxis": "180",
+        "leftSphere": "-2.75",
+        "leftCylinder": "-0.75",
+        "leftAxis": "5",
+        "prescriber": "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+        "pupillaryDistance": "65"
+      }
+    }
+  ],
+  "medications": [
+    {
+      "kind": "medication",
+      "title": "Cetirizine 10 mg",
+      "imageCount": 0,
+      "rowCount": 6,
+      "fields": {
+        "medicationName": "Cetirizine",
+        "strength": "10 mg",
+        "dosageForm": "Tablet",
+        "directions": "Take 1 tablet by mouth once daily during pollen season",
+        "patientName": "Maya Elena Reyes",
+        "prescriber": "Dr. Aris Patel, MD",
+        "pharmacy": "Juniper Pharmacy",
+        "prescriptionNumber": "JP-2026-44108",
+        "startDate": "2026-09-01",
+        "endDate": "2026-11-30"
+      }
+    },
+    {
+      "kind": "medication",
+      "title": "Lisinopril 10 mg",
+      "imageCount": 0,
+      "rowCount": 4,
+      "folderPath": [
+        "Family",
+        "Health"
+      ],
+      "fields": {
+        "medicationName": "Lisinopril",
+        "strength": "10 mg",
+        "dosageForm": "Tablet",
+        "directions": "Take 1 tablet by mouth once daily in the morning",
+        "patientName": "Rosa María Reyes",
+        "prescriber": "Dr. Miriam Osei, MD",
+        "pharmacy": "Juniper Pharmacy",
+        "prescriptionNumber": "JP-2026-39214",
+        "startDate": "2026-01-15"
+      }
+    }
+  ],
+  "todoLists": [
+    {
+      "kind": "todo_list",
+      "title": "Lake Kestrel weekend prep",
+      "imageCount": 0,
+      "rowCount": 6,
+      "fields": {
+        "listName": "Lake Kestrel weekend prep",
+        "description": "Checklist for the cabin weekend with Daniel and Pepper"
+      }
+    },
+    {
+      "kind": "todo_list",
+      "title": "Porch railing",
+      "imageCount": 0,
+      "rowCount": 7,
+      "folderPath": [
+        "Family"
+      ],
+      "fields": {
+        "listName": "Porch railing",
+        "description": "New cedar rails for the porch at Mom and Dad's"
+      }
+    },
+    {
+      "kind": "todo_list",
+      "title": "Onboarding refresh",
+      "imageCount": 0,
+      "rowCount": 4,
+      "folderPath": [
+        "Work",
+        "Harborlight Studio"
+      ],
+      "fields": {
+        "listName": "Onboarding refresh",
+        "description": "Q4 empty-state and offline UX tasks for Priya"
+      }
+    }
+  ],
+  "envFiles": [
+    {
+      "kind": "env_file",
+      "title": ".env.local",
+      "imageCount": 0,
+      "rowCount": 6,
+      "folderPath": [
+        "Work",
+        "Harborlight Studio"
+      ],
+      "fields": {
+        "fileName": ".env.local"
+      }
+    }
+  ],
+  "jsonFiles": [
+    {
+      "kind": "json_file",
+      "title": "harborlight-design-tokens.json",
+      "imageCount": 0,
+      "folderPath": [
+        "Work",
+        "Harborlight Studio"
+      ],
+      "fields": {
+        "fileName": "harborlight-design-tokens.json"
+      }
+    }
+  ],
+  "audio": [
+    {
+      "kind": "audio",
+      "title": "Harbor Bell Chime.wav",
+      "imageCount": 1,
+      "fields": {
+        "fileName": "Harbor Bell Chime.wav",
+        "mimeType": "audio/wav",
+        "sourceLastModified": "1790611200000",
+        "byteLength": "96044",
+        "durationMs": "3000"
+      }
+    }
+  ],
+  "videos": [
+    {
+      "kind": "video",
+      "title": "Waterfront walk with Pepper.mp4",
+      "imageCount": 1,
+      "folderPath": [
+        "Family Photos",
+        "Videos"
+      ],
+      "fields": {
+        "fileName": "Waterfront walk with Pepper.mp4",
+        "mimeType": "video/mp4",
+        "sourceLastModified": "1790460300000",
+        "byteLength": "308120",
+        "durationMs": "4000",
+        "width": "720",
+        "height": "480"
+      }
+    }
+  ],
+  "genericFiles": [
+    {
+      "kind": "generic_file",
+      "title": "Lake Kestrel Loop.gpx",
+      "imageCount": 1,
+      "fields": {
+        "fileName": "Lake Kestrel Loop.gpx",
+        "mimeType": "application/gpx+xml",
+        "sourceLastModified": "1790523000000",
+        "byteLength": "1057"
+      }
+    },
+    {
+      "kind": "generic_file",
+      "title": "Lake Kestrel Cabin Checklist.csv",
+      "imageCount": 1,
+      "folderPath": [
+        "Family",
+        "Trips",
+        "Lake Kestrel"
+      ],
+      "fields": {
+        "fileName": "Lake Kestrel Cabin Checklist.csv",
+        "mimeType": "text/csv",
+        "sourceLastModified": "1790640900000",
+        "byteLength": "282"
+      }
     }
   ],
   "birthCertificate": {

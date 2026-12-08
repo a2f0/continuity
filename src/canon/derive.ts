@@ -1,4 +1,5 @@
 import { addDays, addYears, ageOn, birthdayIn, yearOf } from "./dates";
+import type { Equipment } from "./householdTypes";
 import type {
   Character,
   CreditCard,
@@ -8,11 +9,30 @@ import type {
   Note,
   Passport,
   PassportIssuer,
+  SharedFolder,
   SharedRecord,
   World,
 } from "./types";
 
 // Facts computed from canon rather than stored in it.
+
+/** Flatten a tree of folders depth-first, parent before children. */
+export function allFolders(
+  folders: readonly SharedFolder[],
+): readonly SharedFolder[] {
+  return folders.flatMap((folder) => [
+    folder,
+    ...allFolders(folder.folders ?? []),
+  ]);
+}
+
+/** Equipment warranty expiration derived from `receipt.purchasedAt` + `warrantyYears`. */
+export function equipmentWarrantyExpiration(
+  item: Equipment,
+): IsoDate | undefined {
+  if (!item.receipt || !item.warrantyYears) return undefined;
+  return addYears(item.receipt.purchasedAt, item.warrantyYears);
+}
 
 export function findCharacter(world: World, id: string): Character {
   const character = world.characters.find((candidate) => candidate.id === id);

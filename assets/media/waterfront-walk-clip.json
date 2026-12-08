@@ -1,0 +1,11 @@
+{
+  "generator": "ffmpeg libx264 baseline yuv420p slow zoompan from family-walk.jpg",
+  "generatedOn": "2026-12-08",
+  "mediaSha256": "a97f66f1799abf39ea4627f89f43b9ada0ba2bacc9534fdeef9fb052eec93389",
+  "width": 720,
+  "height": 480,
+  "durationMs": 4000,
+  "sourceReferences": {
+    "family-walk": "62e13a006318761232a60fc6bf778d019a5bf73d89316a0ebfb72213c72bdebc"
+  }
+}

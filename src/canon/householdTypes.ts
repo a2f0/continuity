@@ -12,6 +12,8 @@ export interface Equipment {
   readonly make: string;
   readonly model: string;
   readonly serialNumber: string;
+  /** Optional warranty length in years from `receipt.purchasedAt`. */
+  readonly warrantyYears?: number;
   readonly photos: readonly string[];
   readonly receipt?: {
     readonly image: string;
@@ -23,9 +25,40 @@ export interface Equipment {
   };
 }
 
+export interface VehicleServiceEntry {
+  readonly serviceDate: string;
+  readonly odometer: string;
+  readonly odometerUnit: "mi" | "km";
+  readonly work: string;
+  readonly provider: string;
+  readonly cost: string;
+  readonly currency: string;
+}
+
+export interface Vehicle {
+  readonly id: string;
+  readonly year: string;
+  readonly make: string;
+  readonly model: string;
+  readonly vin: string;
+  readonly licensePlate: string;
+  readonly registrationRegion: string;
+  readonly expirationDate: string;
+  readonly purchaseDate: string;
+  readonly purchasePrice: string;
+  readonly purchaseCurrency: string;
+  readonly seller: string;
+  /** Household photo IDs under `assets/household/<id>.jpg`; first is avatar. */
+  readonly photos: readonly string[];
+  /** Optional rendered PDF ID attached to the `registration` slot. */
+  readonly registrationPdf?: string;
+  readonly serviceLog: readonly VehicleServiceEntry[];
+}
+
 export interface Household {
   readonly photos: readonly FamilyPhoto[];
   readonly equipment: readonly Equipment[];
+  readonly vehicles?: readonly Vehicle[];
   readonly weight: readonly {
     readonly measuredAt: string;
     readonly weight: string;
