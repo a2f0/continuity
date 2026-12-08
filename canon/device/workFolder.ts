@@ -84,6 +84,7 @@ export const workFolder: SharedFolder = {
           location: "Harborlight Studio",
           notes: "Review shipped UX metrics with Priya",
           repeat: "monthly",
+          repeatInterval: 3,
         },
       ],
     },

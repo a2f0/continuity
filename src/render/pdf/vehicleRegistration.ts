@@ -201,7 +201,7 @@ function drawOwnerAndAuthority(
     MUTED,
   );
   page.paragraph(
-    "Keep this certificate inside the registered vehicle or carry a legible digital copy when operating on public roadways within the State of Cascadia. Notify the Department within 30 days of any change of residence or ownership transfer.",
+    `Keep this certificate inside the registered vehicle or carry a legible digital copy when operating on public roadways within the State of ${stateName}. Notify the Department within 30 days of any change of residence or ownership transfer.`,
     MARGIN,
     y + 54,
     CONTENT_WIDTH - 110,
@@ -219,6 +219,8 @@ function drawOwnerAndAuthority(
     stateName,
     FOREST,
     TINT,
+    "MOTOR VEHICLES",
+    "REGISTRY",
   );
 
   page.line(MARGIN, 738, PAGE_WIDTH - MARGIN, 738, BORDER, 0.6);

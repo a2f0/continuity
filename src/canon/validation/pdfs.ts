@@ -366,6 +366,10 @@ function checkVehicleRegistration(
   );
   if (!vehicle) {
     problems.push(`${where}: unknown vehicle ${pdf.vehicleId}`);
+  } else if (vehicle.registrationPdf !== pdf.id) {
+    problems.push(
+      `${where}: vehicle ${pdf.vehicleId} does not reference registrationPdf ${pdf.id}`,
+    );
   }
   const people = pdf.owners
     .map((id) => world.characters.find((person) => person.id === id))

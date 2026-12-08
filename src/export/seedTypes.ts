@@ -1,7 +1,7 @@
 // The seed tearleads loads into an account. Its shape is tearleads' SeedSpec
 // (packages/app-domain/src/document-types/continuity/seedTypes.ts); attachment
 // paths are file names beside seed.json. Contact avatars use the
-// "contact-photos:portrait" slot when the tearleads seeder writes the address book.
+// "contact-avatar" slot when the tearleads seeder writes the address book.
 
 export interface SeedAttachment {
   readonly file: string;

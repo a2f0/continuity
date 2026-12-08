@@ -71,4 +71,43 @@ describe("checkDeviceFiles", () => {
     );
     expect(problems.some((p) => p.includes("bad-json"))).toBe(true);
   });
+
+  test("rejects generic files colliding with reserved names or other tearleads outputs", () => {
+    const existingFiles = world.device.files;
+    if (!existingFiles) throw new Error("Missing device files fixture");
+    const colliding = {
+      ...world,
+      device: {
+        ...world.device,
+        files: {
+          ...existingFiles,
+          generic: [
+            {
+              id: "seed",
+              extension: "json",
+              fileName: "seed.json",
+              mimeType: "application/json",
+              modifiedAt: "2026-09-20T12:00:00-07:00",
+              content: "{}",
+            },
+            {
+              id: "alder-grove-statement-2026-09",
+              extension: "pdf",
+              fileName: "clash.pdf",
+              mimeType: "application/pdf",
+              modifiedAt: "2026-09-20T12:00:00-07:00",
+              content: "%PDF",
+            },
+          ],
+        },
+      },
+    };
+    const problems = checkDeviceFiles(colliding);
+    expect(problems).toContain(
+      "generic file seed: output name seed.json collides with another tearleads file",
+    );
+    expect(problems).toContain(
+      "generic file alder-grove-statement-2026-09: output name alder-grove-statement-2026-09.pdf collides with another tearleads file",
+    );
+  });
 });

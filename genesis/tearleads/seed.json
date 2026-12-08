@@ -1567,7 +1567,8 @@
               "endTime": "17:00",
               "location": "Harborlight Studio",
               "notes": "Review shipped UX metrics with Priya",
-              "repeat": "monthly"
+              "repeat": "monthly",
+              "repeatInterval": 3
             }
           ]
         }
@@ -1638,11 +1639,11 @@
                 },
                 {
                   "key": "ANALYTICS_WRITE_KEY",
-                  "value": "hl_stg_89c4f201a7e35b6d1092"
+                  "value": "example_write_key_harborlight_001"
                 },
                 {
                   "key": "PREVIEW_SIGNING_SECRET",
-                  "value": "hls_preview_0000_fictional_4291"
+                  "value": "example_preview_signing_secret_001"
                 }
               ]
             },

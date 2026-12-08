@@ -15,6 +15,7 @@ function withFolders(
     ...world,
     device: {
       ...world.device,
+      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
       pdfs: [],
       household: { ...world.device.household, vehicles: [] },
       tearleads: {
@@ -110,6 +111,37 @@ describe("passcodes", () => {
       'passcode safe tag "home, work" must be a non-empty word',
       "passcode safe has an attribute without a name or value",
       "passcode safe lists the attribute Code more than once",
+    ]);
+  });
+
+  test("validate otp URIs and future calendar expirationDate", () => {
+    expect(
+      validateWorld(
+        withPasscodes([
+          {
+            ...safe,
+            id: "bad-otp",
+            title: "Bad OTP",
+            otp: "https://example.com",
+          },
+          {
+            ...safe,
+            id: "bad-exp-fmt",
+            title: "Bad Exp Format",
+            expirationDate: "next year",
+          },
+          {
+            ...safe,
+            id: "expired",
+            title: "Expired",
+            expirationDate: world.asOf,
+          },
+        ]),
+      ),
+    ).toEqual([
+      "passcode bad-otp otp must be a valid otpauth://totp/ URI",
+      "passcode bad-exp-fmt expirationDate next year is not a calendar date",
+      `passcode expired expirationDate ${world.asOf} is not after story date`,
     ]);
   });
 });

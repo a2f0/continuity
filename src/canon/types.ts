@@ -242,6 +242,8 @@ export interface PassportIssuer {
 /** Facts other canon text can draw on, so prose stays consistent. */
 export interface CanonContext {
   readonly character: (id: string) => Character;
+  /** Merged fields of any personal or shared record by ID. */
+  readonly record: (id: string) => Readonly<Record<string, string>>;
 }
 
 export interface Note {

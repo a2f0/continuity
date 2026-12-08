@@ -74,12 +74,28 @@ export function mergedRecordFields(
   return merged;
 }
 
+function findRecordFields(
+  world: World,
+  id: string,
+): Readonly<Record<string, string>> {
+  const personal = (world.device.records ?? []).find((item) => item.id === id);
+  if (personal) return personal.fields;
+  const shared = allFolders(world.device.tearleads.folders)
+    .flatMap((folder) => folder.records ?? [])
+    .find((item) => item.id === id);
+  if (shared) return mergedRecordFields(shared);
+  throw new Error(`Unknown record: ${id}`);
+}
+
 /** A note's text, resolving canon references in computed notes. */
 export function resolveNoteText(world: World, note: Note): string {
   if (typeof note.text === "string") {
     return note.text;
   }
-  return note.text({ character: (id) => findCharacter(world, id) });
+  return note.text({
+    character: (id) => findCharacter(world, id),
+    record: (id) => findRecordFields(world, id),
+  });
 }
 
 /** The first name an address book stores. */

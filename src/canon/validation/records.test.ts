@@ -15,6 +15,7 @@ function withRecords(
     ...world,
     device: {
       ...world.device,
+      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
       pdfs: [],
       household: { ...world.device.household, vehicles: [] },
       tearleads: {
@@ -287,5 +288,86 @@ test("to-do items are named once each and completed by the story's today", () =>
     "record porch has a future timestamp 2026-10-02T09:00:00-07:00",
     "record porch has an invalid timestamp 2026-09-30",
     'record porch lists the item "Order rails" more than once',
+  ]);
+});
+
+test("insurance rxBin, license types/residency, prescriptions, medications, and todo metadata reject invalid values", () => {
+  expect(
+    validateWorld(
+      withRecords([
+        {
+          ...policy,
+          fields: { ...policy.fields, policyType: "health", rxBin: "1234" },
+          additions: [],
+        },
+        {
+          id: "bad-license",
+          kind: "license",
+          fields: {
+            licenseType: "spacecraft",
+            jurisdiction: "Cascadia",
+            residency: "visitor",
+            issueDate: "2026-08-01",
+            expirationDate: "2026-07-01",
+          },
+          additions: [],
+        },
+        {
+          id: "bad-rx",
+          kind: "eyeglass_prescription",
+          fields: {
+            patientName: "Maya Reyes",
+            issueDate: "2026-08-01",
+            expirationDate: "2026-07-01",
+          },
+          additions: [],
+        },
+        {
+          id: "bad-med",
+          kind: "medication",
+          fields: {
+            medicationName: "Cetirizine",
+            startDate: "2026-08-01",
+            endDate: "2026-07-01",
+          },
+          rows: [
+            { takenAt: "2026-09-25T08:00", dose: "10 mg" },
+            { takenAt: "2026-09-25T08:00", dose: "10 mg" },
+            { takenAt: "2026-10-05T08:00", dose: "10 mg" },
+            { takenAt: "yesterday", dose: "10 mg" },
+            { dose: "10 mg" },
+          ],
+          additions: [],
+        },
+        {
+          ...todo,
+          id: "bad-todo-meta",
+          rows: [
+            {
+              text: "Check filter",
+              priority: "urgent",
+              repeat: "hourly",
+              dueDate: "next-friday",
+              lastCompletedAt: "2026-10-05T09:00:00-07:00",
+            },
+          ],
+        },
+      ]),
+    ),
+  ).toEqual([
+    "record home-insurance rxBin 1234 must be 6 digits",
+    "record bad-license has an unknown licenseType spacecraft",
+    "record bad-license has an unknown residency visitor",
+    "record bad-license expires before it was issued",
+    "record bad-rx expires before it was issued",
+    "record bad-med ends before it starts",
+    "record bad-med has a future takenAt 2026-10-05T08:00",
+    "record bad-med has an invalid takenAt yesterday",
+    "record bad-med has a dose without takenAt",
+    "record bad-med has more than one dose at 2026-09-25T08:00",
+    "record bad-todo-meta has a future timestamp 2026-10-05T09:00:00-07:00",
+    "record bad-todo-meta has an invalid dueDate next-friday",
+    "record bad-todo-meta has an unknown priority urgent",
+    "record bad-todo-meta has an unknown repeat hourly",
   ]);
 });

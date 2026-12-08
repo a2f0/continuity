@@ -196,7 +196,7 @@ function checkSingleVehicle(
   world: World,
   vehicle: Vehicle,
   usedPhotos: Set<string>,
-  regPdfs: ReadonlySet<string>,
+  regPdfs: ReadonlyMap<string, string>,
 ): string[] {
   const problems: string[] = [];
   const where = `vehicle ${vehicle.id}`;
@@ -227,13 +227,17 @@ function checkSingleVehicle(
     problems.push(`${where}: invalid vehicle photos`);
   }
   for (const id of vehicle.photos) usedPhotos.add(id);
-  if (
-    vehicle.registrationPdf !== undefined &&
-    !regPdfs.has(vehicle.registrationPdf)
-  ) {
-    problems.push(
-      `${where}: unknown registrationPdf ${vehicle.registrationPdf}`,
-    );
+  if (vehicle.registrationPdf !== undefined) {
+    const ownerVehicleId = regPdfs.get(vehicle.registrationPdf);
+    if (ownerVehicleId === undefined) {
+      problems.push(
+        `${where}: unknown registrationPdf ${vehicle.registrationPdf}`,
+      );
+    } else if (ownerVehicleId !== vehicle.id) {
+      problems.push(
+        `${where}: registrationPdf ${vehicle.registrationPdf} belongs to another vehicle`,
+      );
+    }
   }
   problems.push(...checkVehicleServiceLog(world, vehicle, where));
   return problems;
@@ -253,10 +257,10 @@ function checkVehicles(
       ...(item.receipt ? [item.receipt.image] : []),
     ]),
   );
-  const regPdfs = new Set(
+  const regPdfs = new Map(
     world.device.pdfs
       .filter((pdf) => pdf.kind === "vehicle_registration")
-      .map((pdf) => pdf.id),
+      .map((pdf) => [pdf.id, pdf.vehicleId]),
   );
   for (const vehicle of vehicles) {
     const where = `vehicle ${vehicle.id}`;

@@ -35,7 +35,7 @@ export const files: DeviceFiles = {
         '<gpx version="1.1" creator="Continuity" xmlns="http://www.topografix.com/GPX/1/1">',
         "  <metadata>",
         "    <name>Lake Kestrel Gravel Loop</name>",
-        "    <desc>24.6 mi gravel loop from Port Alder Waterfront to Lake Kestrel overlook, Cascadia.</desc>",
+        "    <desc>12.7 mi gravel loop from Port Alder Waterfront to Lake Kestrel Overlook, Cascadia.</desc>",
         "    <time>2026-09-27T15:30:00Z</time>",
         "  </metadata>",
         '  <wpt lat="47.9214" lon="-122.7412"><name>Port Alder Waterfront Trailhead</name></wpt>',
@@ -92,11 +92,11 @@ export const files: DeviceFiles = {
         { key: "FEATURE_OFFLINE_SYNC", value: "true" },
         {
           key: "ANALYTICS_WRITE_KEY",
-          value: "hl_stg_89c4f201a7e35b6d1092",
+          value: "example_write_key_harborlight_001",
         },
         {
           key: "PREVIEW_SIGNING_SECRET",
-          value: "hls_preview_0000_fictional_4291",
+          value: "example_preview_signing_secret_001",
         },
       ],
     },

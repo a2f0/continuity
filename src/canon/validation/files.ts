@@ -133,6 +133,50 @@ function checkJsonFiles(jsonFiles: DeviceFiles["json"]): string[] {
   return problems;
 }
 
+const RESERVED_TEARLEADS_FILES = new Set([
+  "seed.json",
+  "expectations.json",
+  "manifest.json",
+  "drivers-license-front.jpg",
+  "drivers-license-back.jpg",
+  "passport.jpg",
+  "birth-certificate.jpg",
+  "credit-card-front.jpg",
+  "credit-card-back.jpg",
+]);
+
+function checkTearleadsOutputNames(world: World): string[] {
+  const { files, household, pdfs, addressBook } = world.device;
+  if (!files) return [];
+  const existing = new Set<string>([
+    ...RESERVED_TEARLEADS_FILES,
+    ...addressBook.map((entry) => `avatar-${entry.character}.png`),
+    ...household.photos.map((photo) => `household-${photo.id}.jpg`),
+    ...household.equipment.flatMap((item) => [
+      ...item.photos.map((id) => `household-${id}.jpg`),
+      ...(item.receipt ? [`household-${item.receipt.image}.jpg`] : []),
+    ]),
+    ...(household.vehicles ?? []).flatMap((vehicle) =>
+      vehicle.photos.map((id) => `household-${id}.jpg`),
+    ),
+    ...pdfs.map((pdf) => `${pdf.id}.pdf`),
+    ...files.audio.map((clip) => `${clip.id}.wav`),
+    ...files.videos.map((clip) => `${clip.id}.mp4`),
+  ]);
+  const problems: string[] = [];
+  const genericNames = new Set<string>();
+  for (const item of files.generic) {
+    const outName = `${item.id}.${item.extension}`;
+    if (existing.has(outName) || genericNames.has(outName)) {
+      problems.push(
+        `generic file ${item.id}: output name ${outName} collides with another tearleads file`,
+      );
+    }
+    genericNames.add(outName);
+  }
+  return problems;
+}
+
 export function checkDeviceFiles(world: World): string[] {
   const { files } = world.device;
   if (!files) return [];
@@ -142,5 +186,6 @@ export function checkDeviceFiles(world: World): string[] {
     ...checkGenericFiles(files.generic, world.asOf),
     ...checkEnvFiles(files.env),
     ...checkJsonFiles(files.json),
+    ...checkTearleadsOutputNames(world),
   ];
 }

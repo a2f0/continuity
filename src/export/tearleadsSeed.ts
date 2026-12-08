@@ -135,12 +135,6 @@ export interface SeedExpectations extends HouseholdExpectations {
   readonly creditCard?: { readonly title: string; readonly imageCount: number };
 }
 
-const EMPTY_DEVICE_FILES: BuiltDeviceFiles = {
-  audio: new Map(),
-  videos: new Map(),
-  generic: new Map(),
-};
-
 export const TEARLEADS_FILES = {
   avatar: (characterId: string) => `avatar-${characterId}.png`,
   driversLicenseBack: "drivers-license-back.jpg",
@@ -364,7 +358,7 @@ export function buildTearleadsSeed(
   world: World,
   photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
   pdfs: ReadonlyMap<string, PdfMetadata>,
-  deviceFiles: BuiltDeviceFiles = EMPTY_DEVICE_FILES,
+  deviceFiles: BuiltDeviceFiles,
 ): SeedSpec {
   const { device } = world;
   return {

@@ -253,6 +253,10 @@ describe("buildTearleadsSeed", () => {
     expect(gifts?.text).toContain("Theo (June 2)");
     expect(gifts?.text).toContain("Mom (July 22)");
     expect(gifts?.text).toContain("Dad (October 18)");
+    const dinner = seed.notes.find((note) =>
+      note.text.startsWith("Sunday dinner at Mom's"),
+    );
+    expect(dinner?.text).toContain("Juniper Pharmacy");
   });
 
   test("derives the strings the screenshot run asserts on", () => {
@@ -357,7 +361,8 @@ describe("buildTearleadsSeed", () => {
     expect(vehicles).toHaveLength(1);
     expect(vehicles[0]).toMatchObject({
       title: "2021 Vespera Ridgeway",
-      imageCount: 2,
+      imageCount: 1,
+      hasRegistrationPdf: true,
       avatar: "household-vehicle-ridgeway.jpg",
       serviceCount: 4,
     });

@@ -252,14 +252,14 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 30616,
+      "bytes": 30650,
       "path": "tearleads/expectations.json",
-      "sha256": "d2ed9fcff346a982fc7e6eb3be4e7904824467b44ea798d9c9a71b2e253350b3"
+      "sha256": "de59f4cb282765fa5f8b18db0da10f18dba9f617ae893dac95bff56b60ea7e76"
     },
     {
       "bytes": 96044,
       "path": "tearleads/harbor-bell-memo.wav",
-      "sha256": "87496ce194237e23012ffb4d406fec97440dfcb874bcd3ce98678f91107b714d"
+      "sha256": "77eda675a446d6efdf2b369db2b104331688258fede6f056c3839c840c842932"
     },
     {
       "bytes": 500874,
@@ -339,7 +339,7 @@
     {
       "bytes": 1057,
       "path": "tearleads/lake-kestrel-loop.gpx",
-      "sha256": "4e961a924268977e5e03aa8677507f424d6b72922eb9a1cf719aabe77e076f56"
+      "sha256": "e2886db091db240d9641249b6615babe76289da340ab6c528e6dccd01e165b58"
     },
     {
       "bytes": 496125,
@@ -352,14 +352,14 @@
       "sha256": "22fe24eba06de1bc1ffa27585124c2ab8ecb04bc711bb56d35611b9dbaddff5a"
     },
     {
-      "bytes": 49460,
+      "bytes": 49504,
       "path": "tearleads/seed.json",
-      "sha256": "b9dd431995d099e57f8c62ba1f0efba3e41efa0c82888ecbc4fbe75159d25d12"
+      "sha256": "7ff350f946d39263fca988b9dbe98e3eff175918a18b5fb565edcdf2b4f0f264"
     },
     {
-      "bytes": 10010,
+      "bytes": 10021,
       "path": "tearleads/vespera-ridgeway-registration-2026.pdf",
-      "sha256": "3a90a65ecefe041d22d95ae29643c41f4cf860db526e5ac1188a120b706cb54f"
+      "sha256": "eb531e692084e6a77513118de2aa3b6f0346905083278dbfb73a9fe83eae1769"
     },
     {
       "bytes": 308120,

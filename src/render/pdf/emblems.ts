@@ -89,6 +89,8 @@ function drawCountyClerkSealText(
   countyLabel: string,
   stateName: string,
   color: Rgb,
+  topSubLabel: string,
+  bottomSubLabel: string,
 ): void {
   page.textCenter(
     countyLabel.toUpperCase(),
@@ -98,7 +100,14 @@ function drawCountyClerkSealText(
     5.8,
     color,
   );
-  page.textCenter("COUNTY", cx, cy - 8.8, "times-bold", 4.6, color);
+  page.textCenter(
+    topSubLabel.toUpperCase(),
+    cx,
+    cy - 8.8,
+    "times-bold",
+    4.6,
+    color,
+  );
   page.textCenter(
     stateName.toUpperCase(),
     cx,
@@ -107,10 +116,17 @@ function drawCountyClerkSealText(
     5.6,
     color,
   );
-  page.textCenter("CLERK", cx, cy + 18.8, "times-bold", 4.8, color);
+  page.textCenter(
+    bottomSubLabel.toUpperCase(),
+    cx,
+    cy + 18.8,
+    "times-bold",
+    4.8,
+    color,
+  );
 }
 
-/** Formal double-ring official seal for a county clerk and recorder. */
+/** Formal double-ring official seal for a county clerk or state registry. */
 export function drawCountyClerkSeal(
   page: PdfPage,
   cx: number,
@@ -120,6 +136,8 @@ export function drawCountyClerkSeal(
   stateName: string,
   color: Rgb,
   tint: Rgb,
+  topSubLabel = "COUNTY",
+  bottomSubLabel = "CLERK",
 ): void {
   page.circle(cx, cy, radius, { fill: tint, stroke: color, lineWidth: 1.5 });
   page.circle(cx, cy, radius - 3.5, { stroke: color, lineWidth: 0.6 });
@@ -146,7 +164,16 @@ export function drawCountyClerkSeal(
     star.push([cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist]);
   }
   page.polyline(star, { fill: color, close: true });
-  drawCountyClerkSealText(page, cx, cy, countyLabel, stateName, color);
+  drawCountyClerkSealText(
+    page,
+    cx,
+    cy,
+    countyLabel,
+    stateName,
+    color,
+    topSubLabel,
+    bottomSubLabel,
+  );
 }
 
 const ASCENDERS = new Set(["b", "d", "f", "h", "k", "l", "t"]);

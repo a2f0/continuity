@@ -161,6 +161,7 @@ interface ImageExpectation {
 export interface VehicleExpectation {
   readonly title: string;
   readonly imageCount: number;
+  readonly hasRegistrationPdf: boolean;
   readonly fields: Readonly<Record<string, string>>;
   readonly avatar?: string;
   readonly serviceCount: number;
@@ -236,7 +237,12 @@ export function householdExpectations(
       const avatar = file.attachments.find((item) => item.avatar)?.file;
       return {
         title: requiredTitle(folderFileTitle(file)),
-        imageCount: file.attachments.length,
+        imageCount: file.attachments.filter((item) =>
+          item.mimeType.startsWith("image/"),
+        ).length,
+        hasRegistrationPdf: file.attachments.some(
+          (item) => item.mimeType === "application/pdf",
+        ),
         fields: file.fields,
         ...(avatar ? { avatar } : {}),
         serviceCount: file.rows?.length ?? 0,

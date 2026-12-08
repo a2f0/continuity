@@ -100,7 +100,8 @@
   "vehicles": [
     {
       "title": "2021 Vespera Ridgeway",
-      "imageCount": 2,
+      "imageCount": 1,
+      "hasRegistrationPdf": true,
       "fields": {
         "year": "2021",
         "make": "Vespera",

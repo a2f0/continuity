@@ -322,4 +322,65 @@ describe("PDF canon validation", () => {
       "pdf juniper-lane-mortgage-2026-09 is placed in more than one folder",
     );
   });
+
+  test("validates vehicle registration jurisdiction, vehicle back-link, owners, address, and blank fields", () => {
+    const reg = world.device.pdfs.find(
+      (pdf) => pdf.kind === "vehicle_registration",
+    );
+    if (reg?.kind !== "vehicle_registration") {
+      throw new Error("Missing vehicle registration PDF fixture");
+    }
+    const problems = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) =>
+          pdf.id === reg.id
+            ? {
+                ...reg,
+                jurisdiction: "unknown-state",
+                vehicleId: "missing-vehicle",
+                owners: ["maya-reyes", "rosa-reyes"],
+                registrationNumber: " ",
+              }
+            : pdf,
+        ),
+      ),
+    );
+    expect(problems).toContain(
+      `pdf ${reg.id}: unknown jurisdiction unknown-state`,
+    );
+    expect(problems).toContain(
+      `pdf ${reg.id}: unknown vehicle missing-vehicle`,
+    );
+    expect(problems).toContain(`pdf ${reg.id}: owners must share an address`);
+    expect(problems).toContain(
+      `pdf ${reg.id}: required registration text field is blank`,
+    );
+
+    const dupOwners = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) =>
+          pdf.id === reg.id
+            ? { ...reg, owners: ["maya-reyes", "maya-reyes"] }
+            : pdf,
+        ),
+      ),
+    );
+    expect(dupOwners).toContain(`pdf ${reg.id}: invalid owners list`);
+
+    const orphan = validateWorld({
+      ...world,
+      device: {
+        ...world.device,
+        household: {
+          ...world.device.household,
+          vehicles: (world.device.household.vehicles ?? []).map(
+            ({ registrationPdf: _pdf, ...item }) => item,
+          ),
+        },
+      },
+    });
+    expect(orphan).toContain(
+      `pdf ${reg.id}: vehicle ${reg.vehicleId} does not reference registrationPdf ${reg.id}`,
+    );
+  });
 });

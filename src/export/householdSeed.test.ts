@@ -18,6 +18,12 @@ test("household seed supplies photos, two makes, equipment dates, vehicle, and d
   expect(expected.tools).toHaveLength(2);
   expect(expected.appliances).toHaveLength(2);
   expect(expected.vehicles).toHaveLength(1);
+  expect(expected.vehicles[0]).toMatchObject({
+    title: "2021 Vespera Ridgeway",
+    imageCount: 1,
+    hasRegistrationPdf: true,
+    serviceCount: 4,
+  });
   expect(expected.tools[0]).toMatchObject({
     title: "Drill Alderforge AF-D18",
     imageCount: 3,
