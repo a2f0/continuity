@@ -104,8 +104,9 @@ Binary files are allowed only at the paths `binaries.allow` in
 - `assets/fonts/*/*.ttf`: vendored fonts, one folder per family.
 - `assets/portraits/*.jpg`: one portrait per character.
 - `assets/household/*.jpg`: family and equipment photos.
+- `assets/media/*.mp4`: source video clips with provenance.
 - `genesis/avatars/*.png`, `genesis/documents/*/*.jpg`, and
-  `genesis/tearleads/*.{jpg,png}`: rendered output.
+  `genesis/tearleads/*.{jpg,png,wav,mp4}`: rendered output.
 
 agent-tool's binary guard, in the push gate and CI, reads that list from the
 commit a change starts from, never from the change itself, so a change cannot

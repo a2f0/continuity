@@ -110,9 +110,10 @@
       "assets/fonts/*/*.ttf",
       "assets/portraits/*.jpg",
       "assets/household/*.jpg",
+      "assets/media/*.mp4",
       "genesis/avatars/*.png",
       "genesis/documents/*/*.jpg",
-      "genesis/tearleads/*.{jpg,png}"
+      "genesis/tearleads/*.{jpg,png,wav,mp4}"
     ]
   },
   "commits": {
