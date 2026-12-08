@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { loadHouseholdPhotos } from "../genesis/household";
+import { buildDeviceFiles } from "../genesis/media";
 import { renderAllPdfs } from "../genesis/pdfs";
 import { pdfExpectations } from "./pdfSeed";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
@@ -8,7 +9,8 @@ import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
 describe("PDF seed export", () => {
   const photos = loadHouseholdPhotos(world);
   const pdfs = renderAllPdfs(world);
-  const seed = buildTearleadsSeed(world, photos, pdfs);
+  const deviceFiles = buildDeviceFiles(world);
+  const seed = buildTearleadsSeed(world, photos, pdfs, deviceFiles);
   const expectations = buildSeedExpectations(seed);
 
   test("exports root and folder PDFs with tearleads file fields and unslotted attachments", () => {
@@ -58,9 +60,9 @@ describe("PDF seed export", () => {
   });
 
   test("rejects missing PDF metadata, unknown folder PDF IDs, and invalid expectations", () => {
-    expect(() => buildTearleadsSeed(world, photos, new Map())).toThrow(
-      "Missing rendered PDF metadata",
-    );
+    expect(() =>
+      buildTearleadsSeed(world, photos, new Map(), deviceFiles),
+    ).toThrow("Missing rendered PDF metadata");
     const badFolder = {
       ...world,
       device: {
@@ -73,9 +75,9 @@ describe("PDF seed export", () => {
         },
       },
     };
-    expect(() => buildTearleadsSeed(badFolder, photos, pdfs)).toThrow(
-      "Unknown PDF in folder Family: unknown-pdf",
-    );
+    expect(() =>
+      buildTearleadsSeed(badFolder, photos, pdfs, deviceFiles),
+    ).toThrow("Unknown PDF in folder Family: unknown-pdf");
     expect(() =>
       pdfExpectations([
         {

@@ -17,12 +17,15 @@ export const notes: readonly Note[] = [
   },
   {
     id: "sunday-dinner",
-    text: [
-      "Sunday dinner at Mom's",
-      "- Bring the flan; Theo is making arroz con pollo",
-      "- Pick up Mom's prescription at Juniper Pharmacy",
-      "- Ask Sam about the porch railing (again)",
-    ].join("\n"),
+    text: ({ record }) => {
+      const { pharmacy } = record("rosa-lisinopril");
+      return [
+        "Sunday dinner at Mom's",
+        "- Bring the flan; Theo is making arroz con pollo",
+        `- Pick up Mom's prescription at ${pharmacy}`,
+        "- Ask Sam about the porch railing (again)",
+      ].join("\n");
+    },
   },
   {
     id: "gift-ideas",

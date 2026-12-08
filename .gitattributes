@@ -1,2 +1,5 @@
 # Preserve exact LF byte offsets in deterministic ASCII PDF xref tables.
 genesis/tearleads/*.pdf -text
+assets/media/*.mp4 binary
+genesis/tearleads/*.wav binary
+genesis/tearleads/*.mp4 binary

@@ -116,7 +116,27 @@ export interface LegalFilingPdf extends SeededPdfBase {
   readonly statuteReference: string;
 }
 
+export interface VehicleRegistrationPdf extends SeededPdfBase {
+  readonly kind: "vehicle_registration";
+  /** Canon jurisdiction ID (e.g. "cascadia"). */
+  readonly jurisdiction: string;
+  /** Canon vehicle ID in `device.household.vehicles`. */
+  readonly vehicleId: string;
+  /** Canon character IDs of registered owners (sharing one address). */
+  readonly owners: readonly string[];
+  readonly registrationNumber: string;
+  readonly bodyStyle: string;
+  readonly color: string;
+  readonly plateClass: string;
+  readonly office: string;
+  readonly officeAddress: string;
+  readonly phone: string;
+  /** Reserved RFC 2606 domain, e.g. `dmv.cascadia.example`. */
+  readonly website: string;
+}
+
 export type SeededPdf =
   | BankStatementPdf
   | MortgageStatementPdf
-  | LegalFilingPdf;
+  | LegalFilingPdf
+  | VehicleRegistrationPdf;

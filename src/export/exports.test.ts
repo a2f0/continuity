@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import { loadHouseholdPhotos } from "../genesis/household";
+import { buildDeviceFiles } from "../genesis/media";
 import { renderAllPdfs } from "../genesis/pdfs";
 import { googleContactsCsv } from "./googleContactsCsv";
 import { buildSeedExpectations, buildTearleadsSeed } from "./tearleadsSeed";
@@ -21,9 +22,10 @@ const rosterNames: Readonly<Record<string, string>> = {
 describe("buildTearleadsSeed", () => {
   const photos = loadHouseholdPhotos(world);
   const pdfs = renderAllPdfs(world);
-  const seed = buildTearleadsSeed(world, photos, pdfs);
+  const deviceFiles = buildDeviceFiles(world);
+  const seed = buildTearleadsSeed(world, photos, pdfs, deviceFiles);
 
-  test("seeds the owner's address book, notes, and wallet", () => {
+  test("seeds the owner's address book, notes, and all 25 document kinds", () => {
     expect(seed.contacts).toHaveLength(world.device.addressBook.length);
     expect(seed.contacts[0]?.fields).toEqual({
       birthday: "1963-07-22",
@@ -31,6 +33,17 @@ describe("buildTearleadsSeed", () => {
       lastName: "Reyes",
       nickname: "Mom",
     });
+    expect(seed.contacts[0]?.rows).toEqual([
+      {
+        recordType: "postalAddress",
+        label: "Home",
+        street: "88 Juniper Lane",
+        locality: "Cedar Hollow",
+        region: "CS",
+        postalCode: "98432",
+        countryCode: "USA",
+      },
+    ]);
     expect(seed.contacts[1]?.fields).toEqual({
       birthday: "1961-10-18",
       firstName: "Carlos",
@@ -47,29 +60,45 @@ describe("buildTearleadsSeed", () => {
       "tool",
       "appliance",
       "appliance",
+      "vehicle",
       "weight",
       "blood_pressure",
+      "insurance_policy",
+      "license",
+      "eyeglass_prescription",
+      "medication",
+      "todo_list",
       ...world.device.passcodes.map(() => "passcode"),
       "pdf",
       "pdf",
+      "audio",
+      "generic_file",
     ]);
   });
 
-  test("marks each equipment item's first photo as its avatar", () => {
+  test("marks each equipment and vehicle item's first photo as its avatar", () => {
     for (const file of seed.files.filter(
-      (item) => item.kind === "tool" || item.kind === "appliance",
+      (item) =>
+        item.kind === "tool" ||
+        item.kind === "appliance" ||
+        item.kind === "vehicle",
     )) {
-      const photos = file.attachments.filter(
-        (item) => item.slot === "equipment-photos",
-      );
-      expect(photos[0]?.avatar).toBe(true);
+      const slotId =
+        file.kind === "vehicle" ? "vehicle-photos" : "equipment-photos";
+      const gallery = file.attachments.filter((item) => item.slot === slotId);
+      expect(gallery[0]?.avatar).toBe(true);
       expect(
         file.attachments.filter((item) => item.avatar === true),
       ).toHaveLength(1);
     }
     expect(
       seed.files
-        .filter((file) => file.kind !== "tool" && file.kind !== "appliance")
+        .filter(
+          (file) =>
+            file.kind !== "tool" &&
+            file.kind !== "appliance" &&
+            file.kind !== "vehicle",
+        )
         .flatMap((file) => file.attachments)
         .some((item) => item.avatar),
     ).toBe(false);
@@ -102,9 +131,9 @@ describe("buildTearleadsSeed", () => {
     expect(Object.keys(garage?.fields ?? {})).not.toContain("username");
   });
 
-  test("shares the Family folder and Family Photos album with the Family group", () => {
-    expect(seed.folders).toHaveLength(2);
-    const [family, album] = seed.folders;
+  test("shares the Family and Family Photos folders with nested subfolders alongside private Work", () => {
+    expect(seed.folders).toHaveLength(3);
+    const [family, album, work] = seed.folders;
     expect(family?.name).toBe("Family");
     expect(family?.grants).toEqual([{ group: "Family", access: "write" }]);
     const [note] = family?.notes ?? [];
@@ -134,12 +163,26 @@ describe("buildTearleadsSeed", () => {
     expect(family?.calendars).toHaveLength(1);
     expect(family?.calendars?.[0]?.name).toBe("Family");
     expect(family?.calendars?.[0]?.events.length).toBeGreaterThanOrEqual(10);
+    expect(family?.folders?.map(({ name }) => name)).toEqual([
+      "Health",
+      "Trips",
+    ]);
+    expect(family?.folders?.[1]?.folders?.map(({ name }) => name)).toEqual([
+      "Lake Kestrel",
+    ]);
     expect(album?.name).toBe("Family Photos");
     expect(album?.grants).toEqual([{ group: "Family", access: "write" }]);
     expect(album?.files?.map(({ fields: { fileName } }) => fileName)).toEqual([
       "Sunday dinner at Mom's.jpg",
       "Waterfront walk with Pepper.jpg",
       "Porch afternoon at Mom and Dad's.jpg",
+    ]);
+    expect(album?.folders?.map(({ name }) => name)).toEqual(["Videos"]);
+    expect(work?.name).toBe("Work");
+    expect(work?.grants).toEqual([]);
+    expect(work?.calendars?.[0]?.name).toBe("Work");
+    expect(work?.folders?.map(({ name }) => name)).toEqual([
+      "Harborlight Studio",
     ]);
   });
 
@@ -194,7 +237,7 @@ describe("buildTearleadsSeed", () => {
         tearleads: { ...world.device.tearleads, groups: ["Nope"] },
       },
     };
-    expect(() => buildTearleadsSeed(lonely, photos, pdfs)).toThrow(
+    expect(() => buildTearleadsSeed(lonely, photos, pdfs, deviceFiles)).toThrow(
       "No address-book entry has the group label Nope.",
     );
     expect(() =>
@@ -210,6 +253,10 @@ describe("buildTearleadsSeed", () => {
     expect(gifts?.text).toContain("Theo (June 2)");
     expect(gifts?.text).toContain("Mom (July 22)");
     expect(gifts?.text).toContain("Dad (October 18)");
+    const dinner = seed.notes.find((note) =>
+      note.text.startsWith("Sunday dinner at Mom's"),
+    );
+    expect(dinner?.text).toContain("Juniper Pharmacy");
   });
 
   test("derives the strings the screenshot run asserts on", () => {
@@ -218,15 +265,26 @@ describe("buildTearleadsSeed", () => {
       photos,
       tools,
       appliances,
+      vehicles,
       weight,
       bloodPressure,
       groups,
       passcodes,
       pdfs: pdfItems,
       folders,
+      insurancePolicies,
+      licenses,
+      eyeglassPrescriptions,
+      medications,
+      todoLists,
+      envFiles,
+      jsonFiles,
+      audio,
+      videos,
+      genericFiles,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(7);
+    expect(schemaVersion).toBe(8);
     expect(groups).toEqual([
       {
         name: "Family",
@@ -239,85 +297,59 @@ describe("buildTearleadsSeed", () => {
     expect(
       passcodes.find(({ title }) => title === "Alarm system")?.attributeCount,
     ).toBe(2);
-    expect(folders).toEqual([
+    const ssoFields = passcodes.find(
+      ({ title }) => title === "Harborlight Studio SSO",
+    )?.fields;
+    const { otp } = ssoFields ?? {};
+    expect(otp).toStartWith("otpauth://totp/");
+    expect(folders).toHaveLength(3);
+    expect(folders[0]?.name).toBe("Family");
+    expect(folders[0]?.grants).toEqual([{ group: "Family", access: "write" }]);
+    expect(folders[0]?.notes).toEqual([
       {
-        name: "Family",
-        grants: [{ group: "Family", access: "write" }],
-        notes: [
-          {
-            title: "Thanksgiving at Mom's",
-            text: [
-              "Thanksgiving at Mom's",
-              "Thursday, November 26. Dinner at 4.",
-              "- Maya: flan and the folding chairs",
-              "- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday",
-              "- Carlos: firewood for the patio and I'll carve the turkey",
-              "- Daniel: cider, and I'll set up the long table",
-              "- Theo: pumpkin empanadas and the playlist",
-            ].join("\n"),
-            authors: [
-              "Rosa Reyes",
-              "Carlos Reyes",
-              "Daniel Okafor",
-              "Theo Reyes",
-            ],
-          },
-        ],
-        files: (seed.folders[0]?.files ?? []).map((file) => {
-          const { fileName = "" } = file.fields;
-          return file.additions
-            ? {
-                kind: file.kind,
-                title: recordTitles[file.kind] ?? "",
-                imageCount: 0,
-                fields: file.fields,
-                ...(file.rows ? { rows: file.rows } : {}),
-                additions: file.additions.map((addition) => ({
-                  ...addition,
-                  author: rosterNames[addition.author] ?? "",
-                })),
-              }
-            : {
-                kind: file.kind,
-                title: fileName,
-                imageCount: file.attachments.length,
-              };
-        }),
-        calendars: [
-          {
-            name: "Family",
-            color: "teal",
-            timeZone: "America/Los_Angeles",
-            eventTitles:
-              seed.folders[0]?.calendars?.[0]?.events.map(
-                ({ title }) => title,
-              ) ?? [],
-          },
-        ],
-      },
-      {
-        name: "Family Photos",
-        grants: [{ group: "Family", access: "write" }],
-        notes: [],
-        files: [
-          {
-            kind: "image",
-            title: "Sunday dinner at Mom's.jpg",
-            imageCount: 1,
-          },
-          {
-            kind: "image",
-            title: "Waterfront walk with Pepper.jpg",
-            imageCount: 1,
-          },
-          {
-            kind: "image",
-            title: "Porch afternoon at Mom and Dad's.jpg",
-            imageCount: 1,
-          },
-        ],
+        title: "Thanksgiving at Mom's",
+        text: [
+          "Thanksgiving at Mom's",
+          "Thursday, November 26. Dinner at 4.",
+          "- Maya: flan and the folding chairs",
+          "- Rosa: turkey is ordered from Juniper Market; I'll pick it up Wednesday",
+          "- Carlos: firewood for the patio and I'll carve the turkey",
+          "- Daniel: cider, and I'll set up the long table",
+          "- Theo: pumpkin empanadas and the playlist",
+        ].join("\n"),
+        authors: ["Rosa Reyes", "Carlos Reyes", "Daniel Okafor", "Theo Reyes"],
       },
     ]);
+    expect(folders[0]?.files).toEqual(
+      (seed.folders[0]?.files ?? []).map((file) => {
+        const { fileName = "" } = file.fields;
+        return file.additions
+          ? {
+              kind: file.kind,
+              title: recordTitles[file.kind] ?? "",
+              imageCount: 0,
+              fields: file.fields,
+              ...(file.rows ? { rows: file.rows } : {}),
+              additions: file.additions.map((addition) => ({
+                ...addition,
+                author: rosterNames[addition.author] ?? "",
+              })),
+            }
+          : {
+              kind: file.kind,
+              title: fileName,
+              imageCount: file.attachments.length,
+            };
+      }),
+    );
+    expect(folders[0]?.folders?.map(({ name }) => name)).toEqual([
+      "Health",
+      "Trips",
+    ]);
+    expect(folders[1]?.name).toBe("Family Photos");
+    expect(folders[1]?.folders?.[0]?.name).toBe("Videos");
+    expect(folders[2]?.name).toBe("Work");
+    expect(folders[2]?.folders?.[0]?.name).toBe("Harborlight Studio");
     expect(tools.map(({ avatar }) => avatar)).toEqual([
       "household-drill.jpg",
       "household-circular-saw.jpg",
@@ -326,15 +358,52 @@ describe("buildTearleadsSeed", () => {
       "household-washing-machine.jpg",
       "household-refrigerator.jpg",
     ]);
+    expect(vehicles).toHaveLength(1);
+    expect(vehicles[0]).toMatchObject({
+      title: "2021 Vespera Ridgeway",
+      imageCount: 1,
+      hasRegistrationPdf: true,
+      avatar: "household-vehicle-ridgeway.jpg",
+      serviceCount: 4,
+    });
+    expect(insurancePolicies.map(({ title }) => title)).toEqual([
+      "Cascadia Sound Health Insurance",
+      "Cedar Hollow Mutual Home Insurance",
+    ]);
+    expect(licenses.map(({ title }) => title)).toEqual([
+      "Cascadia Fishing License",
+      "Cascadia Boating License",
+    ]);
+    expect(eyeglassPrescriptions).toHaveLength(2);
+    expect(medications.map(({ title }) => title)).toEqual([
+      "Cetirizine 10 mg",
+      "Lisinopril 10 mg",
+    ]);
+    expect(todoLists.map(({ title }) => title)).toEqual([
+      "Lake Kestrel weekend prep",
+      "Porch railing",
+      "Onboarding refresh",
+    ]);
+    expect(envFiles.map(({ title }) => title)).toEqual([".env.local"]);
+    expect(jsonFiles.map(({ title }) => title)).toEqual([
+      "harborlight-design-tokens.json",
+    ]);
+    expect(audio.map(({ title }) => title)).toEqual(["Harbor Bell Chime.wav"]);
+    expect(videos.map(({ title }) => title)).toEqual([
+      "Waterfront walk with Pepper.mp4",
+    ]);
+    expect(genericFiles.map(({ title }) => title)).toEqual([
+      "Lake Kestrel Loop.gpx",
+      "Lake Kestrel Cabin Checklist.csv",
+    ]);
     expect(photos.some((photo) => "avatar" in photo)).toBe(false);
     expect(photos).toHaveLength(3);
     expect(pdfItems).toHaveLength(3);
-    expect(pdfItems.map(({ title }) => title)).toEqual(
-      world.device.pdfs
-        .filter((pdf) => pdf.id !== "juniper-lane-mortgage-2026-09")
-        .map(({ fileName }) => fileName)
-        .concat(["88 Juniper Lane Mortgage Statement - Sep 2026.pdf"]),
-    );
+    expect(pdfItems.map(({ title }) => title)).toEqual([
+      "Alder Grove Bank Statement - Sep 2026.pdf",
+      "Reyes-Okafor Marriage Record Filing - 2019.pdf",
+      "88 Juniper Lane Mortgage Statement - Sep 2026.pdf",
+    ]);
     expect(photos.every((photo) => photo.folder === "Family Photos")).toBe(
       true,
     );

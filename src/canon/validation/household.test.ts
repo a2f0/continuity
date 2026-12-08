@@ -116,3 +116,120 @@ test("equipment images cannot be shared by different inventory items", () => {
     "household: invalid equipment photos circular-saw",
   ]);
 });
+
+const [vehicle] = household.vehicles ?? [];
+if (!vehicle) throw new Error("Missing vehicle fixture");
+const { registrationPdf: vehicleRegPdf, ...vehicleWithoutReg } = vehicle;
+if (!vehicleRegPdf) throw new Error("Missing vehicle registrationPdf");
+const [serviceEntry] = vehicle.serviceLog;
+if (!serviceEntry) throw new Error("Missing vehicle service log entry");
+
+for (const [label, patch, message] of [
+  [
+    "duplicate vehicle VIN",
+    {
+      vehicles: [
+        vehicle,
+        {
+          ...vehicleWithoutReg,
+          id: "second-car",
+          licensePlate: "ZZZ-9999",
+          photos: ["second-car"],
+        },
+      ],
+    },
+    "duplicate VIN",
+  ],
+  [
+    "duplicate vehicle license plate",
+    {
+      vehicles: [
+        vehicle,
+        {
+          ...vehicleWithoutReg,
+          id: "second-car",
+          vin: "1VSRG52B8MC999999",
+          photos: ["second-car"],
+        },
+      ],
+    },
+    "duplicate licensePlate",
+  ],
+  [
+    "invalid vehicle VIN",
+    { vehicles: [{ ...vehicle, vin: "NOT-A-VALID-VIN!!!" }] },
+    "incomplete or invalid vehicle fields",
+  ],
+  [
+    "future vehicle purchaseDate",
+    { vehicles: [{ ...vehicle, purchaseDate: "2026-10-02" }] },
+    "invalid vehicle dates",
+  ],
+  [
+    "invalid vehicle purchase price",
+    { vehicles: [{ ...vehicle, purchasePrice: "$30k" }] },
+    "invalid purchase price or currency",
+  ],
+  [
+    "vehicle photo colliding with equipment photo",
+    { vehicles: [{ ...vehicle, photos: ["drill"] }] },
+    "invalid vehicle photos",
+  ],
+  [
+    "unknown registrationPdf",
+    { vehicles: [{ ...vehicle, registrationPdf: "missing-reg" }] },
+    "unknown registrationPdf missing-reg",
+  ],
+  [
+    "registrationPdf belonging to another vehicle",
+    {
+      vehicles: [
+        vehicle,
+        {
+          ...vehicleWithoutReg,
+          id: "second-car",
+          vin: "1VSRG52B8MC999999",
+          licensePlate: "ZZZ-9999",
+          photos: ["second-car"],
+          registrationPdf: vehicleRegPdf,
+        },
+      ],
+    },
+    "belongs to another vehicle",
+  ],
+  [
+    "future vehicle service log entry",
+    {
+      vehicles: [
+        {
+          ...vehicle,
+          serviceLog: [{ ...serviceEntry, serviceDate: "2026-10-05" }],
+        },
+      ],
+    },
+    "invalid service log entry",
+  ],
+  [
+    "invalid vehicle service log unit and cost",
+    {
+      vehicles: [
+        {
+          ...vehicle,
+          serviceLog: [
+            {
+              ...serviceEntry,
+              odometerUnit: "furlongs" as "mi",
+              cost: "free",
+            },
+          ],
+        },
+      ],
+    },
+    "invalid service log entry",
+  ],
+] satisfies Array<[string, Partial<Household>, string]>) {
+  test(`household rejects ${label}`, () => {
+    const problems = check(patch);
+    expect(problems.some((problem) => problem.includes(message))).toBe(true);
+  });
+}

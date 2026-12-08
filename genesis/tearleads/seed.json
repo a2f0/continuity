@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "contacts": [
     {
       "id": "rosa-reyes",
@@ -12,7 +12,18 @@
         "firstName": "Rosa",
         "lastName": "Reyes",
         "nickname": "Mom"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "88 Juniper Lane",
+          "locality": "Cedar Hollow",
+          "region": "CS",
+          "postalCode": "98432",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "carlos-reyes",
@@ -25,7 +36,18 @@
         "firstName": "Carlos",
         "lastName": "Reyes",
         "nickname": "Dad"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "88 Juniper Lane",
+          "locality": "Cedar Hollow",
+          "region": "CS",
+          "postalCode": "98432",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "daniel-okafor",
@@ -37,7 +59,19 @@
         "birthday": "1989-11-02",
         "firstName": "Daniel",
         "lastName": "Okafor"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "1427 Alder Crest Ave",
+          "extendedAddress": "Apt 3B",
+          "locality": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "theo-reyes",
@@ -49,7 +83,19 @@
         "birthday": "1996-06-02",
         "firstName": "Theo",
         "lastName": "Reyes"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "512 Wharf Street",
+          "extendedAddress": "Unit 7",
+          "locality": "Port Alder",
+          "region": "CS",
+          "postalCode": "98470",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "priya-natarajan",
@@ -61,7 +107,18 @@
         "birthday": "1984-09-09",
         "firstName": "Priya",
         "lastName": "Natarajan"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "2210 Bayview Terrace",
+          "locality": "Port Alder",
+          "region": "CS",
+          "postalCode": "98473",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "sam-whitfield",
@@ -73,7 +130,18 @@
         "birthday": "1990-12-19",
         "firstName": "Sam",
         "lastName": "Whitfield"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "47 Mill Road",
+          "locality": "Fernwood",
+          "region": "CS",
+          "postalCode": "98455",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "hana-kobayashi",
@@ -85,7 +153,19 @@
         "birthday": "1977-04-03",
         "firstName": "Hana",
         "lastName": "Kobayashi"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "1427 Alder Crest Ave",
+          "extendedAddress": "Apt 3A",
+          "locality": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "countryCode": "USA"
+        }
+      ]
     },
     {
       "id": "marcus-bell",
@@ -97,7 +177,18 @@
         "birthday": "1994-08-27",
         "firstName": "Marcus",
         "lastName": "Bell"
-      }
+      },
+      "rows": [
+        {
+          "recordType": "postalAddress",
+          "label": "Home",
+          "street": "3305 Cormorant Way",
+          "locality": "Port Alder",
+          "region": "CS",
+          "postalCode": "98472",
+          "countryCode": "USA"
+        }
+      ]
     }
   ],
   "files": [
@@ -183,7 +274,9 @@
         "equipmentType": "drill",
         "make": "Alderforge",
         "model": "AF-D18",
-        "serialNumber": "AF26-D18-004217"
+        "serialNumber": "AF26-D18-004217",
+        "purchaseDate": "2026-02-14",
+        "warrantyExpirationDate": "2029-02-14"
       },
       "attachments": [
         {
@@ -210,7 +303,9 @@
         "equipmentType": "circular_saw",
         "make": "Alderforge",
         "model": "AF-CS165",
-        "serialNumber": "AF26-CS-001832"
+        "serialNumber": "AF26-CS-001832",
+        "purchaseDate": "2026-05-09",
+        "warrantyExpirationDate": "2029-05-09"
       },
       "attachments": [
         {
@@ -232,7 +327,9 @@
         "equipmentType": "washing_machine",
         "make": "Hearthmere",
         "model": "HM-W8",
-        "serialNumber": "HM25-W8-008614"
+        "serialNumber": "HM25-W8-008614",
+        "purchaseDate": "2025-11-15",
+        "warrantyExpirationDate": "2027-11-15"
       },
       "attachments": [
         {
@@ -254,7 +351,9 @@
         "equipmentType": "refrigerator",
         "make": "Hearthmere",
         "model": "HM-R320",
-        "serialNumber": "HM25-R3-006209"
+        "serialNumber": "HM25-R3-006209",
+        "purchaseDate": "2025-08-23",
+        "warrantyExpirationDate": "2028-08-23"
       },
       "attachments": [
         {
@@ -267,6 +366,73 @@
           "file": "household-fridge-receipt.jpg",
           "mimeType": "image/jpeg",
           "slot": "receipt-image"
+        }
+      ]
+    },
+    {
+      "kind": "vehicle",
+      "fields": {
+        "year": "2021",
+        "make": "Vespera",
+        "model": "Ridgeway",
+        "vin": "1VR21RDG8MA048392",
+        "licensePlate": "CS-742-KLP",
+        "registrationRegion": "CS",
+        "expirationDate": "2028-03-31",
+        "purchaseDate": "2021-04-17",
+        "purchasePrice": "28450.00",
+        "purchaseCurrency": "USD",
+        "seller": "Port Alder Auto Mall"
+      },
+      "attachments": [
+        {
+          "file": "household-vehicle-ridgeway.jpg",
+          "mimeType": "image/jpeg",
+          "slot": "vehicle-photos",
+          "avatar": true
+        },
+        {
+          "file": "vespera-ridgeway-registration-2026.pdf",
+          "mimeType": "application/pdf",
+          "slot": "registration"
+        }
+      ],
+      "rows": [
+        {
+          "serviceDate": "2024-10-12",
+          "odometer": "31420",
+          "odometerUnit": "mi",
+          "work": "Synthetic oil change and tire rotation",
+          "provider": "Alder Crest Automotive",
+          "cost": "98.50",
+          "currency": "USD"
+        },
+        {
+          "serviceDate": "2025-04-19",
+          "odometer": "36890",
+          "odometerUnit": "mi",
+          "work": "Cabin air filter and front wiper blades",
+          "provider": "Alder Crest Automotive",
+          "cost": "74.00",
+          "currency": "USD"
+        },
+        {
+          "serviceDate": "2025-11-08",
+          "odometer": "41250",
+          "odometerUnit": "mi",
+          "work": "Brake pad replacement and fluid flush",
+          "provider": "Alder Crest Automotive",
+          "cost": "412.75",
+          "currency": "USD"
+        },
+        {
+          "serviceDate": "2026-05-16",
+          "odometer": "45810",
+          "odometerUnit": "mi",
+          "work": "45k service, synthetic oil change, wheel alignment",
+          "provider": "Alder Crest Automotive",
+          "cost": "239.00",
+          "currency": "USD"
         }
       ]
     },
@@ -368,6 +534,163 @@
       "attachments": []
     },
     {
+      "kind": "insurance_policy",
+      "fields": {
+        "policyType": "health",
+        "insurer": "Cascadia Sound",
+        "planName": "Gold PPO Family",
+        "policyNumber": "CSH-PPO-884120",
+        "memberId": "CSH904817263",
+        "groupNumber": "GRP-HLS-4410",
+        "rxBin": "610494",
+        "rxPcn": "CSHRX01",
+        "rxGroup": "RXHLS2026",
+        "policyholder": "Maya Elena Reyes",
+        "insured": "Maya Elena Reyes, Daniel Chidi Okafor",
+        "effectiveDate": "2026-01-01",
+        "expirationDate": "2027-12-31",
+        "agentName": "Nadia Kowalski",
+        "agentPhone": "(360) 555-0172"
+      },
+      "attachments": []
+    },
+    {
+      "kind": "license",
+      "fields": {
+        "licenseType": "fishing",
+        "holderName": "Maya Elena Reyes",
+        "jurisdiction": "Cascadia",
+        "issuer": "Cascadia Department of Fish and Wildlife",
+        "licenseNumber": "CS-FSH-2026-48192",
+        "customerId": "WILD-8041927",
+        "residency": "resident",
+        "privileges": "Freshwater trout, coastal salmon stamp",
+        "issueDate": "2026-04-01",
+        "expirationDate": "2027-10-31"
+      },
+      "attachments": []
+    },
+    {
+      "kind": "eyeglass_prescription",
+      "fields": {
+        "patientName": "Maya Elena Reyes",
+        "prescriber": "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+        "issueDate": "2026-03-10",
+        "expirationDate": "2028-03-10",
+        "rightSphere": "-2.25",
+        "rightCylinder": "-0.75",
+        "rightAxis": "175",
+        "rightAdd": "+0.00",
+        "rightPrism": "None",
+        "leftSphere": "-2.00",
+        "leftCylinder": "-0.50",
+        "leftAxis": "10",
+        "leftAdd": "+0.00",
+        "leftPrism": "None",
+        "pupillaryDistance": "62"
+      },
+      "attachments": []
+    },
+    {
+      "kind": "medication",
+      "fields": {
+        "medicationName": "Cetirizine",
+        "strength": "10 mg",
+        "dosageForm": "Tablet",
+        "directions": "Take 1 tablet by mouth once daily during pollen season",
+        "patientName": "Maya Elena Reyes",
+        "prescriber": "Dr. Aris Patel, MD",
+        "pharmacy": "Juniper Pharmacy",
+        "prescriptionNumber": "JP-2026-44108",
+        "startDate": "2026-09-01",
+        "endDate": "2026-11-30"
+      },
+      "attachments": [],
+      "rows": [
+        {
+          "takenAt": "2026-09-25T08:05",
+          "dose": "1 tablet",
+          "notes": "Before morning walk"
+        },
+        {
+          "takenAt": "2026-09-26T08:15",
+          "dose": "1 tablet",
+          "notes": "Before waterfront walk"
+        },
+        {
+          "takenAt": "2026-09-27T08:20",
+          "dose": "1 tablet",
+          "notes": "With breakfast"
+        },
+        {
+          "takenAt": "2026-09-28T07:55",
+          "dose": "1 tablet",
+          "notes": "Before commute"
+        },
+        {
+          "takenAt": "2026-09-29T08:00",
+          "dose": "1 tablet",
+          "notes": "Morning"
+        },
+        {
+          "takenAt": "2026-09-30T08:05",
+          "dose": "1 tablet",
+          "notes": "Morning with tea"
+        }
+      ]
+    },
+    {
+      "kind": "todo_list",
+      "fields": {
+        "listName": "Lake Kestrel weekend prep",
+        "description": "Checklist for the cabin weekend with Daniel and Pepper"
+      },
+      "attachments": [],
+      "rows": [
+        {
+          "text": "Confirm cabin lockbox code",
+          "priority": "high",
+          "completedAt": "2026-09-24T18:15:00-07:00",
+          "notes": "Host emailed the code to Daniel",
+          "order": "1"
+        },
+        {
+          "text": "Confirm Hana is free to watch Pepper",
+          "priority": "high",
+          "completedAt": "2026-09-26T10:20:00-07:00",
+          "order": "2"
+        },
+        {
+          "text": "Check gravel tire pressure and brake pads",
+          "priority": "high",
+          "dueDate": "2026-10-11",
+          "notes": "Marcus recommended 42 psi for wet gravel",
+          "order": "3"
+        },
+        {
+          "text": "Pack rain shells and USB bike lights",
+          "priority": "medium",
+          "dueDate": "2026-10-12",
+          "notes": "Charge front and rear lights overnight",
+          "order": "4"
+        },
+        {
+          "text": "Pick up coffee beans from Harbor Roasters",
+          "priority": "low",
+          "dueDate": "2026-10-12",
+          "order": "5"
+        },
+        {
+          "text": "Water balcony herbs and check mail",
+          "priority": "low",
+          "dueDate": "2026-10-08",
+          "repeat": "weekly",
+          "lastCompletedAt": "2026-10-01T08:00:00-07:00",
+          "order": "6"
+        }
+      ]
+    },
+    {
       "kind": "passcode",
       "fields": {
         "title": "Garage door",
@@ -440,6 +763,31 @@
       ]
     },
     {
+      "kind": "passcode",
+      "fields": {
+        "title": "Harborlight Studio SSO",
+        "username": "maya@harborlight.example",
+        "password": "alder-fern-724-harbor!",
+        "url": "https://sso.harborlight.example",
+        "otp": "otpauth://totp/Harborlight%20Studio:maya%40harborlight.example?secret=JBSWY3DPEHPK3PXP&issuer=Harborlight%20Studio",
+        "expirationDate": "2027-10-01",
+        "notes": "Quarterly rotation; hardware backup key lives in the home safe.",
+        "tags": "work, sso"
+      },
+      "attachments": [],
+      "rows": [
+        {
+          "name": "Recovery email",
+          "value": "maya.reyes@inbox.example"
+        },
+        {
+          "name": "Backup code",
+          "value": "HLS-9482-7104",
+          "protected": "true"
+        }
+      ]
+    },
+    {
       "kind": "pdf",
       "fields": {
         "fileName": "Alder Grove Bank Statement - Sep 2026.pdf",
@@ -468,6 +816,37 @@
         {
           "file": "reyes-okafor-marriage-filing-2019.pdf",
           "mimeType": "application/pdf"
+        }
+      ]
+    },
+    {
+      "kind": "audio",
+      "fields": {
+        "fileName": "Harbor Bell Chime.wav",
+        "mimeType": "audio/wav",
+        "sourceLastModified": "1790611200000",
+        "byteLength": "96044",
+        "durationMs": "3000"
+      },
+      "attachments": [
+        {
+          "file": "harbor-bell-memo.wav",
+          "mimeType": "audio/wav"
+        }
+      ]
+    },
+    {
+      "kind": "generic_file",
+      "fields": {
+        "fileName": "Lake Kestrel Loop.gpx",
+        "mimeType": "application/gpx+xml",
+        "sourceLastModified": "1790523000000",
+        "byteLength": "1057"
+      },
+      "attachments": [
+        {
+          "file": "lake-kestrel-loop.gpx",
+          "mimeType": "application/gpx+xml"
         }
       ]
     }
@@ -521,6 +900,7 @@
           "fields": {
             "policyType": "home",
             "insurer": "Cedar Hollow Mutual",
+            "planName": "Cascade Homeowner Plus",
             "insured": "88 Juniper Lane, Cedar Hollow"
           },
           "attachments": [],
@@ -619,11 +999,14 @@
           "rows": [
             {
               "text": "Order cedar rails from Rowan Hardware",
+              "priority": "high",
               "completedAt": "2026-09-21T12:40:00-07:00",
               "order": "1"
             },
             {
               "text": "Book Sam for the install weekend",
+              "priority": "high",
+              "dueDate": "2026-10-04",
               "order": "2"
             }
           ],
@@ -633,11 +1016,14 @@
               "rows": [
                 {
                   "text": "Measure the old railing",
+                  "priority": "high",
                   "completedAt": "2026-09-19T16:20:00-07:00",
                   "order": "3"
                 },
                 {
                   "text": "Pull the old rails and posts",
+                  "priority": "medium",
+                  "dueDate": "2026-10-10",
                   "order": "4"
                 }
               ]
@@ -647,6 +1033,7 @@
               "rows": [
                 {
                   "text": "Pick the stain color",
+                  "priority": "medium",
                   "completedAt": "2026-09-23T11:05:00-07:00",
                   "notes": "Harbor gray, to match the shutters",
                   "order": "5"
@@ -658,6 +1045,7 @@
               "rows": [
                 {
                   "text": "Borrow the miter saw from Sam",
+                  "priority": "medium",
                   "completedAt": "2026-09-27T09:30:00-07:00",
                   "order": "6"
                 }
@@ -668,6 +1056,8 @@
               "rows": [
                 {
                   "text": "Sand and stain the new rails",
+                  "priority": "low",
+                  "dueDate": "2026-10-11",
                   "order": "7"
                 }
               ]
@@ -861,6 +1251,142 @@
             }
           ]
         }
+      ],
+      "folders": [
+        {
+          "name": "Health",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "medication",
+              "fields": {
+                "medicationName": "Lisinopril",
+                "strength": "10 mg",
+                "dosageForm": "Tablet",
+                "directions": "Take 1 tablet by mouth once daily in the morning",
+                "patientName": "Rosa María Reyes",
+                "prescriber": "Dr. Miriam Osei, MD",
+                "pharmacy": "Juniper Pharmacy",
+                "prescriptionNumber": "JP-2026-39214",
+                "startDate": "2026-01-15"
+              },
+              "attachments": [],
+              "rows": [
+                {
+                  "takenAt": "2026-09-27T08:00",
+                  "dose": "1 tablet",
+                  "notes": "Picked up refill from Juniper Pharmacy"
+                }
+              ],
+              "additions": [
+                {
+                  "author": "rosa-reyes",
+                  "rows": [
+                    {
+                      "takenAt": "2026-09-28T07:45",
+                      "dose": "1 tablet",
+                      "notes": "With morning coffee"
+                    },
+                    {
+                      "takenAt": "2026-09-29T07:50",
+                      "dose": "1 tablet",
+                      "notes": "Morning dose"
+                    },
+                    {
+                      "takenAt": "2026-09-30T07:40",
+                      "dose": "1 tablet",
+                      "notes": "Before walk with Carlos"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "eyeglass_prescription",
+              "fields": {
+                "patientName": "Daniel Chidi Okafor",
+                "issueDate": "2026-04-14",
+                "expirationDate": "2028-04-14",
+                "rightSphere": "-3.00",
+                "rightCylinder": "-0.50",
+                "rightAxis": "180",
+                "leftSphere": "-2.75",
+                "leftCylinder": "-0.75",
+                "leftAxis": "5"
+              },
+              "attachments": [],
+              "additions": [
+                {
+                  "author": "daniel-okafor",
+                  "fields": {
+                    "prescriber": "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+                    "pupillaryDistance": "65"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trips",
+          "grants": [],
+          "notes": [],
+          "folders": [
+            {
+              "name": "Lake Kestrel",
+              "grants": [],
+              "notes": [
+                {
+                  "text": "Lake Kestrel cabin directions\n42 Cedar Point Road, Lake Kestrel, CS 98490.\n- Maya: lockbox is by the side porch; check-in after 3 PM",
+                  "additions": [
+                    {
+                      "author": "daniel-okafor",
+                      "text": "- Daniel: take the 1:15 PM Port Alder ferry if we want daylight for unloading"
+                    }
+                  ]
+                }
+              ],
+              "files": [
+                {
+                  "kind": "license",
+                  "fields": {
+                    "licenseType": "boating",
+                    "holderName": "Carlos Eduardo Reyes",
+                    "jurisdiction": "Cascadia",
+                    "issuer": "Cascadia Parks and Marine Board",
+                    "issueDate": "2024-06-30",
+                    "expirationDate": "2028-06-30"
+                  },
+                  "attachments": [],
+                  "additions": [
+                    {
+                      "author": "carlos-reyes",
+                      "fields": {
+                        "licenseNumber": "CS-BOAT-2406-8815"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "generic_file",
+                  "fields": {
+                    "fileName": "Lake Kestrel Cabin Checklist.csv",
+                    "mimeType": "text/csv",
+                    "sourceLastModified": "1790640900000",
+                    "byteLength": "282"
+                  },
+                  "attachments": [
+                    {
+                      "file": "lake-kestrel-cabin-checklist.csv",
+                      "mimeType": "text/csv"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -921,6 +1447,213 @@
             {
               "file": "household-family-porch.jpg",
               "mimeType": "image/jpeg"
+            }
+          ]
+        }
+      ],
+      "folders": [
+        {
+          "name": "Videos",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "video",
+              "fields": {
+                "fileName": "Waterfront walk with Pepper.mp4",
+                "mimeType": "video/mp4",
+                "sourceLastModified": "1790460300000",
+                "byteLength": "308120",
+                "durationMs": "4000",
+                "width": "720",
+                "height": "480"
+              },
+              "attachments": [
+                {
+                  "file": "waterfront-walk-clip.mp4",
+                  "mimeType": "video/mp4"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work",
+      "grants": [],
+      "notes": [],
+      "calendars": [
+        {
+          "name": "Work",
+          "description": "Harborlight Studio design schedule",
+          "color": "blue",
+          "timeZone": "America/Los_Angeles",
+          "events": [
+            {
+              "title": "Design standup",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 1,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "09:30",
+              "endTime": "10:00",
+              "location": "Harborlight Studio",
+              "notes": "Weekly sync with Priya and engineering",
+              "repeat": "weekly"
+            },
+            {
+              "title": "1:1 with Priya",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 3,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "14:00",
+              "endTime": "14:30",
+              "location": "Harborlight Studio — Alder Room",
+              "notes": "Onboarding refresh milestones and Q4 planning",
+              "repeat": "weekly"
+            },
+            {
+              "title": "Design systems office hours",
+              "start": {
+                "kind": "firstWeekdayOfMonth",
+                "weekday": 4,
+                "monthOffset": -1
+              },
+              "allDay": false,
+              "startTime": "15:00",
+              "endTime": "16:00",
+              "location": "Harborlight Studio",
+              "notes": "Token updates and accessibility reviews",
+              "repeat": "weekly"
+            },
+            {
+              "title": "Onboarding critique",
+              "start": {
+                "kind": "offsetDays",
+                "days": 2
+              },
+              "allDay": false,
+              "startTime": "11:00",
+              "endTime": "12:00",
+              "location": "Harborlight Studio",
+              "notes": "Walk through reworked empty states and offline illustrations"
+            },
+            {
+              "title": "Engineering redlines handoff",
+              "start": {
+                "kind": "offsetDays",
+                "days": 4
+              },
+              "allDay": false,
+              "startTime": "13:30",
+              "endTime": "14:30",
+              "location": "Harborlight Studio",
+              "notes": "Finalize specs and design tokens for sprint pickup"
+            },
+            {
+              "title": "Quarterly design retrospective",
+              "start": {
+                "kind": "monthDay",
+                "day": 25
+              },
+              "allDay": false,
+              "startTime": "16:00",
+              "endTime": "17:00",
+              "location": "Harborlight Studio",
+              "notes": "Review shipped UX metrics with Priya",
+              "repeat": "monthly",
+              "repeatInterval": 3
+            }
+          ]
+        }
+      ],
+      "folders": [
+        {
+          "name": "Harborlight Studio",
+          "grants": [],
+          "notes": [],
+          "files": [
+            {
+              "kind": "todo_list",
+              "fields": {
+                "listName": "Onboarding refresh",
+                "description": "Q4 empty-state and offline UX tasks for Priya"
+              },
+              "attachments": [],
+              "rows": [
+                {
+                  "text": "Audit sync status copy across mobile and desktop",
+                  "priority": "high",
+                  "completedAt": "2026-09-29T16:10:00-07:00",
+                  "order": "1"
+                },
+                {
+                  "text": "Rework empty states before Thursday review",
+                  "priority": "high",
+                  "dueDate": "2026-10-08",
+                  "notes": "Focus on Explorer and Calendar first-run prompts",
+                  "order": "2"
+                },
+                {
+                  "text": "Export SVG illustrations for offline mode",
+                  "priority": "medium",
+                  "dueDate": "2026-10-09",
+                  "order": "3"
+                },
+                {
+                  "text": "Deliver redlines and design tokens to engineering",
+                  "priority": "high",
+                  "dueDate": "2026-10-10",
+                  "order": "4"
+                }
+              ]
+            },
+            {
+              "kind": "env_file",
+              "fields": {
+                "fileName": ".env.local"
+              },
+              "attachments": [],
+              "rows": [
+                {
+                  "key": "HARBORLIGHT_API_URL",
+                  "value": "https://api.staging.harborlight.example"
+                },
+                {
+                  "key": "DESIGN_TOKENS_CDN",
+                  "value": "https://cdn.harborlight.example/tokens/v4"
+                },
+                {
+                  "key": "ASSET_BUCKET",
+                  "value": "harborlight-onboarding-preview"
+                },
+                {
+                  "key": "FEATURE_OFFLINE_SYNC",
+                  "value": "true"
+                },
+                {
+                  "key": "ANALYTICS_WRITE_KEY",
+                  "value": "example_write_key_harborlight_001"
+                },
+                {
+                  "key": "PREVIEW_SIGNING_SECRET",
+                  "value": "example_preview_signing_secret_001"
+                }
+              ]
+            },
+            {
+              "kind": "json_file",
+              "fields": {
+                "fileName": "harborlight-design-tokens.json"
+              },
+              "attachments": [],
+              "text": "{\n  \"name\": \"Harborlight Onboarding Refresh\",\n  \"version\": \"2.4.0\",\n  \"owner\": \"Maya Reyes\",\n  \"theme\": {\n    \"surface\": {\n      \"canvas\": \"#f5f5f3\",\n      \"card\": \"#ffffff\",\n      \"elevated\": \"#ecebe7\"\n    },\n    \"ink\": {\n      \"primary\": \"#1e2421\",\n      \"muted\": \"#5b645f\"\n    },\n    \"accent\": {\n      \"harbor\": \"#2f6b63\",\n      \"alder\": \"#3d5a80\",\n      \"cedar\": \"#9a4c32\"\n    }\n  },\n  \"spacing\": {\n    \"xs\": \"4px\",\n    \"sm\": \"8px\",\n    \"md\": \"16px\",\n    \"lg\": \"24px\",\n    \"xl\": \"32px\"\n  },\n  \"radius\": {\n    \"control\": \"8px\",\n    \"card\": \"14px\"\n  }\n}\n"
             }
           ]
         }

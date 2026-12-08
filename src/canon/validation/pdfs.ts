@@ -1,10 +1,11 @@
 import { ageOn, isIsoDate } from "../dates";
-import { mergedRecordFields } from "../derive";
+import { allFolders, mergedRecordFields } from "../derive";
 import type {
   BankStatementPdf,
   LegalFilingPdf,
   MortgageStatementPdf,
   SeededPdf,
+  VehicleRegistrationPdf,
 } from "../pdfTypes";
 import type { Character, PostalAddress, World } from "../types";
 import { isOffsetTimestamp } from "./household";
@@ -155,7 +156,7 @@ function checkMortgageBorrowersAndPolicy(
       `${where}: borrowers must share the mortgaged property address`,
     );
   }
-  const policyRecord = world.device.tearleads.folders
+  const policyRecord = allFolders(world.device.tearleads.folders)
     .flatMap((folder) => folder.records ?? [])
     .find(
       (record) =>
@@ -351,6 +352,56 @@ function checkLegalFiling(world: World, pdf: LegalFilingPdf): string[] {
   return problems;
 }
 
+function checkVehicleRegistration(
+  world: World,
+  pdf: VehicleRegistrationPdf,
+): string[] {
+  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const where = `pdf ${pdf.id}`;
+  if (!world.jurisdictions.some((item) => item.id === pdf.jurisdiction)) {
+    problems.push(`${where}: unknown jurisdiction ${pdf.jurisdiction}`);
+  }
+  const vehicle = (world.device.household.vehicles ?? []).find(
+    (item) => item.id === pdf.vehicleId,
+  );
+  if (!vehicle) {
+    problems.push(`${where}: unknown vehicle ${pdf.vehicleId}`);
+  } else if (vehicle.registrationPdf !== pdf.id) {
+    problems.push(
+      `${where}: vehicle ${pdf.vehicleId} does not reference registrationPdf ${pdf.id}`,
+    );
+  }
+  const people = pdf.owners
+    .map((id) => world.characters.find((person) => person.id === id))
+    .filter((person) => person !== undefined);
+  const [primary, ...others] = people;
+  if (
+    pdf.owners.length === 0 ||
+    new Set(pdf.owners).size !== pdf.owners.length ||
+    people.length !== pdf.owners.length ||
+    !primary
+  ) {
+    problems.push(`${where}: invalid owners list`);
+  } else if (
+    others.some((other) => !sameAddress(primary.address, other.address))
+  ) {
+    problems.push(`${where}: owners must share an address`);
+  }
+  if (
+    ![
+      pdf.registrationNumber,
+      pdf.bodyStyle,
+      pdf.color,
+      pdf.plateClass,
+      pdf.office,
+      pdf.officeAddress,
+    ].every((value) => value.trim())
+  ) {
+    problems.push(`${where}: required registration text field is blank`);
+  }
+  return problems;
+}
+
 function checkSinglePdf(world: World, pdf: SeededPdf): string[] {
   switch (pdf.kind) {
     case "bank_statement":
@@ -359,6 +410,8 @@ function checkSinglePdf(world: World, pdf: SeededPdf): string[] {
       return checkMortgageStatement(world, pdf);
     case "legal_filing":
       return checkLegalFiling(world, pdf);
+    case "vehicle_registration":
+      return checkVehicleRegistration(world, pdf);
   }
 }
 

@@ -252,9 +252,14 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 14887,
+      "bytes": 30650,
       "path": "tearleads/expectations.json",
-      "sha256": "5bcff76cf3f8b3e6a4f13973acf0492d30c50d8b09a03dede553045e981d994a"
+      "sha256": "de59f4cb282765fa5f8b18db0da10f18dba9f617ae893dac95bff56b60ea7e76"
+    },
+    {
+      "bytes": 96044,
+      "path": "tearleads/harbor-bell-memo.wav",
+      "sha256": "77eda675a446d6efdf2b369db2b104331688258fede6f056c3839c840c842932"
     },
     {
       "bytes": 500874,
@@ -307,6 +312,11 @@
       "sha256": "445468530c5e2c9d4a9b8934c4e7ed99e83dfeda85548b6f7888e1bcbbbbf479"
     },
     {
+      "bytes": 1122448,
+      "path": "tearleads/household-vehicle-ridgeway.jpg",
+      "sha256": "3ce6b10d3974bcf3a147a5a25e52fb8837c03232a8dd98b0deece454a20e522a"
+    },
+    {
       "bytes": 428075,
       "path": "tearleads/household-washer-receipt.jpg",
       "sha256": "f765c4baf902c2e17a9b9248ab298e1afa30ca0335c821e29e760dae0a949139"
@@ -322,6 +332,16 @@
       "sha256": "e951878618bd8515255eb872ca56f2c284ea1ff73874e39dd462702e1974f9e5"
     },
     {
+      "bytes": 282,
+      "path": "tearleads/lake-kestrel-cabin-checklist.csv",
+      "sha256": "a46e6c6e36f840e5721dd4912167f9bc62227f4e2b7da7880c305ca16c1cb3f5"
+    },
+    {
+      "bytes": 1057,
+      "path": "tearleads/lake-kestrel-loop.gpx",
+      "sha256": "e2886db091db240d9641249b6615babe76289da340ab6c528e6dccd01e165b58"
+    },
+    {
       "bytes": 496125,
       "path": "tearleads/passport.jpg",
       "sha256": "50c1e9f92fce0e9e2bce95a713bcf4caf3143635862be745b0d5374f33f25569"
@@ -332,9 +352,19 @@
       "sha256": "22fe24eba06de1bc1ffa27585124c2ab8ecb04bc711bb56d35611b9dbaddff5a"
     },
     {
-      "bytes": 26271,
+      "bytes": 49504,
       "path": "tearleads/seed.json",
-      "sha256": "f7f825cdcefbdc627b30740967b23795040c36a7f2d89af15fa990b9e278afc4"
+      "sha256": "7ff350f946d39263fca988b9dbe98e3eff175918a18b5fb565edcdf2b4f0f264"
+    },
+    {
+      "bytes": 10021,
+      "path": "tearleads/vespera-ridgeway-registration-2026.pdf",
+      "sha256": "eb531e692084e6a77513118de2aa3b6f0346905083278dbfb73a9fe83eae1769"
+    },
+    {
+      "bytes": 308120,
+      "path": "tearleads/waterfront-walk-clip.mp4",
+      "sha256": "a97f66f1799abf39ea4627f89f43b9ada0ba2bacc9534fdeef9fb052eec93389"
     }
   ]
 }

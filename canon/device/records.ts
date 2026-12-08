@@ -1,0 +1,158 @@
+import type { PersonalRecord } from "../../src/canon/types";
+
+// Maya's personal structured documents in her root vault: health insurance,
+// fishing license, eyeglass prescription, daily allergy medication with intake
+// log, and her Lake Kestrel weekend to-do list.
+export const records: readonly PersonalRecord[] = [
+  {
+    id: "cascadia-sound-health-insurance",
+    kind: "insurance_policy",
+    fields: {
+      policyType: "health",
+      insurer: "Cascadia Sound",
+      planName: "Gold PPO Family",
+      policyNumber: "CSH-PPO-884120",
+      memberId: "CSH904817263",
+      groupNumber: "GRP-HLS-4410",
+      rxBin: "610494",
+      rxPcn: "CSHRX01",
+      rxGroup: "RXHLS2026",
+      policyholder: "Maya Elena Reyes",
+      insured: "Maya Elena Reyes, Daniel Chidi Okafor",
+      effectiveDate: "2026-01-01",
+      expirationDate: "2027-12-31",
+      agentName: "Nadia Kowalski",
+      agentPhone: "(360) 555-0172",
+    },
+  },
+  {
+    id: "cascadia-fishing-license",
+    kind: "license",
+    fields: {
+      licenseType: "fishing",
+      holderName: "Maya Elena Reyes",
+      jurisdiction: "Cascadia",
+      issuer: "Cascadia Department of Fish and Wildlife",
+      licenseNumber: "CS-FSH-2026-48192",
+      customerId: "WILD-8041927",
+      residency: "resident",
+      privileges: "Freshwater trout, coastal salmon stamp",
+      issueDate: "2026-04-01",
+      expirationDate: "2027-10-31",
+    },
+  },
+  {
+    id: "maya-eyeglass-prescription",
+    kind: "eyeglass_prescription",
+    fields: {
+      patientName: "Maya Elena Reyes",
+      prescriber: "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+      issueDate: "2026-03-10",
+      expirationDate: "2028-03-10",
+      rightSphere: "-2.25",
+      rightCylinder: "-0.75",
+      rightAxis: "175",
+      rightAdd: "+0.00",
+      rightPrism: "None",
+      leftSphere: "-2.00",
+      leftCylinder: "-0.50",
+      leftAxis: "10",
+      leftAdd: "+0.00",
+      leftPrism: "None",
+      pupillaryDistance: "62",
+    },
+  },
+  {
+    id: "maya-cetirizine",
+    kind: "medication",
+    fields: {
+      medicationName: "Cetirizine",
+      strength: "10 mg",
+      dosageForm: "Tablet",
+      directions: "Take 1 tablet by mouth once daily during pollen season",
+      patientName: "Maya Elena Reyes",
+      prescriber: "Dr. Aris Patel, MD",
+      pharmacy: "Juniper Pharmacy",
+      prescriptionNumber: "JP-2026-44108",
+      startDate: "2026-09-01",
+      endDate: "2026-11-30",
+    },
+    rows: [
+      {
+        takenAt: "2026-09-25T08:05",
+        dose: "1 tablet",
+        notes: "Before morning walk",
+      },
+      {
+        takenAt: "2026-09-26T08:15",
+        dose: "1 tablet",
+        notes: "Before waterfront walk",
+      },
+      {
+        takenAt: "2026-09-27T08:20",
+        dose: "1 tablet",
+        notes: "With breakfast",
+      },
+      {
+        takenAt: "2026-09-28T07:55",
+        dose: "1 tablet",
+        notes: "Before commute",
+      },
+      {
+        takenAt: "2026-09-29T08:00",
+        dose: "1 tablet",
+        notes: "Morning",
+      },
+      {
+        takenAt: "2026-09-30T08:05",
+        dose: "1 tablet",
+        notes: "Morning with tea",
+      },
+    ],
+  },
+  {
+    id: "lake-kestrel-prep",
+    kind: "todo_list",
+    fields: {
+      listName: "Lake Kestrel weekend prep",
+      description: "Checklist for the cabin weekend with Daniel and Pepper",
+    },
+    rows: [
+      {
+        text: "Confirm cabin lockbox code",
+        priority: "high",
+        completedAt: "2026-09-24T18:15:00-07:00",
+        notes: "Host emailed the code to Daniel",
+      },
+      {
+        text: "Confirm Hana is free to watch Pepper",
+        priority: "high",
+        completedAt: "2026-09-26T10:20:00-07:00",
+      },
+      {
+        text: "Check gravel tire pressure and brake pads",
+        priority: "high",
+        dueDate: "2026-10-11",
+        notes: "Marcus recommended 42 psi for wet gravel",
+      },
+      {
+        text: "Pack rain shells and USB bike lights",
+        priority: "medium",
+        dueDate: "2026-10-12",
+        notes: "Charge front and rear lights overnight",
+      },
+      {
+        text: "Pick up coffee beans from Harbor Roasters",
+        priority: "low",
+        dueDate: "2026-10-12",
+      },
+      {
+        text: "Water balcony herbs and check mail",
+        priority: "low",
+        dueDate: "2026-10-08",
+        repeat: "weekly",
+        lastCompletedAt: "2026-10-01T08:00:00-07:00",
+      },
+    ],
+  },
+];

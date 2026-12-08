@@ -48,16 +48,17 @@ bun run site:dev            # preview the gallery at http://localhost:8787
 | `assets/brand/` | The logo SVG that the gallery's favicons are rendered from |
 | `assets/fonts/` | Vendored OFL and Apache fonts, with their licenses |
 | `assets/portraits/` | One canonical portrait per character, with provenance |
-| `assets/household/` | Family and equipment photos, with generation provenance |
+| `assets/household/` | Family, equipment, and vehicle photos, with generation provenance |
+| `assets/media/` | Source video clips, with SHA-256 and source-photo provenance sidecars |
 | `genesis/` | Generated output; never edit it by hand |
 
 ## Generated output
 
 | Path | Use |
 | --- | --- |
-| `genesis/tearleads/seed.json` | tearleads `SeedSpec`: contacts, notes, wallet documents |
+| `genesis/tearleads/seed.json` | tearleads `SeedSpec` (schema v8): contacts, notes, structured records, nested folders, and media |
 | `genesis/tearleads/expectations.json` | Strings tearleads' screenshot run asserts on |
-| `genesis/tearleads/*.jpg`, `*.png`, `*.pdf` | Attachments referenced by `seed.json` |
+| `genesis/tearleads/*.jpg`, `*.png`, `*.pdf`, `*.wav`, `*.mp4`, `*.gpx`, `*.csv` | Attachments referenced by `seed.json` |
 | `genesis/documents/<id>/` | Character documents: licenses, passports, birth certificates, and credit cards |
 | `genesis/avatars/<id>.png` | 512 px contact photos |
 | `genesis/contacts/contacts.csv` | The owner's address book as a Google Contacts export |

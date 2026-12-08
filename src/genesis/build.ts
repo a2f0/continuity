@@ -12,6 +12,7 @@ import { addressBookVcard } from "../export/vcard";
 import { canonSnapshot } from "./canonSnapshot";
 import { renderCharacters } from "./characters";
 import { loadHouseholdPhotos } from "./household";
+import { buildDeviceFiles } from "./media";
 import { renderAllPdfs } from "./pdfs";
 
 // Everything under genesis/, built in memory from canon. The same canon always
@@ -32,6 +33,17 @@ function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+function setUnique(
+  files: Map<string, Uint8Array>,
+  path: string,
+  bytes: Uint8Array,
+): void {
+  if (files.has(path)) {
+    throw new Error(`Duplicate genesis output path: ${path}`);
+  }
+  files.set(path, bytes);
+}
+
 function copyTearleadsAttachments(
   world: World,
   files: Map<string, Uint8Array>,
@@ -41,7 +53,7 @@ function copyTearleadsAttachments(
     const bytes = files.get(from);
     if (bytes) {
       // Identical bytes share one Git blob, so these copies cost nothing.
-      files.set(`tearleads/${to}`, bytes);
+      setUnique(files, `tearleads/${to}`, bytes);
     }
   };
   copy(
@@ -87,14 +99,26 @@ export function buildGenesis(world: World): readonly GenesisFile[] {
   );
   const photos = loadHouseholdPhotos(world);
   for (const [id, photo] of photos)
-    files.set(`tearleads/household-${id}.jpg`, photo.bytes);
+    setUnique(files, `tearleads/household-${id}.jpg`, photo.bytes);
   const pdfs = renderAllPdfs(world);
-  for (const [id, pdf] of pdfs) files.set(`tearleads/${id}.pdf`, pdf.bytes);
-  const seed = buildTearleadsSeed(world, photos, pdfs);
-  files.set("tearleads/seed.json", json(seed));
-  files.set("tearleads/expectations.json", json(buildSeedExpectations(seed)));
+  for (const [id, pdf] of pdfs)
+    setUnique(files, `tearleads/${id}.pdf`, pdf.bytes);
+  const deviceFiles = buildDeviceFiles(world);
+  for (const [id, clip] of deviceFiles.audio)
+    setUnique(files, `tearleads/${id}.wav`, clip.bytes);
+  for (const [id, clip] of deviceFiles.videos)
+    setUnique(files, `tearleads/${id}.mp4`, clip.bytes);
+  for (const item of deviceFiles.generic.values())
+    setUnique(files, `tearleads/${item.fileName}`, item.bytes);
+  const seed = buildTearleadsSeed(world, photos, pdfs, deviceFiles);
+  setUnique(files, "tearleads/seed.json", json(seed));
+  setUnique(
+    files,
+    "tearleads/expectations.json",
+    json(buildSeedExpectations(seed)),
+  );
   copyTearleadsAttachments(world, files);
-  files.set("canon.json", json(canonSnapshot(world, characterAssets)));
+  setUnique(files, "canon.json", json(canonSnapshot(world, characterAssets)));
 
   const sorted = [...files.entries()].sort(([a], [b]) =>
     a < b ? -1 : a > b ? 1 : 0,

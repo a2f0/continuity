@@ -49,4 +49,19 @@ export const passcodes: readonly Passcode[] = [
       { name: "Duress code", value: "2581", protected: true },
     ],
   },
+  {
+    id: "harborlight-sso",
+    title: "Harborlight Studio SSO",
+    username: "maya@harborlight.example",
+    password: "alder-fern-724-harbor!",
+    url: "https://sso.harborlight.example",
+    otp: "otpauth://totp/Harborlight%20Studio:maya%40harborlight.example?secret=JBSWY3DPEHPK3PXP&issuer=Harborlight%20Studio",
+    expirationDate: "2027-10-01",
+    notes: "Quarterly rotation; hardware backup key lives in the home safe.",
+    tags: ["work", "sso"],
+    attributes: [
+      { name: "Recovery email", value: "maya.reyes@inbox.example" },
+      { name: "Backup code", value: "HLS-9482-7104", protected: true },
+    ],
+  },
 ];

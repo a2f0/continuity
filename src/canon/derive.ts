@@ -1,4 +1,5 @@
 import { addDays, addYears, ageOn, birthdayIn, yearOf } from "./dates";
+import type { Equipment } from "./householdTypes";
 import type {
   Character,
   CreditCard,
@@ -8,11 +9,30 @@ import type {
   Note,
   Passport,
   PassportIssuer,
+  SharedFolder,
   SharedRecord,
   World,
 } from "./types";
 
 // Facts computed from canon rather than stored in it.
+
+/** Flatten a tree of folders depth-first, parent before children. */
+export function allFolders(
+  folders: readonly SharedFolder[],
+): readonly SharedFolder[] {
+  return folders.flatMap((folder) => [
+    folder,
+    ...allFolders(folder.folders ?? []),
+  ]);
+}
+
+/** Equipment warranty expiration derived from `receipt.purchasedAt` + `warrantyYears`. */
+export function equipmentWarrantyExpiration(
+  item: Equipment,
+): IsoDate | undefined {
+  if (!item.receipt || !item.warrantyYears) return undefined;
+  return addYears(item.receipt.purchasedAt, item.warrantyYears);
+}
 
 export function findCharacter(world: World, id: string): Character {
   const character = world.characters.find((candidate) => candidate.id === id);
@@ -54,12 +74,28 @@ export function mergedRecordFields(
   return merged;
 }
 
+function findRecordFields(
+  world: World,
+  id: string,
+): Readonly<Record<string, string>> {
+  const personal = (world.device.records ?? []).find((item) => item.id === id);
+  if (personal) return personal.fields;
+  const shared = allFolders(world.device.tearleads.folders)
+    .flatMap((folder) => folder.records ?? [])
+    .find((item) => item.id === id);
+  if (shared) return mergedRecordFields(shared);
+  throw new Error(`Unknown record: ${id}`);
+}
+
 /** A note's text, resolving canon references in computed notes. */
 export function resolveNoteText(world: World, note: Note): string {
   if (typeof note.text === "string") {
     return note.text;
   }
-  return note.text({ character: (id) => findCharacter(world, id) });
+  return note.text({
+    character: (id) => findCharacter(world, id),
+    record: (id) => findRecordFields(world, id),
+  });
 }
 
 /** The first name an address book stores. */

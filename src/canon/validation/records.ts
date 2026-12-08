@@ -1,9 +1,11 @@
 import { compareDates, isIsoDate } from "../dates";
 import type {
+  PersonalRecord,
   RecordAddition,
   SharedFolder,
   SharedRecord,
   SharedRecordKind,
+  World,
 } from "../types";
 import { isBloodPressureReading, isOffsetTimestamp } from "./household";
 import { duplicates } from "./identifiers";
@@ -20,7 +22,7 @@ interface RecordShape {
   readonly cells: readonly string[];
 }
 
-/** The tearleads fields and row cells each shared record kind may carry. */
+/** The tearleads fields and row cells each structured record kind may carry. */
 const RECORD_SHAPES: Readonly<Record<SharedRecordKind, RecordShape>> = {
   insurance_policy: {
     title: ["insurer", "policyType"],
@@ -29,6 +31,11 @@ const RECORD_SHAPES: Readonly<Record<SharedRecordKind, RecordShape>> = {
       "insurer",
       "planName",
       "policyNumber",
+      "memberId",
+      "groupNumber",
+      "rxBin",
+      "rxPcn",
+      "rxGroup",
       "policyholder",
       "insured",
       "effectiveDate",
@@ -46,11 +53,72 @@ const RECORD_SHAPES: Readonly<Record<SharedRecordKind, RecordShape>> = {
   todo_list: {
     title: ["listName"],
     fields: ["listName", "description"],
-    cells: ["text", "completedAt", "notes"],
+    cells: [
+      "text",
+      "completedAt",
+      "dueDate",
+      "priority",
+      "repeat",
+      "lastCompletedAt",
+      "notes",
+    ],
+  },
+  license: {
+    title: ["jurisdiction", "licenseType"],
+    fields: [
+      "licenseType",
+      "holderName",
+      "jurisdiction",
+      "issuer",
+      "licenseNumber",
+      "customerId",
+      "residency",
+      "privileges",
+      "restrictions",
+      "issueDate",
+      "expirationDate",
+    ],
+    cells: [],
+  },
+  eyeglass_prescription: {
+    title: ["patientName", "issueDate"],
+    fields: [
+      "patientName",
+      "prescriber",
+      "issueDate",
+      "expirationDate",
+      "rightSphere",
+      "rightCylinder",
+      "rightAxis",
+      "rightAdd",
+      "rightPrism",
+      "leftSphere",
+      "leftCylinder",
+      "leftAxis",
+      "leftAdd",
+      "leftPrism",
+      "pupillaryDistance",
+    ],
+    cells: [],
+  },
+  medication: {
+    title: ["medicationName"],
+    fields: [
+      "medicationName",
+      "strength",
+      "dosageForm",
+      "directions",
+      "patientName",
+      "prescriber",
+      "pharmacy",
+      "prescriptionNumber",
+      "startDate",
+      "endDate",
+    ],
+    cells: ["takenAt", "dose", "notes"],
   },
 };
 
-/** tearleads' policy types whose title reads "<insurer> <Type> Insurance". */
 const INSURANCE_POLICY_TYPES: readonly string[] = [
   "health",
   "dental",
@@ -61,12 +129,36 @@ const INSURANCE_POLICY_TYPES: readonly string[] = [
   "life",
 ];
 
+const LICENSE_TYPES: readonly string[] = [
+  "hunting",
+  "fishing",
+  "hunting_fishing",
+  "trapping",
+  "hunter_education",
+  "firearm",
+  "concealed_carry",
+  "boating",
+  "other",
+];
+
+const RESIDENCY_VALUES: readonly string[] = ["resident", "nonresident"];
+const TODO_PRIORITIES: readonly string[] = ["low", "medium", "high"];
+const TODO_REPEATS: readonly string[] = [
+  "daily",
+  "weekdays",
+  "weekly",
+  "monthly",
+  "yearly",
+];
+
 // tearleads orders to-do items by one base-62 digit each, and a key may not
 // end in the zero digit (`src/export/sharedRecords.ts`).
 const MAX_TODO_ITEMS = 61;
 
 // 555-0100 through 555-0199 is the NANP range reserved for fiction.
 const PHONE_PATTERN = /^\(\d{3}\) 555-01\d{2}$/;
+const RX_BIN_PATTERN = /^\d{6}$/;
+const LOCAL_MINUTE_PATTERN = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
 const ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 
 type Row = Readonly<Record<string, string>>;
@@ -100,42 +192,91 @@ function checkRows(
   );
 }
 
-/** The format of each policy field one write sets, whoever wrote it. */
+function checkDatePair(
+  where: string,
+  startDate: string | undefined,
+  endDate: string | undefined,
+  message: string,
+): string[] {
+  return startDate &&
+    endDate &&
+    isIsoDate(startDate) &&
+    isIsoDate(endDate) &&
+    compareDates(endDate, startDate) < 0
+    ? [`${where} ${message}`]
+    : [];
+}
+
+function checkDates(
+  where: string,
+  entries: readonly (readonly [string, string | undefined])[],
+): string[] {
+  return entries.flatMap(([name, date]) =>
+    date !== undefined && !isIsoDate(date)
+      ? [`${where} ${name} ${date} is not a calendar date`]
+      : [],
+  );
+}
+
 function checkPolicyFields(where: string, fields: Row): string[] {
   const problems: string[] = [];
-  const { policyType, effectiveDate, expirationDate, agentPhone } = fields;
+  const { policyType, effectiveDate, expirationDate, agentPhone, rxBin } =
+    fields;
   if (
     policyType !== undefined &&
     !INSURANCE_POLICY_TYPES.includes(policyType)
   ) {
     problems.push(`${where} has an unknown policyType ${policyType}`);
   }
-  for (const [name, date] of [
-    ["effectiveDate", effectiveDate],
-    ["expirationDate", expirationDate],
-  ] as const) {
-    if (date !== undefined && !isIsoDate(date)) {
-      problems.push(`${where} ${name} ${date} is not a calendar date`);
-    }
-  }
+  problems.push(
+    ...checkDates(where, [
+      ["effectiveDate", effectiveDate],
+      ["expirationDate", expirationDate],
+    ]),
+  );
   if (agentPhone !== undefined && !PHONE_PATTERN.test(agentPhone)) {
     problems.push(
       `${where} agentPhone ${agentPhone} must be "(NPA) 555-01XX" (reserved for fiction)`,
     );
   }
+  if (rxBin !== undefined && !RX_BIN_PATTERN.test(rxBin)) {
+    problems.push(`${where} rxBin ${rxBin} must be 6 digits`);
+  }
   return problems;
 }
 
-/** The policy as it ends up: its dates, whoever set each, are in order. */
-function checkPolicyDates(where: string, fields: Row): string[] {
-  const { effectiveDate, expirationDate } = fields;
-  return effectiveDate &&
-    expirationDate &&
-    isIsoDate(effectiveDate) &&
-    isIsoDate(expirationDate) &&
-    compareDates(expirationDate, effectiveDate) < 0
-    ? [`${where} expires before it takes effect`]
-    : [];
+function checkLicenseFields(where: string, fields: Row): string[] {
+  const problems: string[] = [];
+  const { licenseType, residency, issueDate, expirationDate } = fields;
+  if (licenseType !== undefined && !LICENSE_TYPES.includes(licenseType)) {
+    problems.push(`${where} has an unknown licenseType ${licenseType}`);
+  }
+  if (residency !== undefined && !RESIDENCY_VALUES.includes(residency)) {
+    problems.push(`${where} has an unknown residency ${residency}`);
+  }
+  problems.push(
+    ...checkDates(where, [
+      ["issueDate", issueDate],
+      ["expirationDate", expirationDate],
+    ]),
+  );
+  return problems;
+}
+
+function checkPrescriptionFields(where: string, fields: Row): string[] {
+  const { issueDate, expirationDate } = fields;
+  return checkDates(where, [
+    ["issueDate", issueDate],
+    ["expirationDate", expirationDate],
+  ]);
+}
+
+function checkMedicationFields(where: string, fields: Row): string[] {
+  const { startDate, endDate } = fields;
+  return checkDates(where, [
+    ["startDate", startDate],
+    ["endDate", endDate],
+  ]);
 }
 
 function checkTimestamp(
@@ -175,6 +316,31 @@ function checkReadings(
   ];
 }
 
+function checkMedicationDoses(
+  where: string,
+  rows: readonly Row[],
+  asOf: string,
+): string[] {
+  const times = rows.flatMap(({ takenAt }) => takenAt ?? []);
+  return [
+    ...rows.flatMap(({ takenAt }) => {
+      if (takenAt === undefined) return [`${where} has a dose without takenAt`];
+      if (
+        !LOCAL_MINUTE_PATTERN.test(takenAt) ||
+        !isIsoDate(takenAt.slice(0, 10))
+      ) {
+        return [`${where} has an invalid takenAt ${takenAt}`];
+      }
+      return takenAt.slice(0, 10) > asOf
+        ? [`${where} has a future takenAt ${takenAt}`]
+        : [];
+    }),
+    ...duplicates(times).map(
+      (time) => `${where} has more than one dose at ${time}`,
+    ),
+  ];
+}
+
 function checkTodoItems(
   where: string,
   rows: readonly Row[],
@@ -185,10 +351,22 @@ function checkTodoItems(
     ...(rows.length > MAX_TODO_ITEMS
       ? [`${where} has more than ${MAX_TODO_ITEMS} items`]
       : []),
-    ...rows.flatMap(({ text, completedAt }) => [
-      ...(text === undefined ? [`${where} has an item without text`] : []),
-      ...checkTimestamp(where, completedAt, asOf),
-    ]),
+    ...rows.flatMap(
+      ({ text, completedAt, dueDate, priority, repeat, lastCompletedAt }) => [
+        ...(text === undefined ? [`${where} has an item without text`] : []),
+        ...checkTimestamp(where, completedAt, asOf),
+        ...checkTimestamp(where, lastCompletedAt, asOf),
+        ...(dueDate !== undefined && !isIsoDate(dueDate)
+          ? [`${where} has an invalid dueDate ${dueDate}`]
+          : []),
+        ...(priority !== undefined && !TODO_PRIORITIES.includes(priority)
+          ? [`${where} has an unknown priority ${priority}`]
+          : []),
+        ...(repeat !== undefined && !TODO_REPEATS.includes(repeat)
+          ? [`${where} has an unknown repeat ${repeat}`]
+          : []),
+      ],
+    ),
     ...duplicates(texts).map(
       (text) => `${where} lists the item "${text}" more than once`,
     ),
@@ -196,6 +374,21 @@ function checkTodoItems(
 }
 
 type FieldCheck = (where: string, fields: Row) => string[];
+
+function fieldCheckFor(kind: SharedRecordKind): FieldCheck {
+  switch (kind) {
+    case "insurance_policy":
+      return checkPolicyFields;
+    case "license":
+      return checkLicenseFields;
+    case "eyeglass_prescription":
+      return checkPrescriptionFields;
+    case "medication":
+      return checkMedicationFields;
+    default:
+      return () => [];
+  }
+}
 
 /** One addition against the fields the record holds when it is made. */
 function checkAddition(
@@ -231,14 +424,34 @@ function checkAddition(
 /** The kind's own rules over the record once every addition is in. */
 function checkOutcome(
   where: string,
-  record: SharedRecord,
+  kind: SharedRecordKind,
   fields: Row,
   rows: readonly Row[],
   asOf: string,
 ): string[] {
-  switch (record.kind) {
+  const { effectiveDate, expirationDate, issueDate, startDate, endDate } =
+    fields;
+  switch (kind) {
     case "insurance_policy":
-      return checkPolicyDates(where, fields);
+      return checkDatePair(
+        where,
+        effectiveDate,
+        expirationDate,
+        "expires before it takes effect",
+      );
+    case "license":
+    case "eyeglass_prescription":
+      return checkDatePair(
+        where,
+        issueDate,
+        expirationDate,
+        "expires before it was issued",
+      );
+    case "medication":
+      return [
+        ...checkDatePair(where, startDate, endDate, "ends before it starts"),
+        ...checkMedicationDoses(where, rows, asOf),
+      ];
     case "blood_pressure":
       return checkReadings(where, rows, asOf);
     case "todo_list":
@@ -246,21 +459,21 @@ function checkOutcome(
   }
 }
 
-/**
- * One record: its ID, the kind's fields and cells, who may add to it, and the
- * kind's own rules over the record as it ends up once every addition is in.
- */
-function checkRecord(
-  folder: SharedFolder,
-  record: SharedRecord,
-  writers: ReadonlySet<string>,
-  asOf: string,
-): string[] {
+function checkRecordBase(record: PersonalRecord): {
+  readonly problems: string[];
+  readonly shape: RecordShape | undefined;
+  readonly checkFields: FieldCheck;
+} {
   const where = `record ${record.id}`;
   const shape = RECORD_SHAPES[record.kind];
-  if (!shape) return [`${where} has an unknown kind ${record.kind}`];
-  const checkFields: FieldCheck =
-    record.kind === "insurance_policy" ? checkPolicyFields : () => [];
+  if (!shape) {
+    return {
+      problems: [`${where} has an unknown kind ${record.kind}`],
+      shape: undefined,
+      checkFields: () => [],
+    };
+  }
+  const checkFields = fieldCheckFor(record.kind);
   const problems = [
     ...(ID_PATTERN.test(record.id) ? [] : [`${where} has an invalid ID`]),
     ...shape.title
@@ -270,6 +483,41 @@ function checkRecord(
     ...checkFields(where, record.fields),
     ...checkRows(where, record.rows, shape),
   ];
+  return { problems, shape, checkFields };
+}
+
+/** Personal root records (no collaborator additions). */
+export function checkPersonalRecords(world: World): string[] {
+  return (world.device.records ?? []).flatMap((record) => {
+    const where = `record ${record.id}`;
+    const { problems, shape } = checkRecordBase(record);
+    if (!shape) return problems;
+    return [
+      ...problems,
+      ...checkOutcome(
+        where,
+        record.kind,
+        record.fields,
+        record.rows ?? [],
+        world.asOf,
+      ),
+    ];
+  });
+}
+
+/**
+ * One folder record: its ID, the kind's fields and cells, who may add to it,
+ * and the kind's own rules over the record once every addition is in.
+ */
+function checkRecord(
+  folder: SharedFolder,
+  record: SharedRecord,
+  writers: ReadonlySet<string>,
+  asOf: string,
+): string[] {
+  const where = `record ${record.id}`;
+  const { problems, shape, checkFields } = checkRecordBase(record);
+  if (!shape) return problems;
   const fields: Record<string, string> = { ...record.fields };
   const rows: Row[] = [...(record.rows ?? [])];
   for (const addition of record.additions) {
@@ -284,7 +532,7 @@ function checkRecord(
     Object.assign(fields, addition.fields);
     rows.push(...(addition.rows ?? []));
   }
-  return [...problems, ...checkOutcome(where, record, fields, rows, asOf)];
+  return [...problems, ...checkOutcome(where, record.kind, fields, rows, asOf)];
 }
 
 /** A folder's records; `writers` are the members of groups that can write. */

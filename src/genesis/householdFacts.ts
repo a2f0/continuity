@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Equipment } from "../canon/householdTypes";
+import type { Equipment, Vehicle } from "../canon/householdTypes";
 
 function hash(fields: readonly (string | number)[]): string {
   return createHash("sha256").update(JSON.stringify(fields)).digest("hex");
@@ -11,6 +11,16 @@ function equipmentFacts(item: Equipment): readonly string[] {
 
 export function equipmentFactsHash(item: Equipment): string {
   return hash(equipmentFacts(item));
+}
+
+export function vehicleFactsHash(vehicle: Vehicle): string {
+  return hash([
+    vehicle.year,
+    vehicle.make,
+    vehicle.model,
+    vehicle.vin,
+    vehicle.licensePlate,
+  ]);
 }
 
 export function receiptFactsHash(item: Equipment): string {

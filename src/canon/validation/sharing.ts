@@ -1,3 +1,5 @@
+import { isIsoDate } from "../dates";
+import { allFolders } from "../derive";
 import type {
   CalendarColor,
   CalendarDateSpec,
@@ -192,23 +194,42 @@ function blank(value: string | undefined): boolean {
   return value !== undefined && value.trim() === "";
 }
 
-function checkPasscode(passcode: Passcode): string[] {
+function checkPasscodeSecretsAndExpiry(
+  where: string,
+  passcode: Passcode,
+  asOf: string,
+): string[] {
   const problems: string[] = [];
-  const where = `passcode ${passcode.id}`;
-  if (!passcode.title.trim()) problems.push(`${where} has no title`);
-  if (!passcode.password.trim()) problems.push(`${where} has no password`);
-  for (const [field, value] of [
-    ["username", passcode.username],
-    ["url", passcode.url],
-    ["notes", passcode.notes],
-  ] as const) {
-    if (blank(value)) problems.push(`${where} has a blank ${field}`);
-  }
   if (passcode.url !== undefined && !fictionalUrl(passcode.url)) {
     problems.push(
       `${where} URL ${passcode.url} must be https on a reserved example domain`,
     );
   }
+  if (
+    passcode.otp !== undefined &&
+    (!passcode.otp.startsWith("otpauth://totp/") || !URL.canParse(passcode.otp))
+  ) {
+    problems.push(`${where} otp must be a valid otpauth://totp/ URI`);
+  }
+  if (passcode.expirationDate !== undefined) {
+    if (!isIsoDate(passcode.expirationDate)) {
+      problems.push(
+        `${where} expirationDate ${passcode.expirationDate} is not a calendar date`,
+      );
+    } else if (passcode.expirationDate <= asOf) {
+      problems.push(
+        `${where} expirationDate ${passcode.expirationDate} is not after story date`,
+      );
+    }
+  }
+  return problems;
+}
+
+function checkPasscodeTagsAndAttributes(
+  where: string,
+  passcode: Passcode,
+): string[] {
+  const problems: string[] = [];
   // tearleads stores tags as one comma-separated field, left out when blank.
   if (passcode.tags?.length === 0) {
     problems.push(`${where} lists no tags; leave tags out instead`);
@@ -232,10 +253,30 @@ function checkPasscode(passcode: Passcode): string[] {
   return problems;
 }
 
+function checkPasscode(passcode: Passcode, asOf: string): string[] {
+  const problems: string[] = [];
+  const where = `passcode ${passcode.id}`;
+  if (!passcode.title.trim()) problems.push(`${where} has no title`);
+  if (!passcode.password.trim()) problems.push(`${where} has no password`);
+  for (const [field, value] of [
+    ["username", passcode.username],
+    ["url", passcode.url],
+    ["otp", passcode.otp],
+    ["notes", passcode.notes],
+  ] as const) {
+    if (blank(value)) problems.push(`${where} has a blank ${field}`);
+  }
+  return [
+    ...problems,
+    ...checkPasscodeSecretsAndExpiry(where, passcode, asOf),
+    ...checkPasscodeTagsAndAttributes(where, passcode),
+  ];
+}
+
 export function checkPasscodes(world: World): string[] {
   const { passcodes } = world.device;
   return [
-    ...passcodes.flatMap(checkPasscode),
+    ...passcodes.flatMap((passcode) => checkPasscode(passcode, world.asOf)),
     // tearleads' screenshot run finds each passcode by its title.
     ...duplicates(passcodes.map((passcode) => passcode.title)).map(
       (title) => `the passcode title ${title} is used more than once`,
@@ -243,34 +284,57 @@ export function checkPasscodes(world: World): string[] {
   ];
 }
 
-/** Who may add to a folder's notes and records: members of groups that can write. */
-function folderWriters(world: World, folder: SharedFolder): Set<string> {
+/** Who may add to a folder's notes and records: direct or inherited writers. */
+function folderWriters(
+  world: World,
+  folder: SharedFolder,
+  inherited: ReadonlySet<string>,
+): Set<string> {
   const groups = new Set(
     folder.grants
       .filter((grant) => grant.access === "write")
       .map((grant) => grant.group),
   );
-  return new Set(
-    world.device.addressBook
+  return new Set([
+    ...inherited,
+    ...world.device.addressBook
       .filter((entry) => entry.labels?.some((label) => groups.has(label)))
       .map((entry) => entry.character),
-  );
+  ]);
 }
 
-function checkFolderPdfs(world: World, folder: SharedFolder): string[] {
-  const where = `folder ${folder.name}`;
-  const pdfIds = new Set(world.device.pdfs.map((pdf) => pdf.id));
+function checkFolderRefList(
+  where: string,
+  unknownNoun: string,
+  ids: readonly string[] | undefined,
+  known: ReadonlySet<string>,
+  duplicateNoun = unknownNoun,
+): string[] {
   return [
-    ...(folder.pdfs ?? [])
-      .filter((pdfId) => !pdfIds.has(pdfId))
-      .map((pdfId) => `${where} references unknown pdf ${pdfId}`),
-    ...duplicates(folder.pdfs ?? []).map(
-      (pdfId) => `${where} lists pdf ${pdfId} more than once`,
+    ...(ids ?? [])
+      .filter((id) => !known.has(id))
+      .map((id) => `${where} references unknown ${unknownNoun} ${id}`),
+    ...duplicates(ids ?? []).map(
+      (id) => `${where} lists ${duplicateNoun} ${id} more than once`,
     ),
   ];
 }
 
-function checkFolder(world: World, folder: SharedFolder): string[] {
+function checkFolderPdfs(world: World, folder: SharedFolder): string[] {
+  const where = `folder ${folder.name}`;
+  const standalonePdfs = new Set(
+    world.device.pdfs
+      .filter((pdf) => pdf.kind !== "vehicle_registration")
+      .map((pdf) => pdf.id),
+  );
+  return checkFolderRefList(where, "pdf", folder.pdfs, standalonePdfs);
+}
+
+function checkFolder(
+  world: World,
+  folder: SharedFolder,
+  inheritedWriters: ReadonlySet<string>,
+): string[] {
   const problems: string[] = [];
   const where = `folder ${folder.name}`;
   const groups = new Set(world.device.tearleads.groups);
@@ -287,7 +351,7 @@ function checkFolder(world: World, folder: SharedFolder): string[] {
       (group) => `${where} grants ${group} more than once`,
     ),
   );
-  const writers = folderWriters(world, folder);
+  const writers = folderWriters(world, folder, inheritedWriters);
   for (const note of folder.notes) {
     for (const addition of note.additions) {
       if (!writers.has(addition.author)) {
@@ -303,32 +367,53 @@ function checkFolder(world: World, folder: SharedFolder): string[] {
   const photoIds = new Set(
     world.device.household.photos.map((photo) => photo.id),
   );
-  for (const photoId of folder.photos ?? []) {
-    if (!photoIds.has(photoId)) {
-      problems.push(`${where} references unknown household photo ${photoId}`);
-    }
-  }
-  problems.push(
-    ...duplicates(folder.photos ?? []).map(
-      (photoId) => `${where} lists photo ${photoId} more than once`,
-    ),
+  const videoIds = new Set(
+    (world.device.files?.videos ?? []).map((item) => item.id),
+  );
+  const genericIds = new Set(
+    (world.device.files?.generic ?? []).map((item) => item.id),
+  );
+  const envIds = new Set(
+    (world.device.files?.env ?? []).map((item) => item.id),
+  );
+  const jsonIds = new Set(
+    (world.device.files?.json ?? []).map((item) => item.id),
   );
   const calendars = folder.calendars ?? [];
+  const children = folder.folders ?? [];
   problems.push(
+    ...checkFolderRefList(
+      where,
+      "household photo",
+      folder.photos,
+      photoIds,
+      "photo",
+    ),
     ...checkFolderPdfs(world, folder),
+    ...checkFolderRefList(where, "video", folder.videos, videoIds),
+    ...checkFolderRefList(
+      where,
+      "generic file",
+      folder.genericFiles,
+      genericIds,
+    ),
+    ...checkFolderRefList(where, "env file", folder.envFiles, envIds),
+    ...checkFolderRefList(where, "json file", folder.jsonFiles, jsonIds),
     ...calendars.flatMap((calendar) => checkCalendar(where, calendar)),
     ...duplicates(calendars.map((calendar) => calendar.name)).map(
       (name) => `${where} lists calendar ${name} more than once`,
     ),
     ...checkFolderRecords(folder, writers, world.asOf),
+    ...checkFolderLevel(world, children, writers),
   );
   return problems;
 }
 
-export function checkFolders(world: World): string[] {
-  const { folders } = world.device.tearleads;
-  const allFolderPhotos = folders.flatMap((folder) => folder.photos ?? []);
-  const allFolderPdfs = folders.flatMap((folder) => folder.pdfs ?? []);
+function checkFolderLevel(
+  world: World,
+  folders: readonly SharedFolder[],
+  inheritedWriters: ReadonlySet<string>,
+): string[] {
   return [
     ...folders
       .filter((folder) => !folder.name.trim() || folder.name.includes("/"))
@@ -336,17 +421,40 @@ export function checkFolders(world: World): string[] {
     ...duplicates(folders.map((folder) => folder.name)).map(
       (name) => `the folder ${name} is listed more than once`,
     ),
-    ...duplicates(allFolderPhotos).map(
+    ...folders.flatMap((folder) =>
+      checkFolder(world, folder, inheritedWriters),
+    ),
+  ];
+}
+
+export function checkFolders(world: World): string[] {
+  const rootFolders = world.device.tearleads.folders;
+  const flat = allFolders(rootFolders);
+  return [
+    ...duplicates(flat.flatMap((folder) => folder.photos ?? [])).map(
       (photoId) => `photo ${photoId} is placed in more than one folder`,
     ),
-    ...duplicates(allFolderPdfs).map(
+    ...duplicates(flat.flatMap((folder) => folder.pdfs ?? [])).map(
       (pdfId) => `pdf ${pdfId} is placed in more than one folder`,
     ),
-    ...duplicates(
-      folders.flatMap((folder) =>
+    ...duplicates(flat.flatMap((folder) => folder.videos ?? [])).map(
+      (videoId) => `video ${videoId} is placed in more than one folder`,
+    ),
+    ...duplicates(flat.flatMap((folder) => folder.genericFiles ?? [])).map(
+      (id) => `generic file ${id} is placed in more than one folder`,
+    ),
+    ...duplicates(flat.flatMap((folder) => folder.envFiles ?? [])).map(
+      (id) => `env file ${id} is placed in more than one folder`,
+    ),
+    ...duplicates(flat.flatMap((folder) => folder.jsonFiles ?? [])).map(
+      (id) => `json file ${id} is placed in more than one folder`,
+    ),
+    ...duplicates([
+      ...(world.device.records ?? []).map((record) => record.id),
+      ...flat.flatMap((folder) =>
         (folder.records ?? []).map((record) => record.id),
       ),
-    ).map((id) => `record ID "${id}" is used more than once`),
-    ...folders.flatMap((folder) => checkFolder(world, folder)),
+    ]).map((id) => `record ID "${id}" is used more than once`),
+    ...checkFolderLevel(world, rootFolders, new Set()),
   ];
 }

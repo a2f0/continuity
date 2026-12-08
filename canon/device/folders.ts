@@ -1,8 +1,10 @@
 import type { SharedFolder, SharedRecord } from "../../src/canon/types";
+import { workFolder } from "./workFolder";
 
-// Folders tearleads creates under Maya's root. The Family group can write in
-// Family (shared Thanksgiving plan, Family calendar, and the records below)
-// and Family Photos (the shared family photo album container).
+// Folders tearleads creates under Maya's root (including nested subfolders).
+// The Family group can write in Family (and its nested Health and Trips
+// subfolders via inherited access) and Family Photos (and its nested Videos
+// subfolder). Work is private to Maya.
 
 // Records the family keeps together. Maya starts each one, and the others add
 // to it under their own accounts, so its fields and rows have several authors.
@@ -14,6 +16,7 @@ const records: readonly SharedRecord[] = [
     fields: {
       policyType: "home",
       insurer: "Cedar Hollow Mutual",
+      planName: "Cascade Homeowner Plus",
       insured: "88 Juniper Lane, Cedar Hollow",
     },
     additions: [
@@ -111,9 +114,14 @@ const records: readonly SharedRecord[] = [
     rows: [
       {
         text: "Order cedar rails from Rowan Hardware",
+        priority: "high",
         completedAt: "2026-09-21T12:40:00-07:00",
       },
-      { text: "Book Sam for the install weekend" },
+      {
+        text: "Book Sam for the install weekend",
+        priority: "high",
+        dueDate: "2026-10-04",
+      },
     ],
     additions: [
       {
@@ -121,9 +129,14 @@ const records: readonly SharedRecord[] = [
         rows: [
           {
             text: "Measure the old railing",
+            priority: "high",
             completedAt: "2026-09-19T16:20:00-07:00",
           },
-          { text: "Pull the old rails and posts" },
+          {
+            text: "Pull the old rails and posts",
+            priority: "medium",
+            dueDate: "2026-10-10",
+          },
         ],
       },
       {
@@ -131,6 +144,7 @@ const records: readonly SharedRecord[] = [
         rows: [
           {
             text: "Pick the stain color",
+            priority: "medium",
             completedAt: "2026-09-23T11:05:00-07:00",
             notes: "Harbor gray, to match the shutters",
           },
@@ -141,13 +155,20 @@ const records: readonly SharedRecord[] = [
         rows: [
           {
             text: "Borrow the miter saw from Sam",
+            priority: "medium",
             completedAt: "2026-09-27T09:30:00-07:00",
           },
         ],
       },
       {
         author: "theo-reyes",
-        rows: [{ text: "Sand and stain the new rails" }],
+        rows: [
+          {
+            text: "Sand and stain the new rails",
+            priority: "low",
+            dueDate: "2026-10-11",
+          },
+        ],
       },
     ],
   },
@@ -329,11 +350,148 @@ export const folders: readonly SharedFolder[] = [
         ],
       },
     ],
+    folders: [
+      {
+        name: "Health",
+        grants: [],
+        notes: [],
+        records: [
+          {
+            // Mom's prescription at Juniper Pharmacy, referenced in Maya's Sunday dinner note.
+            id: "rosa-lisinopril",
+            kind: "medication",
+            fields: {
+              medicationName: "Lisinopril",
+              strength: "10 mg",
+              dosageForm: "Tablet",
+              directions: "Take 1 tablet by mouth once daily in the morning",
+              patientName: "Rosa María Reyes",
+              prescriber: "Dr. Miriam Osei, MD",
+              pharmacy: "Juniper Pharmacy",
+              prescriptionNumber: "JP-2026-39214",
+              startDate: "2026-01-15",
+            },
+            rows: [
+              {
+                takenAt: "2026-09-27T08:00",
+                dose: "1 tablet",
+                notes: "Picked up refill from Juniper Pharmacy",
+              },
+            ],
+            additions: [
+              {
+                author: "rosa-reyes",
+                rows: [
+                  {
+                    takenAt: "2026-09-28T07:45",
+                    dose: "1 tablet",
+                    notes: "With morning coffee",
+                  },
+                  {
+                    takenAt: "2026-09-29T07:50",
+                    dose: "1 tablet",
+                    notes: "Morning dose",
+                  },
+                  {
+                    takenAt: "2026-09-30T07:40",
+                    dose: "1 tablet",
+                    notes: "Before walk with Carlos",
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: "daniel-eyeglass-prescription",
+            kind: "eyeglass_prescription",
+            fields: {
+              patientName: "Daniel Chidi Okafor",
+              issueDate: "2026-04-14",
+              expirationDate: "2028-04-14",
+              rightSphere: "-3.00",
+              rightCylinder: "-0.50",
+              rightAxis: "180",
+              leftSphere: "-2.75",
+              leftCylinder: "-0.75",
+              leftAxis: "5",
+            },
+            additions: [
+              {
+                author: "daniel-okafor",
+                fields: {
+                  prescriber: "Dr. Helen Cho, OD — Port Alder Vision Clinic",
+                  pupillaryDistance: "65",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        name: "Trips",
+        grants: [],
+        notes: [],
+        folders: [
+          {
+            name: "Lake Kestrel",
+            grants: [],
+            notes: [
+              {
+                id: "lake-kestrel-directions",
+                text: [
+                  "Lake Kestrel cabin directions",
+                  "42 Cedar Point Road, Lake Kestrel, CS 98490.",
+                  "- Maya: lockbox is by the side porch; check-in after 3 PM",
+                ].join("\n"),
+                additions: [
+                  {
+                    author: "daniel-okafor",
+                    text: "- Daniel: take the 1:15 PM Port Alder ferry if we want daylight for unloading",
+                  },
+                ],
+              },
+            ],
+            records: [
+              {
+                id: "carlos-boating-license",
+                kind: "license",
+                fields: {
+                  licenseType: "boating",
+                  holderName: "Carlos Eduardo Reyes",
+                  jurisdiction: "Cascadia",
+                  issuer: "Cascadia Parks and Marine Board",
+                  issueDate: "2024-06-30",
+                  expirationDate: "2028-06-30",
+                },
+                additions: [
+                  {
+                    author: "carlos-reyes",
+                    fields: {
+                      licenseNumber: "CS-BOAT-2406-8815",
+                    },
+                  },
+                ],
+              },
+            ],
+            genericFiles: ["lake-kestrel-cabin-checklist"],
+          },
+        ],
+      },
+    ],
   },
   {
     name: "Family Photos",
     grants: [{ group: "Family", access: "write" }],
     notes: [],
     photos: ["family-dinner", "family-walk", "family-porch"],
+    folders: [
+      {
+        name: "Videos",
+        grants: [],
+        notes: [],
+        videos: ["waterfront-walk-clip"],
+      },
+    ],
   },
+  workFolder,
 ];

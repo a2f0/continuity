@@ -14,8 +14,11 @@ it, and `bun run canon:check` enforces its continuity rules.
 | `canon/device/device.ts` | The owner, address book, wallet, and tearleads identity |
 | `canon/device/notes.ts` | The owner's notes |
 | `canon/device/passcodes.ts` | The owner's passcodes |
-| `canon/device/pdfs.ts` | Seeded PDF statements and legal filings |
-| `canon/device/folders.ts` | Folders shared with groups, and their notes, records, PDFs, and calendars |
+| `canon/device/pdfs.ts` | Seeded PDF statements, legal filings, and vehicle registration |
+| `canon/device/records.ts` | The owner's personal structured records (health insurance, license, prescription, medication, to-do list) |
+| `canon/device/files.ts` | Audio, video, generic text, `.env`, and JSON files |
+| `canon/device/folders.ts` | Top-level and nested folders, and their notes, records, files, and calendars |
+| `canon/device/workFolder.ts` | Private Work folder and nested Harborlight Studio project folder |
 
 The schema lives in `src/canon/types.ts`. Canon stores facts, and
 `src/canon/derive.ts` computes everything that follows from them:

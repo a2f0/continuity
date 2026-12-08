@@ -7,15 +7,24 @@ function withPasscodes(passcodes: readonly Passcode[]): World {
   return { ...world, device: { ...world.device, passcodes } };
 }
 
-function withFolders(folders: readonly SharedFolder[]): World {
+function withFolders(
+  folders: readonly SharedFolder[],
+  keepSubfolders = false,
+): World {
   return {
     ...world,
     device: {
       ...world.device,
+      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
       pdfs: [],
+      household: { ...world.device.household, vehicles: [] },
       tearleads: {
         ...world.device.tearleads,
-        folders: folders.map((folder) => ({ ...folder, pdfs: [] })),
+        folders: folders.map((folder) => ({
+          ...folder,
+          pdfs: [],
+          ...(keepSubfolders ? {} : { folders: [] }),
+        })),
       },
     },
   };
@@ -102,6 +111,37 @@ describe("passcodes", () => {
       'passcode safe tag "home, work" must be a non-empty word',
       "passcode safe has an attribute without a name or value",
       "passcode safe lists the attribute Code more than once",
+    ]);
+  });
+
+  test("validate otp URIs and future calendar expirationDate", () => {
+    expect(
+      validateWorld(
+        withPasscodes([
+          {
+            ...safe,
+            id: "bad-otp",
+            title: "Bad OTP",
+            otp: "https://example.com",
+          },
+          {
+            ...safe,
+            id: "bad-exp-fmt",
+            title: "Bad Exp Format",
+            expirationDate: "next year",
+          },
+          {
+            ...safe,
+            id: "expired",
+            title: "Expired",
+            expirationDate: world.asOf,
+          },
+        ]),
+      ),
+    ).toEqual([
+      "passcode bad-otp otp must be a valid otpauth://totp/ URI",
+      "passcode bad-exp-fmt expirationDate next year is not a calendar date",
+      `passcode expired expirationDate ${world.asOf} is not after story date`,
     ]);
   });
 });
@@ -261,5 +301,38 @@ describe("shared folders", () => {
       "calendar bad-cal event 0 endTime precedes startTime",
       "calendar bad-cal event 0 sets repeatInterval without repeat",
     ]);
+  });
+
+  test("inherit write grants across nested folders and check sibling names", () => {
+    const [note] = family.notes;
+    if (!note) throw new Error("The Family folder has no note.");
+    expect(
+      validateWorld(
+        withFolders(
+          [
+            {
+              name: "Parent",
+              grants: [{ group: "Family", access: "write" }],
+              notes: [],
+              folders: [
+                {
+                  name: "Child",
+                  grants: [],
+                  notes: [
+                    {
+                      ...note,
+                      id: "nested-ok",
+                      additions: [{ author: "rosa-reyes", text: "Inherited" }],
+                    },
+                  ],
+                },
+                { name: "Child", grants: [], notes: [] },
+              ],
+            },
+          ],
+          true,
+        ),
+      ),
+    ).toEqual(["the folder Child is listed more than once"]);
   });
 });
