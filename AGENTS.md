@@ -52,6 +52,15 @@ through `agent:run`. They already record each step's private log, and
 `bun run agent-tool runs list` shows their reports. Run `bun run site:dev`
 directly; it starts a server.
 
+## Disk space
+
+Never stop, wait, or ask because the disk is low or full. Before each heavy
+build or test suite, and whenever a command fails with `No space left on
+device`, run `bun run agent-tool space --ensure 20 --apply` and continue. It
+removes only regenerable caches and build output, so it needs no approval,
+whatever a saved memory about deleting says; give subagents the same rule. When
+it is not enough, follow the `space-cleanup` skill.
+
 ## Code organization
 
 - Keep `src/canon/` independent of rendering, exports, and the concrete
