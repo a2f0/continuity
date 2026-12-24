@@ -12,7 +12,7 @@ run-specific inventories, audits, and validation results in the upgrade PR.
 
 ## Bun lockfile format
 
-Bun 1.4 writes format 3 for
+Bun 1.4 and later write format 3 for
 [nested or version-scoped overrides](https://bun.sh/docs/pm/overrides).
 Removing the last such override lets the same pinned Bun write format 2.
 Let Bun choose the format and verify a frozen install leaves the lock unchanged;
@@ -25,38 +25,35 @@ disabled because its list spacing conflicts with Markdownlint and it would
 rewrite managed skills. Revisit only when both tools agree and managed skills
 remain byte for byte unchanged after the full validation gate.
 
-Markdownlint brings two unresolved advisory groups:
-
-- `markdownlint` pins `re2js@2.8.6`, below the
-  [lookbehind DoS fix in 2.8.7](https://github.com/advisories/GHSA-gg6h-894w-4m9c).
-  The affected path requires the opt-in `LOOKBEHINDS` flag and repeated
-  matching. Markdownlint's front-matter compilation does not enable that flag.
-  Revisit when its owner updates the exact pin; any patch override needs
-  Markdownlint integration tests, not just a successful install.
-- `micromark-extension-math` requires KaTeX `^0.16.0`, below the
-  [trust-bypass fix in 0.18.2](https://github.com/advisories/GHSA-238p-pmpm-9mq7).
-  Revisit when Markdownlint supports that release; do not force a major
-  renderer change through a blanket override.
-
-These are development-tool dependencies. Keep configuration and glob input
-repository-controlled; that narrows exposure without resolving the advisories.
-The previously listed
-[braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) was withdrawn
-on October 23, 2026 as not practically exploitable and is no longer an active
-constraint.
+Markdownlint brings one unresolved advisory: `micromark-extension-math`
+requires KaTeX `^0.16.0`, below the
+[trust-bypass fix in 0.18.2](https://github.com/advisories/GHSA-238p-pmpm-9mq7).
+Revisit when Markdownlint supports that release; do not force a major renderer
+change through a blanket override. It is a development-tool dependency. Keep
+configuration and glob input repository-controlled; that narrows exposure
+without resolving the advisory.
 
 ## Wrangler
 
 Update Wrangler with its exact Miniflare dependency as one compatibility group.
 Do not override nested native or network dependencies independently without
-exercising their actual Miniflare integrations. The current Miniflare pins
-`undici@7.29.1`, below the [7.30.1 security
-fixes](https://github.com/nodejs/undici/releases/tag/v7.30.1), including TLS
-validation and denial-of-service fixes. Revisit with a compatible Wrangler /
-Miniflare release after the complete remote preview below; an isolated Undici
-override or a bundle-only check is not sufficient. These dependencies are
-local development/deployment tooling, not included in the static gallery or
-the genesis package.
+exercising their actual Miniflare integrations. The current Wrangler and
+Miniflare pin `undici@8.13.1` and `ws@8.23.1`, below the maintainers' fixes:
+
+- undici 8.14.1 fixes TLS validation bypasses, such as
+  [GHSA-fgj4-8x8v-fqhm](https://github.com/nodejs/undici/security/advisories/GHSA-fgj4-8x8v-fqhm),
+  cache disclosure, and denial of service.
+- ws 8.23.2 and 8.23.4 fix denial of service, such as
+  [GHSA-8862-65x6-997w](https://github.com/websockets/ws/security/advisories/GHSA-8862-65x6-997w).
+
+`bun audit` does not report these, so check the
+[undici](https://github.com/nodejs/undici/security/advisories) and
+[ws](https://github.com/websockets/ws/security/advisories) advisory lists as
+well before calling the graph clean. Revisit with a Wrangler and Miniflare
+release that pins fixed versions, after the complete remote preview below; an
+isolated override or a bundle-only check is not sufficient. These dependencies
+are local development and deployment tooling, not included in the static gallery
+or the genesis package.
 
 The gallery Worker is `tearleads-continuity`; its hostname is managed in
 tearleads' Terraform stack. Before changing Wrangler, verify the account,

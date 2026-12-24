@@ -48,6 +48,10 @@ a {
   color: inherit;
   text-underline-offset: 0.2em;
 }
+nav a {
+  padding-block: 0.5rem;
+  text-decoration: none;
+}
 a:hover {
   color: var(--accent);
 }
@@ -117,10 +121,6 @@ footer {
 nav {
   display: flex;
   gap: 2rem;
-}
-nav a {
-  padding-block: 0.5rem;
-  text-decoration: none;
 }
 .intro {
   display: grid;
@@ -408,15 +408,15 @@ h1 em {
   text-decoration: none;
   font-size: 0.85rem;
 }
-.file-list a > span:first-child {
-  overflow-wrap: anywhere;
-}
 .file-size {
   color: var(--muted);
   flex-shrink: 0;
 }
 .file-size span {
   margin-left: 0.7rem;
+}
+.file-list a > span:first-child {
+  overflow-wrap: anywhere;
 }
 footer {
   display: flex;

@@ -86,11 +86,7 @@ const TIMES_ITALIC_WIDTHS: readonly number[] = [
 ];
 
 type ProportionalGroup =
-  | "helvetica"
-  | "helvetica-bold"
-  | "times"
-  | "times-bold"
-  | "times-italic";
+  "helvetica" | "helvetica-bold" | "times" | "times-bold" | "times-italic";
 
 interface WinAnsiEntry {
   readonly code: number;
