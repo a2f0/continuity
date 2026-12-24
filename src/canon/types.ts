@@ -15,27 +15,11 @@ export type Sex = "F" | "M" | "X";
 
 /** AAMVA eye color codes. */
 export type EyeColor =
-  | "BLK"
-  | "BLU"
-  | "BRO"
-  | "DIC"
-  | "GRN"
-  | "GRY"
-  | "HAZ"
-  | "MAR"
-  | "PNK";
+  "BLK" | "BLU" | "BRO" | "DIC" | "GRN" | "GRY" | "HAZ" | "MAR" | "PNK";
 
 /** AAMVA hair color codes. */
 export type HairColor =
-  | "BAL"
-  | "BLK"
-  | "BLN"
-  | "BRO"
-  | "GRY"
-  | "RED"
-  | "SDY"
-  | "UNK"
-  | "WHI";
+  "BAL" | "BLK" | "BLN" | "BRO" | "GRY" | "RED" | "SDY" | "UNK" | "WHI";
 
 export type HairStyle =
   | "bald"
@@ -273,21 +257,10 @@ export interface FolderGrant {
 }
 
 export type CalendarColor =
-  | "blue"
-  | "green"
-  | "amber"
-  | "red"
-  | "purple"
-  | "teal"
-  | "pink"
-  | "slate";
+  "blue" | "green" | "amber" | "red" | "purple" | "teal" | "pink" | "slate";
 
 export type CalendarRepeat =
-  | "daily"
-  | "weekdays"
-  | "weekly"
-  | "monthly"
-  | "yearly";
+  "daily" | "weekdays" | "weekly" | "monthly" | "yearly";
 
 /**
  * A date resolved relative to the day the seed runs, so the calendar's current
@@ -427,10 +400,7 @@ export interface AddressBookEntry {
 }
 
 export type WalletDocument =
-  | "drivers_license"
-  | "passport"
-  | "birth_certificate"
-  | "credit_card";
+  "drivers_license" | "passport" | "birth_certificate" | "credit_card";
 
 /** The owner's device: what a fresh tearleads install is seeded with. */
 export interface Device {
