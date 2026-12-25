@@ -150,6 +150,26 @@ describe("asset gallery", () => {
     );
   });
 
+  test("allows same-origin audio and video in Content-Security-Policy", () => {
+    const lines = readFileSync(join(output, "_headers"), "utf8").split("\n");
+    const rootIndex = lines.findIndex((line) => line.trim() === "/*");
+    expect(rootIndex).toBeGreaterThanOrEqual(0);
+    const rootHeaders: string[] = [];
+    for (const line of lines.slice(rootIndex + 1)) {
+      if (line.length > 0 && !/^\s/.test(line)) break;
+      if (line.trim().length > 0) rootHeaders.push(line.trim());
+    }
+    const cspLine = rootHeaders.find((line) =>
+      line.startsWith("Content-Security-Policy:"),
+    );
+    expect(cspLine).toBeDefined();
+    const directives = (cspLine ?? "")
+      .slice("Content-Security-Policy:".length)
+      .split(";")
+      .map((directive) => directive.trim());
+    expect(directives).toContain("media-src 'self'");
+  });
+
   test("tints browser chrome with the page background", () => {
     const paper = readFileSync(join(output, "style.css"), "utf8").match(
       /--paper: (#[0-9a-f]{6});/,
