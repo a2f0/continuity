@@ -47,7 +47,18 @@ async function openGallery(
 ) {
   const context = await browser.newContext({ javaScriptEnabled });
   const batches: Batch[] = [];
+  const requestedPaths: string[] = [];
   await context.addInitScript((setting: Privacy) => {
+    const violations: { directive: string; blockedUri: string }[] = [];
+    Object.defineProperty(window, "__continuityCspViolations", {
+      value: violations,
+    });
+    document.addEventListener("securitypolicyviolation", (event) => {
+      violations.push({
+        directive: event.effectiveDirective,
+        blockedUri: event.blockedURI,
+      });
+    });
     Object.defineProperty(Navigator.prototype, "webdriver", {
       get: () => setting === "automation",
     });
@@ -81,6 +92,7 @@ async function openGallery(
       await route.fulfill({ status: 404 });
       return;
     }
+    requestedPaths.push(url.pathname);
     await route.fulfill({
       body:
         url.pathname === "/" && privacy === "extension"
@@ -96,7 +108,7 @@ async function openGallery(
   const page = await context.newPage();
   await page.clock.install();
   await page.goto(`${site}/?private=secret#sensitive`, { waitUntil: "load" });
-  return { context, page, batches };
+  return { context, page, batches, requestedPaths };
 }
 
 test("trusted clicks flush with gallery attribution and GPC override", async () => {
@@ -264,6 +276,65 @@ test("all gallery content and downloads work with JavaScript disabled", async ()
     );
     expect(await page.locator("#privacy").isVisible()).toBe(true);
     expect(batches).toEqual([]);
+  } finally {
+    await context.close();
+  }
+}, 15_000);
+
+test("serves same-origin audio and video without CSP violations", async () => {
+  const { context, page, requestedPaths } = await openGallery();
+  try {
+    const { mediaSources, cspViolations } = await page.evaluate(async () => {
+      const elements = Array.from(
+        document.querySelectorAll<HTMLMediaElement>("audio[src], video[src]"),
+      );
+      await Promise.all(
+        elements.map(
+          (element) =>
+            new Promise<void>((resolve) => {
+              if (
+                element.readyState >= HTMLMediaElement.HAVE_METADATA ||
+                element.error
+              ) {
+                resolve();
+                return;
+              }
+              const done = () => {
+                element.removeEventListener("loadedmetadata", done);
+                element.removeEventListener("error", done);
+                resolve();
+              };
+              element.addEventListener("loadedmetadata", done);
+              element.addEventListener("error", done);
+              element.load();
+            }),
+        ),
+      );
+      const violations = (
+        window as unknown as {
+          __continuityCspViolations?: {
+            directive: string;
+            blockedUri: string;
+          }[];
+        }
+      ).__continuityCspViolations;
+      return {
+        mediaSources: elements.map((element) => ({
+          tag: element.tagName.toLowerCase(),
+          src: new URL(element.src).pathname,
+          readyState: element.readyState,
+        })),
+        cspViolations: violations,
+      };
+    });
+    expect(mediaSources.some((media) => media.tag === "audio")).toBe(true);
+    expect(mediaSources.some((media) => media.tag === "video")).toBe(true);
+    expect(cspViolations).toEqual([]);
+    for (const media of mediaSources) {
+      expect(requestedPaths).toContain(media.src);
+    }
+    const audio = mediaSources.find((media) => media.tag === "audio");
+    expect(audio?.readyState).toBeGreaterThanOrEqual(1);
   } finally {
     await context.close();
   }
