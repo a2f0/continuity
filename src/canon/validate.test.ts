@@ -102,6 +102,23 @@ describe("validateWorld", () => {
     expect(problems.some((item) => item.includes("555-2368"))).toBe(true);
   });
 
+  test("rejects a workAddress in an unknown jurisdiction", () => {
+    const broken = withCharacter("priya-natarajan", (character) => ({
+      ...character,
+      ...(character.occupation
+        ? {
+            occupation: {
+              ...character.occupation,
+              workAddress: { ...character.address, region: "ZZ" },
+            },
+          }
+        : {}),
+    }));
+    expect(validateWorld(broken)).toContain(
+      "priya-natarajan: workAddress region ZZ is not a known jurisdiction",
+    );
+  });
+
   test("flags a license that expired before the story date", () => {
     const broken = withCharacter("marcus-bell", (character) => ({
       ...character,

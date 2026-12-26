@@ -61,9 +61,12 @@ export const notes: readonly Note[] = [
     id: "cascadia-coast-trip-guide",
     text: ({ character, record }) => {
       const hana = character("hana-kobayashi");
-      const { licenseNumber = "", privileges = "freshwater" } = record(
-        "cascadia-fishing-license",
-      );
+      const hanaMobile = hana.phones.find((p) => p.label === "mobile")?.number;
+      if (!hanaMobile) throw new Error("Missing Hana mobile phone in canon");
+      const { licenseNumber, privileges } = record("cascadia-fishing-license");
+      if (!licenseNumber || !privileges) {
+        throw new Error("Missing fishing license details in canon");
+      }
       return [
         "Cascadia Coast & Lake Kestrel Trip Guide",
         "",
@@ -94,9 +97,9 @@ export const notes: readonly Note[] = [
         "- Leave two gallons of drinking water in the trunk for trailhead refills.",
         "",
         "## 5. Pet Care & Emergency Contacts",
-        `- Pepper stays with ${hana.name.given} (${hana.phones[0]?.number ?? ""}) if cabin rules change.`,
+        `- Pepper stays with ${hana.name.given} (${hanaMobile}) if cabin rules change.`,
         "- Nearest urgent care: Fernwood Valley Clinic, 18 miles south on Highway 114.",
-        "- Marine patrol non-emergency line is on Dad's boating certificate PDF.",
+        "- Cascadia Parks & Marine Board office phone is on Dad's boating certificate PDF.",
         "- Roadside assistance and auto insurance card are stored in the root vault.",
         "",
         "## 6. Departure Checklist",

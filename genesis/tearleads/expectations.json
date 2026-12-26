@@ -455,7 +455,10 @@
         "notes": "Router sits on the bookshelf in Mom and Dad's living room.",
         "tags": "family, network"
       },
-      "attributeCount": 0
+      "attributeCount": 0,
+      "folderPath": [
+        "Family"
+      ]
     },
     {
       "title": "Alder Crest spare key lockbox",
@@ -465,7 +468,10 @@
         "notes": "Mounted under the courtyard bike rack; for Hana and family.",
         "tags": "home, pet"
       },
-      "attributeCount": 0
+      "attributeCount": 0,
+      "folderPath": [
+        "Pepper"
+      ]
     },
     {
       "title": "Fireproof binder lockbox",
@@ -475,7 +481,10 @@
         "notes": "Top shelf of hall closet; holds backup paper copies.",
         "tags": "emergency"
       },
-      "attributeCount": 0
+      "attributeCount": 0,
+      "folderPath": [
+        "Emergency Binder"
+      ]
     }
   ],
   "pdfs": [
@@ -834,7 +843,7 @@
             "Harborlight design showcase",
             "Family game night",
             "Monthly family dinner planning",
-            "Maya & Daniel's anniversary"
+            "Annual emergency kit & insurance review"
           ]
         }
       ],
@@ -1587,7 +1596,7 @@
         "fileName": "Harborlight Release Notes.md",
         "mimeType": "text/markdown",
         "sourceLastModified": "1790811600000",
-        "byteLength": "336"
+        "byteLength": "338"
       }
     },
     {

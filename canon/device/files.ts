@@ -1,10 +1,11 @@
 import type { DeviceFiles } from "../../src/canon/fileTypes";
 
-// Fictional non-PDF file documents seeded into tearleads: an audio chime memo
-// at root, a family waterfront video clip in Family Photos/Videos, deterministic
-// generic text files (GPX bike route at root, cabin CSV in Family/Trips/Lake
-// Kestrel), and Maya's Harborlight Studio .env and JSON design tokens in
-// Work/Harborlight Studio.
+// Fictional non-PDF file documents seeded into tearleads: two synthesized WAV
+// chime memos at root, a family waterfront video clip in Family Photos/Videos,
+// deterministic generic text files (GPX bike route at root, cabin CSV in
+// Family/Trips/Lake Kestrel, release notes Markdown and brand mark SVG in
+// Harborlight Shared), and Maya's Harborlight Studio .env and JSON design
+// tokens in Work/Harborlight Studio.
 export const files: DeviceFiles = {
   audio: [
     {
@@ -91,11 +92,13 @@ export const files: DeviceFiles = {
         "# Harborlight Onboarding Refresh — Release Notes",
         "",
         "## Highlights",
+        "",
         "- Streamlined first-run Explorer and Calendar empty states.",
         "- Added offline sync badges with clearer reconnection guidance.",
         "- Standardized spacing and surface tokens across desktop and mobile.",
         "",
         "## Reviewers",
+        "",
         "- Design lead: Maya Reyes",
         "- Director sign-off: Priya Natarajan",
         "",

@@ -267,9 +267,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 46224,
+      "bytes": 46390,
       "path": "tearleads/expectations.json",
-      "sha256": "28cf8ececaf831393fd618c5087f0b711b62096547b5470429b6955ceb69c1bb"
+      "sha256": "efb22301534531411104b0a1a3d3f9a992b505f19ce7ef348bffa93055298b0a"
     },
     {
       "bytes": 96044,
@@ -282,9 +282,9 @@
       "sha256": "0aa35b4a6466f7c70647e00526169cc5730e0cd0f44859f1994d670e8f2bebc1"
     },
     {
-      "bytes": 336,
+      "bytes": 338,
       "path": "tearleads/harborlight-release-notes.md",
-      "sha256": "bbebd06301ba19ea325ab6490f499373bccc51274b0ca5a42c8a0d4d9338af7a"
+      "sha256": "0f7252c92c803fe78d9e6bc11db5d05a8b39b6368454f3f7a4f446640313809f"
     },
     {
       "bytes": 500874,
@@ -452,9 +452,9 @@
       "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 71937,
+      "bytes": 71997,
       "path": "tearleads/seed.json",
-      "sha256": "0e4667fbcd6df16d6d0dc34df7baa60d4a5c38127608267db8e38b3497c73417"
+      "sha256": "4c0ce53b152cc54f22c976725ab1534dab7dfb4e0501966209dfe2508918db4c"
     },
     {
       "bytes": 10021,

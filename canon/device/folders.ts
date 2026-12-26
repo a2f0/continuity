@@ -1,10 +1,13 @@
 import type { SharedFolder, SharedRecord } from "../../src/canon/types";
 import { workFolder } from "./workFolder";
 
-// Folders tearleads creates under Maya's root (including nested subfolders).
-// The Family group can write in Family (and its nested Health and Trips
-// subfolders via inherited access) and Family Photos (and its nested Videos
-// subfolder). Work is private to Maya.
+// Folders tearleads creates under Maya's root (including nested subfolders):
+// - Family (Family: write; Health and Trips inherit write, Lake Kestrel adds Friends: read)
+// - Family Photos (Family: write; Videos inherits write)
+// - Work (private to Maya; nested Harborlight Studio)
+// - Pepper (Family: write, Neighbors: read)
+// - Emergency Binder (Family: read)
+// - Harborlight Shared (Work: write)
 
 // Records the family keeps together. Maya starts each one, and the others add
 // to it under their own accounts, so its fields and rows have several authors.
@@ -455,11 +458,12 @@ export const folders: readonly SharedFolder[] = [
             repeat: "monthly",
           },
           {
-            title: "Maya & Daniel's anniversary",
+            title: "Annual emergency kit & insurance review",
             start: { kind: "monthDay", day: 15 },
             allDay: true,
-            location: "Port Alder, Cascadia",
-            notes: "Married June 2019 in Port Alder",
+            location: "1427 Alder Crest Ave, Apt 3B",
+            notes:
+              "Check smoke detectors, water jugs, and annual policy renewals",
             repeat: "yearly",
           },
         ],
@@ -628,10 +632,15 @@ export const folders: readonly SharedFolder[] = [
         id: "pepper-care-guide",
         text: ({ character }) => {
           const hana = character("hana-kobayashi");
+          const vetClinic = hana.occupation?.organization;
+          const vetPhone = hana.phones.find((p) => p.label === "work")?.number;
+          if (!vetClinic || !vetPhone) {
+            throw new Error("Missing Hana clinic or work phone in canon");
+          }
           return [
             "Pepper care guide",
             "- Meals: 1 cup kibble at 7:30 AM and 5:30 PM (bin inside pantry)",
-            `- Vet: Dr. ${hana.name.given} ${hana.name.family}, ${hana.occupation?.organization ?? ""} (${hana.phones[1]?.number ?? ""})`,
+            `- Vet: Dr. ${hana.name.given} ${hana.name.family}, ${vetClinic} (${vetPhone})`,
           ].join("\n");
         },
         additions: [
@@ -659,14 +668,24 @@ export const folders: readonly SharedFolder[] = [
       {
         id: "emergency-contacts-and-shutoffs",
         text: ({ character }) => {
+          const maya = character("maya-reyes");
           const rosa = character("rosa-reyes");
           const hana = character("hana-kobayashi");
+          const hanaMobile = hana.phones.find(
+            (p) => p.label === "mobile",
+          )?.number;
+          if (!hanaMobile) {
+            throw new Error("Missing Hana mobile phone in canon");
+          }
+          const mayaStreet = [maya.address.street, maya.address.unit]
+            .filter(Boolean)
+            .join(", ");
           return [
             "Household emergency contacts & shutoffs",
-            `- Apartment water shutoff: utility closet behind washer (1427 Alder Crest Ave, Apt 3B)`,
+            `- Apartment water shutoff: utility closet behind washer (${mayaStreet})`,
             `- Parents' home (${rosa.address.street}): main water valve in workshop north corner`,
-            `- Out-of-area rally point: Port Alder Community Center on Bayfront Way`,
-            `- Pet backup contact: ${hana.name.given} ${hana.name.family} (${hana.phones[0]?.number ?? ""})`,
+            "- Out-of-area rally point: Port Alder Community Center on Bayfront Way",
+            `- Pet backup contact: ${hana.name.given} ${hana.name.family} (${hanaMobile})`,
           ].join("\n");
         },
         additions: [],

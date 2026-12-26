@@ -451,4 +451,70 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
       `record dup-med: PDF ${rxPdf.id} belongs to record maya-cetirizine`,
     ]),
   );
+
+  const missingCardFields = validateWorld(
+    withRecords([
+      {
+        id: "health-no-member",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "health",
+          insurer: "Cascadia Sound",
+          policyholder: "Maya Elena Reyes",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "auto-ok-without-member",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "auto",
+          insurer: "Cedar Hollow Mutual",
+          policyNumber: "CHM-AU-1",
+          policyholder: "Maya Elena Reyes",
+          effectiveDate: "2026-01-01",
+          expirationDate: "2027-01-01",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "auto-missing-number",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "auto",
+          insurer: "Cedar Hollow Mutual",
+          policyholder: "Maya Elena Reyes",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "fishing-missing-fields",
+        kind: "license",
+        fields: {
+          licenseType: "fishing",
+          jurisdiction: "Cascadia",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "med-missing-fields",
+        kind: "medication",
+        fields: {
+          medicationName: "Cetirizine",
+        },
+        attachments: { label: true },
+        additions: [],
+      },
+    ]),
+  );
+  expect(missingCardFields).toEqual([
+    "record health-no-member: card/label attachment is missing required fields: policyNumber, effectiveDate, expirationDate, memberId",
+    "record auto-missing-number: card/label attachment is missing required fields: policyNumber, effectiveDate, expirationDate",
+    "record fishing-missing-fields: card/label attachment is missing required fields: holderName, issuer, licenseNumber, issueDate, expirationDate",
+    "record med-missing-fields: card/label attachment is missing required fields: strength, directions, patientName, pharmacy, prescriptionNumber",
+  ]);
 });

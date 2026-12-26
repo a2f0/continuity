@@ -343,6 +343,13 @@ describe("buildTearleadsSeed", () => {
       "Fireproof binder lockbox",
     ]);
     expect(
+      passcodes.find(({ title }) => title === "88 Juniper Lane Wi-Fi")
+        ?.folderPath,
+    ).toEqual(["Family"]);
+    expect(
+      passcodes.find(({ title }) => title === "Alarm system")?.folderPath,
+    ).toBeUndefined();
+    expect(
       passcodes.find(({ title }) => title === "Alarm system")?.attributeCount,
     ).toBe(2);
     const ssoFields = passcodes.find(

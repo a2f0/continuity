@@ -54,6 +54,7 @@ interface PasscodeExpectation {
   readonly title: string;
   readonly fields: Readonly<Record<string, string>>;
   readonly attributeCount: number;
+  readonly folderPath?: readonly string[];
 }
 
 interface FolderNoteExpectation {
@@ -513,6 +514,25 @@ function documentExpectationsByKind(
     });
 }
 
+function passcodeExpectations(
+  allFiles: readonly {
+    readonly file: SeedFolderFile;
+    readonly folderPath?: readonly string[];
+  }[],
+): PasscodeExpectation[] {
+  return allFiles
+    .filter(({ file }) => file.kind === "passcode")
+    .map(({ file: { fields, rows }, folderPath }) => {
+      const { title = "" } = fields;
+      return {
+        title,
+        fields,
+        attributeCount: rows?.length ?? 0,
+        ...(folderPath ? { folderPath } : {}),
+      };
+    });
+}
+
 export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
   const contact = seed.contacts.find((item) => !item.fields.nickname);
   const [noteText] = seed.notes.map((note) => note.text);
@@ -563,12 +583,7 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
       name: group.name,
       members: group.members.map(rosterName),
     })),
-    passcodes: allFiles
-      .filter(({ file }) => file.kind === "passcode")
-      .map(({ file: { fields, rows } }) => {
-        const { title = "" } = fields;
-        return { title, fields, attributeCount: rows?.length ?? 0 };
-      }),
+    passcodes: passcodeExpectations(allFiles),
     pdfs: pdfExpectations(seed.files, seed.folders),
     folders: seed.folders.map((folder) =>
       folderExpectation(folder, rosterName),
