@@ -294,7 +294,7 @@
     {
       "bytes": 52617,
       "path": "tearleads/expectations.json",
-      "sha256": "264ed5da52893583715bac9e656872dc669003ddf72432bf36ac8bfdcfec8740"
+      "sha256": "7ce764159da7ad113ee7efd3e45cdb6b99df46c1b9116549dd4b626ef16cfbd7"
     },
     {
       "bytes": 96044,
@@ -477,9 +477,9 @@
       "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 89848,
+      "bytes": 89834,
       "path": "tearleads/seed.json",
-      "sha256": "dd2ed4e6540f09d9bfc9658ba30cc51dd8d5250ba0505eb9167442a9839e91b6"
+      "sha256": "8d8d799094e172759da10c1092753c106966a651888edda0d9cee1e9e8819345"
     },
     {
       "bytes": 10021,

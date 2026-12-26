@@ -17,7 +17,7 @@ attachments.
     avatar and multi-photo gallery) on `SeedSpec`;
   - `photos` multi-photo galleries on `SeedContact` derived from household
     photos each character appears in;
-  - `id` and `favorite` flags on folders, notes, and files;
+  - `id` on notes and files, and `favorite` flags on folders, notes, and files;
   - `icon` (`theme:<icon-name>` validated against tearleads' icon pack
     vocabulary), `linkedDocuments` (multi-folder DAG links), and
     `primaryDocument` (e.g. `Family/Health/Mom` linked to `rosa-reyes` and

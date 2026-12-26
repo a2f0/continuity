@@ -745,7 +745,7 @@
               "id": "install-weekend",
               "text": "Book Sam for the install weekend",
               "priority": "high",
-              "dueOffsetDays": "2",
+              "dueOffsetDays": "6",
               "assigneeContact": "maya-reyes",
               "order": "2"
             }
@@ -765,7 +765,7 @@
                   "parentRef": "install-weekend",
                   "text": "Pull the old rails and posts",
                   "priority": "medium",
-                  "dueOffsetDays": "4",
+                  "dueOffsetDays": "3",
                   "assigneeContact": "carlos-reyes",
                   "order": "4"
                 }
@@ -803,7 +803,7 @@
                   "parentRef": "install-weekend",
                   "text": "Sand and stain the new rails",
                   "priority": "low",
-                  "dueOffsetDays": "6",
+                  "dueOffsetDays": "5",
                   "assigneeContact": "theo-reyes",
                   "order": "7"
                 }
@@ -1235,7 +1235,7 @@
               "id": "publish-tokens",
               "text": "Publish updated design tokens package",
               "priority": "high",
-              "dueOffsetDays": "3",
+              "dueOffsetDays": "5",
               "assigneeContact": "maya-reyes",
               "order": "2"
             }
@@ -1255,7 +1255,7 @@
                   "parentRef": "publish-tokens",
                   "text": "Schedule engineering handoff walkthrough",
                   "priority": "medium",
-                  "dueOffsetDays": "5",
+                  "dueOffsetDays": "3",
                   "assigneeContact": "priya-natarajan",
                   "order": "4"
                 }

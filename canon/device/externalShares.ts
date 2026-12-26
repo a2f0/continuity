@@ -1,3 +1,4 @@
+import { formatMonthDay } from "../../src/canon/dates";
 import type { ExternalShare } from "../../src/canon/types";
 
 // Peer organizations sharing folders inbound with Maya Reyes, showcasing
@@ -49,7 +50,7 @@ export const externalShares: readonly ExternalShare[] = [
               },
               {
                 title: "Monthly design system guild",
-                start: { kind: "firstWeekdayOfMonth", weekday: 4 },
+                start: { kind: "monthDay", day: 14 },
                 allDay: false,
                 startTime: "11:00",
                 endTime: "12:00",
@@ -100,11 +101,12 @@ export const externalShares: readonly ExternalShare[] = [
           },
           {
             id: "aurelia-family-contacts",
-            text: [
-              "Aurelia family contacts",
-              "- Tía Elena Reyes — Calle del Puerto 18, Aurelia, Utopia",
-              "- Yearly video call every July 22 for Rosa's birthday",
-            ].join("\n"),
+            text: ({ character }) =>
+              [
+                "Aurelia family contacts",
+                "- Tía Elena Reyes — Calle del Puerto 18, Aurelia, Utopia",
+                `- Yearly video call every ${formatMonthDay(character("rosa-reyes").birthDate)} for Rosa's birthday`,
+              ].join("\n"),
           },
         ],
       },

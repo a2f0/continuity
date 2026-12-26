@@ -350,6 +350,11 @@
     {
       "id": "maya-reyes-drivers-license",
       "favorite": true,
+      "kind": "drivers_license",
+      "fields": {
+        "expirationDate": "2032-03-14",
+        "licenseId": "R620-4183-9147"
+      },
       "attachments": [
         {
           "file": "drivers-license-front.jpg",
@@ -361,29 +366,24 @@
           "mimeType": "image/jpeg",
           "slot": "back"
         }
-      ],
-      "fields": {
-        "expirationDate": "2032-03-14",
-        "licenseId": "R620-4183-9147"
-      },
-      "kind": "drivers_license"
+      ]
     },
     {
       "id": "maya-reyes-passport",
-      "attachments": [
-        {
-          "file": "passport.jpg",
-          "mimeType": "image/jpeg",
-          "slot": "passport-image"
-        }
-      ],
+      "kind": "passport",
       "fields": {
         "expirationDate": "2033-06-01",
         "fullName": "Maya Elena Reyes",
         "issuingCountry": "Utopia",
         "passportNumber": "UA4821937"
       },
-      "kind": "passport"
+      "attachments": [
+        {
+          "file": "passport.jpg",
+          "mimeType": "image/jpeg",
+          "slot": "passport-image"
+        }
+      ]
     },
     {
       "id": "maya-reyes-birth-certificate",
@@ -1086,7 +1086,7 @@
           "id": "bike-check",
           "text": "Check gravel tire pressure and brake pads",
           "priority": "high",
-          "dueOffsetDays": "-1",
+          "dueOffsetDays": "1",
           "assigneeContact": "maya-reyes",
           "notes": "Marcus recommended 42 psi for wet gravel",
           "order": "3"
@@ -1095,7 +1095,7 @@
           "parentRef": "bike-check",
           "text": "Inspect front and rear brake pad wear",
           "priority": "medium",
-          "dueOffsetDays": "0",
+          "dueOffsetDays": "-1",
           "assigneeContact": "maya-reyes",
           "order": "4"
         },
@@ -1103,7 +1103,7 @@
           "parentRef": "bike-check",
           "text": "Pack spare tubes and CO2 cartridges",
           "priority": "low",
-          "dueOffsetDays": "1",
+          "dueOffsetDays": "0",
           "assigneeContact": "maya-reyes",
           "order": "5"
         },
@@ -1589,7 +1589,7 @@
               "id": "install-weekend",
               "text": "Book Sam for the install weekend",
               "priority": "high",
-              "dueOffsetDays": "2",
+              "dueOffsetDays": "6",
               "assigneeContact": "maya-reyes",
               "order": "2"
             }
@@ -1609,7 +1609,7 @@
                   "parentRef": "install-weekend",
                   "text": "Pull the old rails and posts",
                   "priority": "medium",
-                  "dueOffsetDays": "4",
+                  "dueOffsetDays": "3",
                   "assigneeContact": "carlos-reyes",
                   "order": "4"
                 }
@@ -1647,7 +1647,7 @@
                   "parentRef": "install-weekend",
                   "text": "Sand and stain the new rails",
                   "priority": "low",
-                  "dueOffsetDays": "6",
+                  "dueOffsetDays": "5",
                   "assigneeContact": "theo-reyes",
                   "order": "7"
                 }
@@ -2415,7 +2415,7 @@
                   "id": "rework-empty-states",
                   "text": "Rework empty states before Thursday review",
                   "priority": "high",
-                  "dueOffsetDays": "0",
+                  "dueOffsetDays": "2",
                   "assigneeContact": "maya-reyes",
                   "notes": "Focus on Explorer and Calendar first-run prompts",
                   "order": "2"
@@ -2424,7 +2424,7 @@
                   "parentRef": "rework-empty-states",
                   "text": "Export SVG illustrations for offline mode",
                   "priority": "medium",
-                  "dueOffsetDays": "2",
+                  "dueOffsetDays": "0",
                   "assigneeContact": "maya-reyes",
                   "order": "3"
                 },
@@ -2653,7 +2653,7 @@
               "id": "publish-tokens",
               "text": "Publish updated design tokens package",
               "priority": "high",
-              "dueOffsetDays": "3",
+              "dueOffsetDays": "5",
               "assigneeContact": "maya-reyes",
               "order": "2"
             }
@@ -2673,7 +2673,7 @@
                   "parentRef": "publish-tokens",
                   "text": "Schedule engineering handoff walkthrough",
                   "priority": "medium",
-                  "dueOffsetDays": "5",
+                  "dueOffsetDays": "3",
                   "assigneeContact": "priya-natarajan",
                   "order": "4"
                 }
@@ -2796,8 +2796,8 @@
                 {
                   "title": "Monthly design system guild",
                   "start": {
-                    "kind": "firstWeekdayOfMonth",
-                    "weekday": 4
+                    "kind": "monthDay",
+                    "day": 14
                   },
                   "allDay": false,
                   "startTime": "11:00",

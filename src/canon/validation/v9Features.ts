@@ -1,7 +1,11 @@
-import { allFolders, findCharacter, resolveNoteText } from "../derive";
+import {
+  allFolders,
+  characterDocumentId,
+  findCharacter,
+  resolveNoteText,
+} from "../derive";
 import { ATTACHED_PDF_KINDS } from "../pdfTypes";
 import type {
-  CharacterDocumentRef,
   ExternalShareFolder,
   FolderAccess,
   Note,
@@ -155,11 +159,24 @@ export function checkFolderIcon(
     : [`${where} icon ${icon} is not a known tearleads icon`];
 }
 
-export function characterDocumentId(ref: CharacterDocumentRef): string {
-  return `${ref.character}-${ref.kind.replaceAll("_", "-")}`;
+export function checkNoteEntry(world: World, note: Note): string[] {
+  const attachmentProblems = checkNoteAttachments(world, note);
+  try {
+    return [
+      ...(resolveNoteText(world, note).trim()
+        ? []
+        : [`note ${note.id} is empty`]),
+      ...attachmentProblems,
+    ];
+  } catch (error) {
+    return [
+      `note ${note.id}: ${error instanceof Error ? error.message : String(error)}`,
+      ...attachmentProblems,
+    ];
+  }
 }
 
-export function checkNoteAttachments(world: World, note: Note): string[] {
+function checkNoteAttachments(world: World, note: Note): string[] {
   const { attachments } = note;
   if (attachments === undefined) return [];
   const where = `note ${note.id}`;
@@ -195,35 +212,70 @@ export function checkNoteAttachments(world: World, note: Note): string[] {
   return problems;
 }
 
-export function collectLinkableDocumentIds(world: World): Set<string> {
+function linkableIdsByKind(world: World): readonly ReadonlySet<string>[] {
   const { device } = world;
   const folders = allFolders(device.tearleads.folders);
-  const ids = new Set<string>([
-    ...device.addressBook.map((entry) => entry.character),
-    ...device.notes.map((note) => note.id),
-    ...(device.records ?? []).map((record) => record.id),
-    ...device.passcodes.map((passcode) => passcode.id),
-    ...device.household.photos.map((photo) => photo.id),
-    ...device.household.equipment.map((item) => item.id),
-    ...(device.household.vehicles ?? []).map((vehicle) => vehicle.id),
-    ...device.pdfs
-      .filter((pdf) => !ATTACHED_PDF_KINDS.has(pdf.kind))
-      .map((pdf) => pdf.id),
-    ...(device.files?.audio ?? []).map((item) => item.id),
-    ...(device.files?.videos ?? []).map((item) => item.id),
-    ...(device.files?.generic ?? []).map((item) => item.id),
-    ...(device.files?.env ?? []).map((item) => item.id),
-    ...(device.files?.json ?? []).map((item) => item.id),
-  ]);
-  for (const folder of folders) {
-    for (const note of folder.notes) ids.add(note.id);
-    for (const record of folder.records ?? []) ids.add(record.id);
-    for (const passcode of folder.passcodes ?? []) ids.add(passcode.id);
-    for (const ref of folder.characterDocuments ?? []) {
-      ids.add(characterDocumentId(ref));
-    }
-  }
-  return ids;
+  const externalJsonIds = new Set(
+    (device.tearleads.externalShares ?? []).flatMap((share) =>
+      share.folders.flatMap((folder) => folder.jsonFiles ?? []),
+    ),
+  );
+  return [
+    new Set(device.addressBook.map((entry) => entry.character)),
+    new Set(
+      device.wallet.map((kind) =>
+        characterDocumentId({ character: device.owner, kind }),
+      ),
+    ),
+    new Set([
+      ...device.notes.map((note) => note.id),
+      ...folders.flatMap((folder) => folder.notes.map((note) => note.id)),
+    ]),
+    new Set([
+      ...(device.records ?? []).map((record) => record.id),
+      ...folders.flatMap((folder) =>
+        (folder.records ?? []).map((record) => record.id),
+      ),
+    ]),
+    new Set([
+      ...device.passcodes.map((passcode) => passcode.id),
+      ...folders.flatMap((folder) =>
+        (folder.passcodes ?? []).map((passcode) => passcode.id),
+      ),
+    ]),
+    new Set(
+      folders.flatMap((folder) =>
+        (folder.characterDocuments ?? []).map(characterDocumentId),
+      ),
+    ),
+    new Set(device.household.photos.map((photo) => photo.id)),
+    new Set(device.household.equipment.map((item) => item.id)),
+    new Set((device.household.vehicles ?? []).map((vehicle) => vehicle.id)),
+    new Set(
+      device.pdfs
+        .filter((pdf) => !ATTACHED_PDF_KINDS.has(pdf.kind))
+        .map((pdf) => pdf.id),
+    ),
+    new Set((device.files?.audio ?? []).map((item) => item.id)),
+    new Set((device.files?.videos ?? []).map((item) => item.id)),
+    new Set((device.files?.generic ?? []).map((item) => item.id)),
+    new Set((device.files?.env ?? []).map((item) => item.id)),
+    new Set(
+      (device.files?.json ?? [])
+        .filter((item) => !externalJsonIds.has(item.id))
+        .map((item) => item.id),
+    ),
+  ];
+}
+
+export function collectLinkableDocumentIds(world: World): Set<string> {
+  return new Set(linkableIdsByKind(world).flatMap((group) => [...group]));
+}
+
+export function checkUniqueLinkableIds(world: World): string[] {
+  return duplicates(
+    linkableIdsByKind(world).flatMap((group) => [...group]),
+  ).map((id) => `linkable document ID "${id}" collides across kinds`);
 }
 
 function directFolderDocumentIds(folder: SharedFolder): Set<string> {
@@ -350,10 +402,7 @@ function checkExternalShareFolder(
   }
   problems.push(...checkFolderIcon(fWhere, folder.icon));
   for (const note of folder.notes) {
-    if (!resolveNoteText(world, note).trim()) {
-      problems.push(`note ${note.id} is empty`);
-    }
-    problems.push(...checkNoteAttachments(world, note));
+    problems.push(...checkNoteEntry(world, note));
   }
   for (const calendar of folder.calendars ?? []) {
     if (calendar.additions?.length) {
@@ -460,10 +509,7 @@ export function checkTrash(world: World): string[] {
     problems.push("trash.passcodes is empty; leave it out");
   }
   for (const note of trash.notes ?? []) {
-    if (!resolveNoteText(world, note).trim()) {
-      problems.push(`note ${note.id} is empty`);
-    }
-    problems.push(...checkNoteAttachments(world, note));
+    problems.push(...checkNoteEntry(world, note));
   }
   return problems;
 }

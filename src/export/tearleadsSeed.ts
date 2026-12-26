@@ -1,10 +1,6 @@
 import {
-  driversLicenseExpiration,
+  characterDocumentId,
   findCharacter,
-  findJurisdiction,
-  findPassportIssuer,
-  legalName,
-  passportExpiration,
   resolveNoteText,
 } from "../canon/derive";
 import {
@@ -49,8 +45,10 @@ import {
   sharedRecordFile,
 } from "./sharedRecords";
 import {
+  buildDriversLicenseSeedFile,
   buildExternalShareExpectations,
   buildFavoritesExpectation,
+  buildPassportSeedFile,
   buildSeedContact,
   buildSeedExternalShares,
   buildSeedNote,
@@ -180,57 +178,39 @@ function walletFiles(world: World): SeedFile[] {
   const owner = findCharacter(world, world.device.owner);
   const favorites = new Set(world.device.tearleads.favoriteWallet ?? []);
   const files: SeedFile[] = [];
-  const license = owner.documents.driversLicense;
-  if (world.device.wallet.includes("drivers_license") && license) {
-    const jurisdiction = findJurisdiction(world, license.jurisdiction);
-    files.push({
-      id: `${owner.id}-drivers-license`,
-      ...(favorites.has("drivers_license") ? { favorite: true as const } : {}),
-      attachments: [
+  if (
+    world.device.wallet.includes("drivers_license") &&
+    owner.documents.driversLicense
+  ) {
+    files.push(
+      buildDriversLicenseSeedFile(
+        world,
+        owner,
         {
-          file: TEARLEADS_FILES.driversLicenseFront,
-          mimeType: "image/jpeg",
-          slot: "front",
+          front: TEARLEADS_FILES.driversLicenseFront,
+          back: TEARLEADS_FILES.driversLicenseBack,
         },
-        {
-          file: TEARLEADS_FILES.driversLicenseBack,
-          mimeType: "image/jpeg",
-          slot: "back",
-        },
-      ],
-      fields: {
-        expirationDate: driversLicenseExpiration(owner, license, jurisdiction),
-        licenseId: license.number,
-      },
-      kind: "drivers_license",
-    });
+        favorites.has("drivers_license") ? true : undefined,
+      ),
+    );
   }
-  const passport = owner.documents.passport;
-  if (world.device.wallet.includes("passport") && passport) {
-    const issuer = findPassportIssuer(world, passport.issuer);
-    files.push({
-      id: `${owner.id}-passport`,
-      ...(favorites.has("passport") ? { favorite: true as const } : {}),
-      attachments: [
-        {
-          file: TEARLEADS_FILES.passport,
-          mimeType: "image/jpeg",
-          slot: "passport-image",
-        },
-      ],
-      fields: {
-        expirationDate: passportExpiration(passport, issuer),
-        fullName: legalName(owner),
-        issuingCountry: issuer.name,
-        passportNumber: passport.number,
-      },
-      kind: "passport",
-    });
+  if (world.device.wallet.includes("passport") && owner.documents.passport) {
+    files.push(
+      buildPassportSeedFile(
+        world,
+        owner,
+        TEARLEADS_FILES.passport,
+        favorites.has("passport") ? true : undefined,
+      ),
+    );
   }
   const { birthCertificate, creditCard } = owner.documents;
   if (world.device.wallet.includes("birth_certificate") && birthCertificate) {
     files.push({
-      id: `${owner.id}-birth-certificate`,
+      id: characterDocumentId({
+        character: owner.id,
+        kind: "birth_certificate",
+      }),
       ...(favorites.has("birth_certificate")
         ? { favorite: true as const }
         : {}),
@@ -247,7 +227,7 @@ function walletFiles(world: World): SeedFile[] {
   }
   if (world.device.wallet.includes("credit_card") && creditCard) {
     files.push({
-      id: `${owner.id}-credit-card`,
+      id: characterDocumentId({ character: owner.id, kind: "credit_card" }),
       ...(favorites.has("credit_card") ? { favorite: true as const } : {}),
       kind: "credit_card",
       fields: creditCardFields(owner, creditCard),

@@ -135,7 +135,7 @@ export const workFolder: SharedFolder = {
               id: "rework-empty-states",
               text: "Rework empty states before Thursday review",
               priority: "high",
-              dueOffsetDays: "0",
+              dueOffsetDays: "2",
               assigneeContact: "maya-reyes",
               notes: "Focus on Explorer and Calendar first-run prompts",
             },
@@ -143,7 +143,7 @@ export const workFolder: SharedFolder = {
               parentRef: "rework-empty-states",
               text: "Export SVG illustrations for offline mode",
               priority: "medium",
-              dueOffsetDays: "2",
+              dueOffsetDays: "0",
               assigneeContact: "maya-reyes",
             },
             {

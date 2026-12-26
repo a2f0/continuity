@@ -1,9 +1,9 @@
 import { validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
-import { allFolders, findCharacter, resolveNoteText } from "../derive";
+import { allFolders, findCharacter } from "../derive";
 import type { Device, World } from "../types";
 import { duplicates } from "./identifiers";
-import { checkNoteAttachments } from "./v9Features";
+import { checkNoteEntry } from "./v9Features";
 
 function checkTearleadsSettings(device: Device): string[] {
   const problems: string[] = [];
@@ -108,20 +108,5 @@ export function checkNotes(world: World): string[] {
     ...allFolders(world.device.tearleads.folders).flatMap(
       (folder) => folder.notes,
     ),
-  ].flatMap((note) => {
-    const attachmentProblems = checkNoteAttachments(world, note);
-    try {
-      return [
-        ...(resolveNoteText(world, note).trim()
-          ? []
-          : [`note ${note.id} is empty`]),
-        ...attachmentProblems,
-      ];
-    } catch (error) {
-      return [
-        `note ${note.id}: ${error instanceof Error ? error.message : String(error)}`,
-        ...attachmentProblems,
-      ];
-    }
-  });
+  ].flatMap((note) => checkNoteEntry(world, note));
 }

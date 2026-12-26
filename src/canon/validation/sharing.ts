@@ -1,5 +1,5 @@
 import { isIsoDate } from "../dates";
-import { allFolders } from "../derive";
+import { allFolders, characterDocumentId } from "../derive";
 import { ATTACHED_PDF_KINDS } from "../pdfTypes";
 import type {
   CalendarColor,
@@ -15,12 +15,12 @@ import type {
 import { duplicates } from "./identifiers";
 import { checkFolderRecords } from "./records";
 import {
-  characterDocumentId,
   checkExternalShares,
   checkFolderCharacterDocuments,
   checkFolderIcon,
   checkFolderLinksAndPrimary,
   checkTrash,
+  checkUniqueLinkableIds,
   collectLinkableDocumentIds,
 } from "./v9Features";
 
@@ -533,6 +533,7 @@ export function checkFolders(world: World): string[] {
       ),
     ]).map((id) => `record ID "${id}" is used more than once`),
     ...checkFolderLevel(world, rootFolders, new Set(), linkableIds),
+    ...checkUniqueLinkableIds(world),
     ...checkTrash(world),
     ...checkExternalShares(world, checkCalendar),
   ];

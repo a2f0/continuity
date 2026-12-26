@@ -1,4 +1,5 @@
 import {
+  characterDocumentId,
   driversLicenseExpiration,
   findCharacter,
   findJurisdiction,
@@ -16,7 +17,6 @@ import type {
   PostalAddress,
   World,
 } from "../canon/types";
-import { characterDocumentId } from "../canon/validation/v9Features";
 import { jsonSeedFile } from "./fileSeed";
 import type {
   SeedAttachment,
@@ -140,50 +140,53 @@ export function resolveNoteAttachments(
   });
 }
 
-export function characterDocumentFile(
+export function buildDriversLicenseSeedFile(
   world: World,
-  ref: CharacterDocumentRef,
-): SeedFolderFile {
-  const character = findCharacter(world, ref.character);
-  const id = characterDocumentId(ref);
-  if (ref.kind === "drivers_license") {
-    const license = character.documents.driversLicense;
-    if (!license) {
-      throw new Error(`Character ${ref.character} has no driversLicense.`);
-    }
-    const jurisdiction = findJurisdiction(world, license.jurisdiction);
-    return {
-      id,
-      kind: "drivers_license",
-      fields: {
-        expirationDate: driversLicenseExpiration(
-          character,
-          license,
-          jurisdiction,
-        ),
-        licenseId: license.number,
-      },
-      attachments: [
-        {
-          file: CHARACTER_DOC_FILES.driversLicenseFront(character.id),
-          mimeType: "image/jpeg",
-          slot: "front",
-        },
-        {
-          file: CHARACTER_DOC_FILES.driversLicenseBack(character.id),
-          mimeType: "image/jpeg",
-          slot: "back",
-        },
-      ],
-    };
+  character: Character,
+  files: { readonly front: string; readonly back: string },
+  favorite?: true,
+): SeedFile {
+  const license = character.documents.driversLicense;
+  if (!license) {
+    throw new Error(`Character ${character.id} has no driversLicense.`);
   }
+  const jurisdiction = findJurisdiction(world, license.jurisdiction);
+  return {
+    id: characterDocumentId({
+      character: character.id,
+      kind: "drivers_license",
+    }),
+    ...(favorite ? { favorite: true as const } : {}),
+    kind: "drivers_license",
+    fields: {
+      expirationDate: driversLicenseExpiration(
+        character,
+        license,
+        jurisdiction,
+      ),
+      licenseId: license.number,
+    },
+    attachments: [
+      { file: files.front, mimeType: "image/jpeg", slot: "front" },
+      { file: files.back, mimeType: "image/jpeg", slot: "back" },
+    ],
+  };
+}
+
+export function buildPassportSeedFile(
+  world: World,
+  character: Character,
+  file: string,
+  favorite?: true,
+): SeedFile {
   const passport = character.documents.passport;
   if (!passport) {
-    throw new Error(`Character ${ref.character} has no passport.`);
+    throw new Error(`Character ${character.id} has no passport.`);
   }
   const issuer = findPassportIssuer(world, passport.issuer);
   return {
-    id,
+    id: characterDocumentId({ character: character.id, kind: "passport" }),
+    ...(favorite ? { favorite: true as const } : {}),
     kind: "passport",
     fields: {
       expirationDate: passportExpiration(passport, issuer),
@@ -191,14 +194,26 @@ export function characterDocumentFile(
       issuingCountry: issuer.name,
       passportNumber: passport.number,
     },
-    attachments: [
-      {
-        file: CHARACTER_DOC_FILES.passport(character.id),
-        mimeType: "image/jpeg",
-        slot: "passport-image",
-      },
-    ],
+    attachments: [{ file, mimeType: "image/jpeg", slot: "passport-image" }],
   };
+}
+
+export function characterDocumentFile(
+  world: World,
+  ref: CharacterDocumentRef,
+): SeedFolderFile {
+  const character = findCharacter(world, ref.character);
+  if (ref.kind === "drivers_license") {
+    return buildDriversLicenseSeedFile(world, character, {
+      front: CHARACTER_DOC_FILES.driversLicenseFront(character.id),
+      back: CHARACTER_DOC_FILES.driversLicenseBack(character.id),
+    });
+  }
+  return buildPassportSeedFile(
+    world,
+    character,
+    CHARACTER_DOC_FILES.passport(character.id),
+  );
 }
 
 export function buildSeedNote(
