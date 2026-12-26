@@ -1,10 +1,11 @@
 import type { DeviceFiles } from "../../src/canon/fileTypes";
 
-// Fictional non-PDF file documents seeded into tearleads: an audio chime memo
-// at root, a family waterfront video clip in Family Photos/Videos, deterministic
-// generic text files (GPX bike route at root, cabin CSV in Family/Trips/Lake
-// Kestrel), and Maya's Harborlight Studio .env and JSON design tokens in
-// Work/Harborlight Studio.
+// Fictional non-PDF file documents seeded into tearleads: two synthesized WAV
+// chime memos at root, a family waterfront video clip in Family Photos/Videos,
+// deterministic generic text files (GPX bike route at root, cabin CSV in
+// Family/Trips/Lake Kestrel, release notes Markdown and brand mark SVG in
+// Harborlight Shared), and Maya's Harborlight Studio .env and JSON design
+// tokens in Work/Harborlight Studio.
 export const files: DeviceFiles = {
   audio: [
     {
@@ -13,6 +14,13 @@ export const files: DeviceFiles = {
       recordedAt: "2026-09-28T09:00:00-07:00",
       durationMs: 3000,
       notesHz: [523.25, 659.25, 783.99, 1046.5],
+    },
+    {
+      id: "cedar-hollow-porch-chime",
+      fileName: "Cedar Hollow Porch Chime.wav",
+      recordedAt: "2026-09-27T17:45:00-07:00",
+      durationMs: 3600,
+      notesHz: [392.0, 440.0, 523.25, 587.33, 659.25, 783.99],
     },
   ],
   videos: [
@@ -71,6 +79,44 @@ export const files: DeviceFiles = {
         "Cast iron skillet,Kitchen,Daniel,Yes",
         "Pepper food and travel bowl,Pet,Hana,Yes",
         "First aid kit,Safety,Daniel,Yes",
+        "",
+      ].join("\n"),
+    },
+    {
+      id: "harborlight-release-notes",
+      extension: "md",
+      fileName: "Harborlight Release Notes.md",
+      mimeType: "text/markdown",
+      modifiedAt: "2026-09-30T16:40:00-07:00",
+      content: [
+        "# Harborlight Onboarding Refresh — Release Notes",
+        "",
+        "## Highlights",
+        "",
+        "- Streamlined first-run Explorer and Calendar empty states.",
+        "- Added offline sync badges with clearer reconnection guidance.",
+        "- Standardized spacing and surface tokens across desktop and mobile.",
+        "",
+        "## Reviewers",
+        "",
+        "- Design lead: Maya Reyes",
+        "- Director sign-off: Priya Natarajan",
+        "",
+      ].join("\n"),
+    },
+    {
+      id: "harborlight-brand-mark",
+      extension: "svg",
+      fileName: "harborlight-brand-mark.svg",
+      mimeType: "image/svg+xml",
+      modifiedAt: "2026-09-29T11:20:00-07:00",
+      content: [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">',
+        '  <rect width="120" height="120" rx="22" fill="#2f6b63"/>',
+        '  <path d="M60 22 L84 96 H36 Z" fill="#f5f5f3" opacity="0.92"/>',
+        '  <circle cx="60" cy="48" r="10" fill="#e9c46a"/>',
+        '  <rect x="24" y="96" width="72" height="6" rx="3" fill="#cfe3df"/>',
+        "</svg>",
         "",
       ].join("\n"),
     },

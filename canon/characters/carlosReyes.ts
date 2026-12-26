@@ -32,6 +32,13 @@ export const carlosReyes: Character = {
   occupation: {
     title: "Marine Electrician",
     organization: "Port Alder Boatyard",
+    workAddress: {
+      street: "14 Drydock Lane",
+      city: "Port Alder",
+      region: "CS",
+      postalCode: "98470",
+      country: "USA",
+    },
   },
   bio: "Carlos grew up in Aurelia, Utopia, where he met Rosa and worked on harbor ferries before moving the family to Cascadia in 1998. He has wired fishing boats and wooden skiffs at Port Alder Boatyard for twenty-five years, keeps an orderly workshop behind the house on Juniper Lane, and has been waiting patiently for Sam Whitfield to help replace the porch railing.",
   signature: { font: "dawning-of-a-new-day", text: "Carlos E. Reyes" },

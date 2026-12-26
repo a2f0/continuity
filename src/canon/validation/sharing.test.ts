@@ -15,7 +15,11 @@ function withFolders(
     ...world,
     device: {
       ...world.device,
-      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
+      notes: world.device.notes.filter(
+        (note) =>
+          note.id !== "sunday-dinner" &&
+          note.id !== "cascadia-coast-trip-guide",
+      ),
       pdfs: [],
       records: [],
       household: { ...world.device.household, vehicles: [] },
@@ -23,6 +27,7 @@ function withFolders(
         ...world.device.tearleads,
         folders: folders.map((folder) => ({
           ...folder,
+          passcodes: folder.passcodes ?? [],
           pdfs: [],
           records: (folder.records ?? []).map(
             ({ attachments: _a, ...item }) => item,
@@ -160,13 +165,13 @@ describe("shared folders", () => {
             grants: [
               { group: "Family", access: "write" },
               { group: "Family", access: "read" },
-              { group: "Work", access: "read" },
+              { group: "Board", access: "read" },
             ],
           },
         ]),
       ),
     ).toEqual([
-      "folder Family grants Work, which is not a group",
+      "folder Family grants Board, which is not a group",
       "folder Family grants Family more than once",
     ]);
   });
@@ -242,7 +247,14 @@ describe("shared folders", () => {
       validateWorld(
         withFolders([
           family,
-          { ...family, name: "Family", notes: [], calendars: [], records: [] },
+          {
+            ...family,
+            name: "Family",
+            notes: [],
+            calendars: [],
+            records: [],
+            passcodes: [],
+          },
           {
             name: "a/b",
             grants: [],
@@ -254,6 +266,26 @@ describe("shared folders", () => {
       'note ID "gift-ideas" is used more than once',
       'folder name "a/b" is not a plain name',
       "the folder Family is listed more than once",
+    ]);
+  });
+
+  test("reject folder passcodes that collide with root or other folders", () => {
+    const [rootPasscode] = world.device.passcodes;
+    if (!rootPasscode) throw new Error("Expected root passcode");
+    expect(
+      validateWorld(
+        withFolders([
+          {
+            name: "Shared Codes",
+            grants: [],
+            notes: [],
+            passcodes: [rootPasscode],
+          },
+        ]),
+      ),
+    ).toEqual([
+      `passcode ID "${rootPasscode.id}" is used more than once`,
+      `the passcode title ${rootPasscode.title} is used more than once`,
     ]);
   });
 

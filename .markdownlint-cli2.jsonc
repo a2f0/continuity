@@ -6,6 +6,7 @@
   "gitignore": false,
   // Managed skill formatting is owned upstream and checked by agents:check.
   "ignores": [
+    "genesis/**/*.md",
     ".agents/skills/app-store-readiness/SKILL.md",
     ".agents/skills/app-store-readiness/references/android.md",
     ".agents/skills/app-store-readiness/references/ios.md",

@@ -171,7 +171,7 @@ export interface VehicleExpectation {
   readonly title: string;
   readonly imageCount: number;
   readonly hasRegistrationPdf: boolean;
-  readonly hasTitlePdf?: boolean;
+  readonly hasTitlePdf: boolean;
   readonly fields: Readonly<Record<string, string>>;
   readonly avatar?: string;
   readonly serviceCount: number;
@@ -254,12 +254,10 @@ export function householdExpectations(
           (item) =>
             item.slot === "registration" && item.mimeType === "application/pdf",
         ),
-        ...(file.attachments.some(
+        hasTitlePdf: file.attachments.some(
           (item) =>
             item.slot === "title" && item.mimeType === "application/pdf",
-        )
-          ? { hasTitlePdf: true }
-          : {}),
+        ),
         fields: file.fields,
         ...(avatar ? { avatar } : {}),
         serviceCount: file.rows?.length ?? 0,

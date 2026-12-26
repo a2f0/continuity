@@ -197,9 +197,8 @@ function drawFooter(
   startY: number,
   input: InsuranceDeclarationsInput,
 ): void {
-  const { spec } = input;
+  const { spec, mortgagee } = input;
   let y = startY;
-  const mortgagee = input.mortgagee ?? spec.mortgagee;
   if (mortgagee) {
     page.roundedRect(MARGIN, y, CONTENT_WIDTH, 54, 5, {
       fill: SURFACE,

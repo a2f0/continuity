@@ -30,7 +30,13 @@ export function checkIds(world: World): string[] {
         (note) => note.id,
       ),
     ],
-    ["passcode", world.device.passcodes.map((passcode) => passcode.id)],
+    [
+      "passcode",
+      [
+        ...world.device.passcodes,
+        ...folders.flatMap((folder) => folder.passcodes ?? []),
+      ].map((passcode) => passcode.id),
+    ],
     ["pdf", world.device.pdfs.map((pdf) => pdf.id)],
     [
       "calendar",

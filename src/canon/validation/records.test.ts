@@ -15,7 +15,11 @@ function withRecords(
     ...world,
     device: {
       ...world.device,
-      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
+      notes: world.device.notes.filter(
+        (note) =>
+          note.id !== "sunday-dinner" &&
+          note.id !== "cascadia-coast-trip-guide",
+      ),
       pdfs: [],
       records: [],
       household: { ...world.device.household, vehicles: [] },
@@ -69,8 +73,13 @@ test("the canon's shared records are valid, with several authors each", () => {
     "insurance_policy",
     "license",
     "todo_list",
+    "todo_list",
   ]);
-  for (const record of records.filter((item) => item.kind !== "license")) {
+  for (const record of records.filter(
+    (item) =>
+      item.id !== "daniel-teaching-credential" &&
+      item.id !== "q4-launch-checklist",
+  )) {
     const authors = new Set(record.additions.map(({ author }) => author));
     expect(authors.size).toBeGreaterThanOrEqual(2);
   }
@@ -442,4 +451,70 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
       `record dup-med: PDF ${rxPdf.id} belongs to record maya-cetirizine`,
     ]),
   );
+
+  const missingCardFields = validateWorld(
+    withRecords([
+      {
+        id: "health-no-member",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "health",
+          insurer: "Cascadia Sound",
+          policyholder: "Maya Elena Reyes",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "auto-ok-without-member",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "auto",
+          insurer: "Cedar Hollow Mutual",
+          policyNumber: "CHM-AU-1",
+          policyholder: "Maya Elena Reyes",
+          effectiveDate: "2026-01-01",
+          expirationDate: "2027-01-01",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "auto-missing-number",
+        kind: "insurance_policy",
+        fields: {
+          policyType: "auto",
+          insurer: "Cedar Hollow Mutual",
+          policyholder: "Maya Elena Reyes",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "fishing-missing-fields",
+        kind: "license",
+        fields: {
+          licenseType: "fishing",
+          jurisdiction: "Cascadia",
+        },
+        attachments: { cards: true },
+        additions: [],
+      },
+      {
+        id: "med-missing-fields",
+        kind: "medication",
+        fields: {
+          medicationName: "Cetirizine",
+        },
+        attachments: { label: true },
+        additions: [],
+      },
+    ]),
+  );
+  expect(missingCardFields).toEqual([
+    "record health-no-member: card/label attachment is missing required fields: policyNumber, effectiveDate, expirationDate, memberId",
+    "record auto-missing-number: card/label attachment is missing required fields: policyNumber, effectiveDate, expirationDate",
+    "record fishing-missing-fields: card/label attachment is missing required fields: holderName, issuer, licenseNumber, issueDate, expirationDate",
+    "record med-missing-fields: card/label attachment is missing required fields: strength, directions, patientName, pharmacy, prescriptionNumber",
+  ]);
 });

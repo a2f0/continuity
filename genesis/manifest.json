@@ -47,9 +47,9 @@
       "sha256": "62102a7de028d1fc2d567a4868383f2fb6132735b984883807155a75d33ebb58"
     },
     {
-      "bytes": 26451,
+      "bytes": 28137,
       "path": "canon.json",
-      "sha256": "608c4717b5c0041e27ec7b2ced761fef5011f744052be572c512190c763099fb"
+      "sha256": "7e71822d7fb42909bdef40cbed7314e64ddd8d7531bcbc9e3c4a52570cf1804c"
     },
     {
       "bytes": 2934,
@@ -242,6 +242,11 @@
       "sha256": "f233714ed83509c189943637b873f64492dd0e75932115a09befba1da2cc2620"
     },
     {
+      "bytes": 115244,
+      "path": "tearleads/cedar-hollow-porch-chime.wav",
+      "sha256": "ebd9018ab4e6d72b95ae95f75fbfb2f12996ee87d624788df7926f36ff5ece76"
+    },
+    {
       "bytes": 117286,
       "path": "tearleads/credit-card-back.jpg",
       "sha256": "f0d947a92982386228d67bf081310f6654b2ce4dd5bf2b2d10aa5cc53e65d986"
@@ -262,14 +267,24 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 33598,
+      "bytes": 46390,
       "path": "tearleads/expectations.json",
-      "sha256": "9a7965b6d41deb17be4c00c8f903bddf514b3be97f0e0aaf69d716909f8cad25"
+      "sha256": "efb22301534531411104b0a1a3d3f9a992b505f19ce7ef348bffa93055298b0a"
     },
     {
       "bytes": 96044,
       "path": "tearleads/harbor-bell-memo.wav",
       "sha256": "77eda675a446d6efdf2b369db2b104331688258fede6f056c3839c840c842932"
+    },
+    {
+      "bytes": 335,
+      "path": "tearleads/harborlight-brand-mark.svg",
+      "sha256": "0aa35b4a6466f7c70647e00526169cc5730e0cd0f44859f1994d670e8f2bebc1"
+    },
+    {
+      "bytes": 338,
+      "path": "tearleads/harborlight-release-notes.md",
+      "sha256": "0f7252c92c803fe78d9e6bc11db5d05a8b39b6368454f3f7a4f446640313809f"
     },
     {
       "bytes": 500874,
@@ -412,9 +427,9 @@
       "sha256": "bed01d22379e4b905946ff2d643a244c9a302b899ee69aeda452c1f8acc22909"
     },
     {
-      "bytes": 176227,
+      "bytes": 176216,
       "path": "tearleads/record-rosa-lisinopril-label.jpg",
-      "sha256": "66c46db64f7ad707a8f39712636e7804a4f3f0743b09887c53970d6839c55d7b"
+      "sha256": "4cc675ef341232d8135d0a7ea57dccbe29da9abb67f98d1784cad36e363a8827"
     },
     {
       "bytes": 172749,
@@ -434,12 +449,12 @@
     {
       "bytes": 5945,
       "path": "tearleads/rosa-lisinopril-rx-2026.pdf",
-      "sha256": "375596b215cdd3f5b9b15caed86e1fee650b63e87397832c063d11dd74c00498"
+      "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 54854,
+      "bytes": 71997,
       "path": "tearleads/seed.json",
-      "sha256": "4525d67f28ae568db0f5bb401eb53492d01253e04e54c64c235d1b7ee3d14fb6"
+      "sha256": "4c0ce53b152cc54f22c976725ab1534dab7dfb4e0501966209dfe2508918db4c"
     },
     {
       "bytes": 10021,

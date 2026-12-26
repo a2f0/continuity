@@ -427,7 +427,7 @@ describe("PDF canon validation", () => {
         `pdf ${title.id}: unknown vehicle missing-vehicle`,
         `pdf ${title.id}: required title text field is blank`,
         `pdf ${decl.id}: unknown insurance_policy record missing-policy`,
-        `pdf ${decl.id}: coverages must be non-empty with label and limit`,
+        `pdf ${decl.id}: coverages must have 1 to 8 entries with label and limit`,
         `pdf ${rx.id}: unknown medication record missing-med`,
         `pdf ${rx.id}: unknown patient nobody`,
         `pdf ${cert.id}: unknown license record missing-license`,
@@ -488,6 +488,41 @@ describe("PDF canon validation", () => {
     expect(missingFields).toEqual(
       expect.arrayContaining([
         "pdf cascadia-sound-health-benefits-2026: record cascadia-sound-health-insurance is missing required fields: policyNumber",
+      ]),
+    );
+
+    const premiumMismatchAndBounds = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) => {
+          if (pdf.id === "juniper-lane-home-declarations-2026") {
+            return {
+              ...pdf,
+              annualPremiumCents: 99999,
+              coverages: Array.from({ length: 9 }, (_, index) => ({
+                label: `Item ${index}`,
+                limit: "$100",
+              })),
+            };
+          }
+          if (pdf.id === rx.id) {
+            return {
+              ...rx,
+              counselingNotes: Array.from({ length: 6 }, (_, i) => `Note ${i}`),
+            };
+          }
+          if (pdf.id === cert.id) {
+            return { ...cert, issuedAt: "2023-01-01T10:00:00-08:00" };
+          }
+          return pdf;
+        }),
+      ),
+    );
+    expect(premiumMismatchAndBounds).toEqual(
+      expect.arrayContaining([
+        "pdf juniper-lane-home-declarations-2026: annualPremiumCents (99999) does not match mortgage juniper-lane-mortgage-2026-09 annualInsuranceCents (168000)",
+        "pdf juniper-lane-home-declarations-2026: coverages must have 1 to 8 entries with label and limit",
+        `pdf ${rx.id}: counselingNotes must have 1 to 5 non-empty lines`,
+        `pdf ${cert.id}: issuedAt 2023-01-01T10:00:00-08:00 falls outside license validity 2024-06-30..2028-06-30`,
       ]),
     );
   });

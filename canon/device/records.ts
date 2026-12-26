@@ -1,10 +1,19 @@
 import type { PersonalRecord } from "../../src/canon/types";
+import { mayaReyes } from "../characters/mayaReyes";
 import { household } from "./household";
 
 const ridgeway = household.vehicles?.find(
   (vehicle) => vehicle.id === "vespera-ridgeway",
 );
 if (!ridgeway) throw new Error("Missing Vespera Ridgeway vehicle fixture.");
+const mayaAddress = [
+  mayaReyes.address.street,
+  mayaReyes.address.unit,
+  mayaReyes.address.city,
+  `${mayaReyes.address.region} ${mayaReyes.address.postalCode}`,
+]
+  .filter(Boolean)
+  .join(", ");
 
 // Maya's personal structured documents in her root vault: health, auto,
 // renters, and dental insurance policies, fishing license, eyeglass
@@ -64,7 +73,7 @@ export const records: readonly PersonalRecord[] = [
       planName: "Coastal Apartment Renters",
       policyNumber: "CHM-RN-3108-5541",
       policyholder: "Maya Elena Reyes",
-      insured: "1427 Alder Crest Ave, Apt 3B, Port Alder, CS 98471",
+      insured: mayaAddress,
       effectiveDate: "2026-02-01",
       expirationDate: "2027-08-01",
       agentName: "Lena Whitlock",

@@ -40,7 +40,15 @@
       "occupation": {
         "title": "Senior Product Designer",
         "organization": "Harborlight Studio",
-        "department": "Design"
+        "department": "Design",
+        "workAddress": {
+          "street": "100 Harborlight Wharf",
+          "unit": "Suite 300",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "country": "USA"
+        }
       },
       "bio": "Born in Aurelia, Utopia, Maya moved to Port Alder at seven with her parents Rosa and Carlos and baby brother Theo, and keeps her Utopian passport alongside her Cascadia license. She studied design at Cascadia State University, where she met Sam Whitfield, and has spent six years at Harborlight Studio, now reporting to Priya Natarajan. She married Daniel Okafor in 2019; they share apartment 3B on Alder Crest Avenue with Pepper, a border collie mix whose vet, Hana Kobayashi, lives across the hall. Saturday mornings she rides with Marcus Bell. She wears contact lenses, so her license carries a corrective-lens restriction.",
       "relationships": [
@@ -176,7 +184,14 @@
       "occupation": {
         "title": "Chemistry Teacher",
         "organization": "Port Alder High School",
-        "department": "Science"
+        "department": "Science",
+        "workAddress": {
+          "street": "910 Alder Way",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "country": "USA"
+        }
       },
       "bio": "Daniel grew up in Port Alder and has taught chemistry at Port Alder High School for nine years. He married Maya Reyes in 2019. He climbs at the gym on Tuesdays with Sam Whitfield, rides occasionally with Marcus Bell, and is the one who walks Pepper before school. He has worn glasses since he was twelve.",
       "relationships": [
@@ -346,7 +361,14 @@
       ],
       "occupation": {
         "title": "Marine Electrician",
-        "organization": "Port Alder Boatyard"
+        "organization": "Port Alder Boatyard",
+        "workAddress": {
+          "street": "14 Drydock Lane",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98470",
+          "country": "USA"
+        }
       },
       "bio": "Carlos grew up in Aurelia, Utopia, where he met Rosa and worked on harbor ferries before moving the family to Cascadia in 1998. He has wired fishing boats and wooden skiffs at Port Alder Boatyard for twenty-five years, keeps an orderly workshop behind the house on Juniper Lane, and has been waiting patiently for Sam Whitfield to help replace the porch railing.",
       "relationships": [
@@ -432,7 +454,14 @@
       ],
       "occupation": {
         "title": "Sous Chef",
-        "organization": "Saltgrass Kitchen"
+        "organization": "Saltgrass Kitchen",
+        "workAddress": {
+          "street": "308 Waterfront Promenade",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98470",
+          "country": "USA"
+        }
       },
       "bio": "Theo was two when the family left Aurelia and remembers none of it, which Rosa finds unbearable. He goes by Theo everywhere except on documents, cooks at Saltgrass Kitchen on the Port Alder waterfront, and makes the arroz con pollo at Sunday dinner. His sister Maya still introduces him as her baby brother.",
       "relationships": [
@@ -516,7 +545,15 @@
       "occupation": {
         "title": "Design Director",
         "organization": "Harborlight Studio",
-        "department": "Design"
+        "department": "Design",
+        "workAddress": {
+          "street": "100 Harborlight Wharf",
+          "unit": "Suite 300",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "country": "USA"
+        }
       },
       "bio": "Priya leads the design team at Harborlight Studio and hired Maya Reyes six years ago. She moved to Port Alder from the Bay Area in 2016, renewed her Cascadia license in 2025, and runs the Thursday design reviews that Maya's notes keep mentioning.",
       "relationships": [
@@ -589,7 +626,15 @@
       ],
       "occupation": {
         "title": "Owner",
-        "organization": "Whitfield Woodworks"
+        "organization": "Whitfield Woodworks",
+        "workAddress": {
+          "street": "47 Mill Road",
+          "unit": "Barn Shop",
+          "city": "Fernwood",
+          "region": "CS",
+          "postalCode": "98455",
+          "country": "USA"
+        }
       },
       "bio": "Sam roomed down the hall from Maya Reyes at Cascadia State University, dropped out of architecture, and now runs Whitfield Woodworks from a converted barn in Fernwood. He climbs with Daniel Okafor on Tuesdays, rides a 1978 motorcycle he rebuilt himself, and is always about to fix Rosa's porch railing.",
       "relationships": [
@@ -673,7 +718,14 @@
       ],
       "occupation": {
         "title": "Veterinarian",
-        "organization": "Alder Creek Animal Hospital"
+        "organization": "Alder Creek Animal Hospital",
+        "workAddress": {
+          "street": "415 Creekside Blvd",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98471",
+          "country": "USA"
+        }
       },
       "bio": "Hana is a veterinarian at Alder Creek Animal Hospital and lives across the hall from Maya and Daniel in apartment 3A. She treats Pepper, takes him for a weekend when Maya and Daniel travel, and has a standing invitation to their Friday pizza nights.",
       "relationships": [
@@ -752,7 +804,15 @@
       ],
       "occupation": {
         "title": "Software Engineer",
-        "organization": "Tidewater Systems"
+        "organization": "Tidewater Systems",
+        "workAddress": {
+          "street": "240 Maritime Way",
+          "unit": "Suite 210",
+          "city": "Port Alder",
+          "region": "CS",
+          "postalCode": "98470",
+          "country": "USA"
+        }
       },
       "bio": "Marcus moved from Atlanta to Port Alder in 2023 for an engineering job at Tidewater Systems and swapped his Georgia license for a Cascadia one that August. He met Maya Reyes on a Saturday group ride, now leads it, and keeps telling everyone to go tubeless.",
       "relationships": [

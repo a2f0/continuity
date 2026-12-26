@@ -45,7 +45,8 @@ attachments.
   Version 3 dropped version 2's backup `password`.
 - `contacts`: the owner's address book as `firstName`, `lastName`, `birthday`,
   and `nickname` fields, with an `avatar` attachment for the `contact-avatar`
-  slot. Each contact's `id` is its canon character ID, stable across versions.
+  slot and `"Home"` (plus `"Work"` for working contacts) `postalAddress` rows.
+  Each contact's `id` is its canon character ID, stable across versions.
 - `notes`: the owner's notes.
 - `files`: wallet documents, two Alderforge tools, two Hearthmere appliances,
   Maya's weight and blood pressure trackers, her passcodes, and her personal
@@ -59,19 +60,20 @@ attachments.
   and `protected: "true"` when it is masked.
 - `groups`: organization groups, each a `name` and the contact `id`s of its
   `members`. One group exists per label in the device's `tearleads.groups`,
-  holding everyone saved with that label; today that is `Family` with Maya's
-  mother Rosa, father Carlos, husband Daniel, and brother Theo. tearleads gives
-  each member an account, adds them to the owner's roster, and then to the
-  group.
+  holding everyone saved with that label: `Family`, `Work`, `Friends`, and
+  `Neighbors`. tearleads gives each member an account, adds them to the
+  owner's roster, and then to each matching group.
 - `folders`: folders tearleads creates under the owner's root, from
-  `tearleads.folders` in `canon/device/folders.ts`. Each `grants` a group
-  `read` or `write` access and holds `notes`, optional `files`, and optional
-  `calendars`. A note's `text` is the owner's; each of its `additions` is a
-  line a group member (by contact `id`) appends as themselves, in order, so the
-  note has several authors. Today a `Family` folder that the Family group can
-  write holds Maya's Thanksgiving plan (with a line each from Rosa, Carlos,
-  Daniel, and Theo) and the shared `Family` calendar, while a `Family Photos`
-  album folder holds the three family photos. Canon validation lets only
+  `tearleads.folders` in `canon/device/folders.ts`. Each `grants` zero or more
+  groups `read` or `write` access and holds `notes`, optional `files`
+  (records, shared passcodes, photos, PDFs, media, generic/env/JSON files),
+  and optional `calendars`. A note's `text` is the owner's; each of its
+  `additions` is a line a group member (by contact `id`) appends as themselves,
+  in order, so the note has several authors. Today the dataset covers private
+  (`Work`), single-group write (`Family`, `Family Photos`, `Harborlight Shared`),
+  read-only (`Emergency Binder`), mixed multi-group (`Pepper`: `Family` write +
+  `Neighbors` read), and nested read grants (`Family/Trips/Lake Kestrel`:
+  inherited `Family` write + `Friends` read). Canon validation lets only
   members of a group that can write add to a folder's notes.
 
   A folder file may also carry `additions`, from the folder's `records` in

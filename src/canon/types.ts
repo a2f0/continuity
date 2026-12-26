@@ -88,6 +88,7 @@ export interface Occupation {
   readonly title: string;
   readonly organization: string;
   readonly department?: string;
+  readonly workAddress?: PostalAddress;
 }
 
 export interface Appearance {
@@ -365,6 +366,8 @@ export interface SharedFolder {
   readonly notes: readonly SharedNote[];
   /** Structured documents stored in this folder (optionally with member additions). */
   readonly records?: readonly SharedRecord[];
+  /** Shared passcode entries stored inside this folder container. */
+  readonly passcodes?: readonly Passcode[];
   /** Household photo IDs stored inside this folder container. */
   readonly photos?: readonly string[];
   /** Seeded PDF IDs stored inside this folder container. */

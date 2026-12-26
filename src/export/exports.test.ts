@@ -76,7 +76,29 @@ describe("buildTearleadsSeed", () => {
       "pdf",
       "pdf",
       "audio",
+      "audio",
       "generic_file",
+    ]);
+    // Working contacts include both Home and Work postal addresses.
+    expect(seed.contacts[1]?.rows).toEqual([
+      {
+        recordType: "postalAddress",
+        label: "Home",
+        street: "88 Juniper Lane",
+        locality: "Cedar Hollow",
+        region: "CS",
+        postalCode: "98432",
+        countryCode: "USA",
+      },
+      {
+        recordType: "postalAddress",
+        label: "Work",
+        street: "14 Drydock Lane",
+        locality: "Port Alder",
+        region: "CS",
+        postalCode: "98470",
+        countryCode: "USA",
+      },
     ]);
   });
 
@@ -135,9 +157,9 @@ describe("buildTearleadsSeed", () => {
     expect(Object.keys(garage?.fields ?? {})).not.toContain("username");
   });
 
-  test("shares the Family and Family Photos folders with nested subfolders alongside private Work", () => {
-    expect(seed.folders).toHaveLength(3);
-    const [family, album, work] = seed.folders;
+  test("shares Family, Family Photos, Pepper, Emergency Binder, and Harborlight Shared alongside private Work", () => {
+    expect(seed.folders).toHaveLength(6);
+    const [family, album, work, pepper, emergency, harborlight] = seed.folders;
     expect(family?.name).toBe("Family");
     expect(family?.grants).toEqual([{ group: "Family", access: "write" }]);
     const [note] = family?.notes ?? [];
@@ -148,8 +170,7 @@ describe("buildTearleadsSeed", () => {
       "daniel-okafor",
       "theo-reyes",
     ]);
-    // The records several members add to: a policy's fields, then two
-    // documents' rows.
+    // The records several members add to, plus shared Wi-Fi passcode and mortgage PDF.
     expect(
       family?.files?.map(({ kind, additions }) => [
         kind,
@@ -163,6 +184,7 @@ describe("buildTearleadsSeed", () => {
         ["carlos-reyes", "rosa-reyes", "daniel-okafor", "theo-reyes"],
       ],
       ["license", ["daniel-okafor"]],
+      ["passcode", undefined],
       ["pdf", undefined],
     ]);
     expect(family?.calendars).toHaveLength(1);
@@ -174,6 +196,9 @@ describe("buildTearleadsSeed", () => {
     ]);
     expect(family?.folders?.[1]?.folders?.map(({ name }) => name)).toEqual([
       "Lake Kestrel",
+    ]);
+    expect(family?.folders?.[1]?.folders?.[0]?.grants).toEqual([
+      { group: "Friends", access: "read" },
     ]);
     expect(album?.name).toBe("Family Photos");
     expect(album?.grants).toEqual([{ group: "Family", access: "write" }]);
@@ -189,6 +214,15 @@ describe("buildTearleadsSeed", () => {
     expect(work?.folders?.map(({ name }) => name)).toEqual([
       "Harborlight Studio",
     ]);
+    expect(pepper?.name).toBe("Pepper");
+    expect(pepper?.grants).toEqual([
+      { group: "Family", access: "write" },
+      { group: "Neighbors", access: "read" },
+    ]);
+    expect(emergency?.name).toBe("Emergency Binder");
+    expect(emergency?.grants).toEqual([{ group: "Family", access: "read" }]);
+    expect(harborlight?.name).toBe("Harborlight Shared");
+    expect(harborlight?.grants).toEqual([{ group: "Work", access: "write" }]);
   });
 
   test("uses the slots and field names tearleads defines", () => {
@@ -228,6 +262,9 @@ describe("buildTearleadsSeed", () => {
         name: "Family",
         members: ["rosa-reyes", "carlos-reyes", "daniel-okafor", "theo-reyes"],
       },
+      { name: "Work", members: ["priya-natarajan"] },
+      { name: "Friends", members: ["sam-whitfield", "marcus-bell"] },
+      { name: "Neighbors", members: ["hana-kobayashi"] },
     ]);
     const ids = seed.contacts.map((contact) => contact.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -295,10 +332,23 @@ describe("buildTearleadsSeed", () => {
         name: "Family",
         members: ["Rosa Reyes", "Carlos Reyes", "Daniel Okafor", "Theo Reyes"],
       },
+      { name: "Work", members: ["Priya Natarajan"] },
+      { name: "Friends", members: ["Sam Whitfield", "Marcus Bell"] },
+      { name: "Neighbors", members: ["Hana Kobayashi"] },
     ]);
-    expect(passcodes.map(({ title }) => title)).toEqual(
-      world.device.passcodes.map(({ title }) => title),
-    );
+    expect(passcodes.map(({ title }) => title)).toEqual([
+      ...world.device.passcodes.map(({ title }) => title),
+      "88 Juniper Lane Wi-Fi",
+      "Alder Crest spare key lockbox",
+      "Fireproof binder lockbox",
+    ]);
+    expect(
+      passcodes.find(({ title }) => title === "88 Juniper Lane Wi-Fi")
+        ?.folderPath,
+    ).toEqual(["Family"]);
+    expect(
+      passcodes.find(({ title }) => title === "Alarm system")?.folderPath,
+    ).toBeUndefined();
     expect(
       passcodes.find(({ title }) => title === "Alarm system")?.attributeCount,
     ).toBe(2);
@@ -307,7 +357,7 @@ describe("buildTearleadsSeed", () => {
     )?.fields;
     const { otp } = ssoFields ?? {};
     expect(otp).toStartWith("otpauth://totp/");
-    expect(folders).toHaveLength(3);
+    expect(folders).toHaveLength(6);
     expect(folders[0]?.name).toBe("Family");
     expect(folders[0]?.grants).toEqual([{ group: "Family", access: "write" }]);
     expect(folders[0]?.notes).toEqual([
@@ -327,7 +377,7 @@ describe("buildTearleadsSeed", () => {
     ]);
     expect(folders[0]?.files).toEqual(
       (seed.folders[0]?.files ?? []).map((file) => {
-        const { fileName = "" } = file.fields;
+        const { fileName, title = "" } = file.fields;
         return file.additions
           ? {
               kind: file.kind,
@@ -342,7 +392,7 @@ describe("buildTearleadsSeed", () => {
             }
           : {
               kind: file.kind,
-              title: fileName,
+              title: fileName ?? title,
               imageCount: file.attachments.length,
             };
       }),
@@ -355,6 +405,9 @@ describe("buildTearleadsSeed", () => {
     expect(folders[1]?.folders?.[0]?.name).toBe("Videos");
     expect(folders[2]?.name).toBe("Work");
     expect(folders[2]?.folders?.[0]?.name).toBe("Harborlight Studio");
+    expect(folders[3]?.name).toBe("Pepper");
+    expect(folders[4]?.name).toBe("Emergency Binder");
+    expect(folders[5]?.name).toBe("Harborlight Shared");
     expect(tools.map(({ avatar }) => avatar)).toEqual([
       "household-drill.jpg",
       "household-circular-saw.jpg",
@@ -393,18 +446,24 @@ describe("buildTearleadsSeed", () => {
       "Lake Kestrel weekend prep",
       "Porch railing",
       "Onboarding refresh",
+      "Q4 onboarding launch",
     ]);
     expect(envFiles.map(({ title }) => title)).toEqual([".env.local"]);
     expect(jsonFiles.map(({ title }) => title)).toEqual([
       "harborlight-design-tokens.json",
     ]);
-    expect(audio.map(({ title }) => title)).toEqual(["Harbor Bell Chime.wav"]);
+    expect(audio.map(({ title }) => title)).toEqual([
+      "Harbor Bell Chime.wav",
+      "Cedar Hollow Porch Chime.wav",
+    ]);
     expect(videos.map(({ title }) => title)).toEqual([
       "Waterfront walk with Pepper.mp4",
     ]);
     expect(genericFiles.map(({ title }) => title)).toEqual([
       "Lake Kestrel Loop.gpx",
       "Lake Kestrel Cabin Checklist.csv",
+      "Harborlight Release Notes.md",
+      "harborlight-brand-mark.svg",
     ]);
     expect(photos.some((photo) => "avatar" in photo)).toBe(false);
     expect(photos).toHaveLength(3);
@@ -419,8 +478,8 @@ describe("buildTearleadsSeed", () => {
     );
     expect(tools).toHaveLength(2);
     expect(appliances).toHaveLength(2);
-    expect(weight.rowCount).toBe(6);
-    expect(bloodPressure.rowCount).toBe(6);
+    expect(weight.rowCount).toBe(16);
+    expect(bloodPressure.rowCount).toBe(16);
     expect(walletExpectations).toEqual({
       contact: { displayName: "Daniel Okafor" },
       driversLicense: {
