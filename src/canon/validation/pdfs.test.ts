@@ -434,5 +434,25 @@ describe("PDF canon validation", () => {
         `pdf ${cert.id}: unknown holder nobody`,
       ]),
     );
+
+    const mismatchedPeople = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) => {
+          if (pdf.id === rx.id) {
+            return { ...rx, patient: "daniel-okafor" };
+          }
+          if (pdf.id === cert.id) {
+            return { ...cert, holder: "daniel-okafor" };
+          }
+          return pdf;
+        }),
+      ),
+    );
+    expect(mismatchedPeople).toEqual(
+      expect.arrayContaining([
+        `pdf ${rx.id}: patient daniel-okafor (Daniel Chidi Okafor) does not match record patientName "Maya Elena Reyes"`,
+        `pdf ${cert.id}: holder daniel-okafor (Daniel Chidi Okafor) does not match record holderName "Carlos Eduardo Reyes"`,
+      ]),
+    );
   });
 });

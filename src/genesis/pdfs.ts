@@ -1,5 +1,6 @@
 import {
   allFolders,
+  allRecords,
   findCharacter,
   findJurisdiction,
   legalName,
@@ -17,7 +18,7 @@ import type {
   VehicleRegistrationPdf,
   VehicleTitlePdf,
 } from "../canon/pdfTypes";
-import type { PersonalRecord, SharedRecord, World } from "../canon/types";
+import type { PersonalRecord, World } from "../canon/types";
 import type { PdfMetadata } from "../export/pdfSeed";
 import {
   type ResolvedBankTransaction,
@@ -215,13 +216,7 @@ function findRecordWithFields(
   recordId: string,
   expectedKind: PersonalRecord["kind"],
 ): Readonly<Record<string, string>> {
-  const all: readonly (PersonalRecord | SharedRecord)[] = [
-    ...(world.device.records ?? []),
-    ...allFolders(world.device.tearleads.folders).flatMap(
-      (folder) => folder.records ?? [],
-    ),
-  ];
-  const record = all.find(
+  const record = allRecords(world).find(
     (item) => item.id === recordId && item.kind === expectedKind,
   );
   if (!record) {

@@ -1,5 +1,5 @@
 import type { PersonalRecord, SharedRecord } from "../canon/types";
-import { recordSeedAttachments } from "../genesis/recordAttachments";
+import { recordSeedAttachments } from "./recordAttachments";
 import type { SeedFile, SeedFileAddition, SeedFolderFile } from "./seedTypes";
 
 type Row = Readonly<Record<string, string>>;

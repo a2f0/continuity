@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { world } from "../../canon/world";
 import type { World } from "../canon/types";
+import { recordSeedAttachments } from "../export/recordAttachments";
 import { imageSize } from "../render/imageSize";
 import {
   recordAttachmentFaces,
-  recordSeedAttachments,
   renderRecordAttachments,
 } from "./recordAttachments";
 
@@ -14,6 +14,30 @@ describe("record attachments", () => {
     const second = recordAttachmentFaces(world);
     expect(first).toHaveLength(12);
     expect(first).toEqual(second);
+
+    const byName = new Map(first.map((face) => [face.name, face.art.body]));
+    // Medication fill dates and pharmacy details match the linked Rx PDFs.
+    expect(byName.get("rosa-lisinopril:label")).toContain(
+      ">FILLED 2026-09-27<",
+    );
+    expect(byName.get("rosa-lisinopril:label")).toContain(
+      "214 Cedar Market Plaza",
+    );
+    expect(byName.get("maya-cetirizine:label")).toContain(
+      ">FILLED 2026-09-01<",
+    );
+    // License card backs source contact details from canon, not a hardcoded board phone.
+    expect(byName.get("cascadia-fishing-license:back")).not.toContain(
+      "555-0195",
+    );
+    expect(byName.get("carlos-boating-license:back")).toContain("555-0195");
+    // Insurance card backs print each insurer's canonical address.
+    expect(byName.get("vespera-ridgeway-auto-insurance:card-back")).toContain(
+      "145 Cedar Hollow Square",
+    );
+    expect(byName.get("cascadia-sound-health-insurance:card-back")).toContain(
+      "620 Bayfront Way",
+    );
   });
 
   test("rasterizes deterministic, valid JPEGs for insurance, license, and medication attachments", () => {

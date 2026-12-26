@@ -6,6 +6,7 @@ import { el, fitSize, text, upper } from "./svg";
 export interface InsuranceCardFields {
   readonly policyType?: string;
   readonly insurer?: string;
+  readonly insurerAddress?: string;
   readonly planName?: string;
   readonly policyNumber?: string;
   readonly memberId?: string;
@@ -302,11 +303,15 @@ function insuranceBackFooter(
       weight: 700,
       fill: theme.header,
     }),
-    text(52, 44.5, "PO Box 9840, Port Alder, CS 98471", {
-      family: FONT.sans,
-      size: 1.5,
-      fill: theme.muted,
-    }),
+    ...(fields.insurerAddress
+      ? [
+          text(52, 44.5, fields.insurerAddress, {
+            family: FONT.sans,
+            size: fitSize(fields.insurerAddress, 29, 1.5, 0.52),
+            fill: theme.muted,
+          }),
+        ]
+      : []),
     text(52, 47.6, `Policy ${fields.policyNumber ?? ""}`, {
       family: FONT.mono,
       size: 1.5,

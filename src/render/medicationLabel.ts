@@ -12,7 +12,11 @@ export interface MedicationLabelFields {
   readonly patientName?: string;
   readonly prescriber?: string;
   readonly pharmacy?: string;
+  readonly pharmacyAddress?: string;
+  readonly pharmacyPhone?: string;
   readonly prescriptionNumber?: string;
+  readonly filledDate?: string;
+  readonly refillsRemaining?: string;
   readonly startDate?: string;
   readonly endDate?: string;
 }
@@ -41,7 +45,11 @@ function wrapLines(content: string, maxChars: number): string[] {
   return lines;
 }
 
-function labelHeader(pharmacy: string, rxNumber: string): string {
+function labelHeader(
+  pharmacy: string,
+  rxNumber: string,
+  contactLine: string,
+): string {
   return [
     el("rect", {
       width: MEDICATION_LABEL.width,
@@ -61,16 +69,15 @@ function labelHeader(pharmacy: string, rxNumber: string): string {
       fill: "#ffffff",
       letterSpacing: 0.25,
     }),
-    text(
-      4.8,
-      8.9,
-      "214 Cedar Market Plaza, Port Alder, CS 98471 · (360) 555-0192",
-      {
-        family: FONT.sans,
-        size: 1.5,
-        fill: "#cfe3df",
-      },
-    ),
+    ...(contactLine
+      ? [
+          text(4.8, 8.9, contactLine, {
+            family: FONT.sans,
+            size: fitSize(contactLine, 62, 1.5, 0.5),
+            fill: "#cfe3df",
+          }),
+        ]
+      : []),
     text(MEDICATION_LABEL.width - 4.8, 5.8, `RX # ${rxNumber}`, {
       family: FONT.mono,
       size: 2.2,
@@ -83,7 +90,7 @@ function labelHeader(pharmacy: string, rxNumber: string): string {
 
 function labelFooter(
   prescriber: string,
-  discardNote: string,
+  statusNote: string,
   rxNumber: string,
 ): string {
   return [
@@ -92,11 +99,15 @@ function labelFooter(
       size: 1.7,
       fill: "#4a5a56",
     }),
-    text(4.8, 42.8, discardNote, {
-      family: FONT.mono,
-      size: 1.55,
-      fill: "#4a5a56",
-    }),
+    ...(statusNote
+      ? [
+          text(4.8, 42.8, statusNote, {
+            family: FONT.mono,
+            size: 1.55,
+            fill: "#4a5a56",
+          }),
+        ]
+      : []),
     quietZone({ x: 58, y: 36.6, width: 33.2, height: 8.6 }, "#ffffff"),
     code128(rxNumber, {
       x: 59.5,
@@ -128,40 +139,41 @@ function labelFooter(
   ].join("");
 }
 
-/** Deterministic Juniper Pharmacy prescription label face (no specimen marks). */
+/** Deterministic pharmacy prescription label face (no specimen marks). */
 export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
-  const pharmacy = fields.pharmacy ?? "Juniper Pharmacy";
-  const rxNumber = fields.prescriptionNumber ?? "JP-2026-00000";
+  const pharmacy = fields.pharmacy ?? "Pharmacy";
+  const rxNumber = fields.prescriptionNumber ?? "RX-00000";
   const medHeadline = upper(
     [fields.medicationName, fields.strength, fields.dosageForm]
       .filter(Boolean)
       .join(" "),
   );
   const directionsLines = wrapLines(fields.directions ?? "", 48).slice(0, 3);
-  const discardNote = fields.endDate
-    ? `COURSE THROUGH ${fields.endDate}`
-    : "REFILLS: 3 BEFORE NEXT REVIEW";
+  const contactLine = [fields.pharmacyAddress, fields.pharmacyPhone]
+    .filter(Boolean)
+    .join(" · ");
+  const filledDate = fields.filledDate ?? fields.startDate ?? "";
+  const statusNote = fields.refillsRemaining
+    ? `REFILLS: ${upper(fields.refillsRemaining)}`
+    : fields.endDate
+      ? `COURSE THROUGH ${fields.endDate}`
+      : "";
   return {
     defs: "",
     body: [
-      labelHeader(pharmacy, rxNumber),
+      labelHeader(pharmacy, rxNumber, contactLine),
       text(4.8, 16, upper(fields.patientName ?? ""), {
         family: FONT.sans,
         size: fitSize(upper(fields.patientName ?? ""), 52, 2.8, 0.54),
         weight: 700,
         fill: "#18211f",
       }),
-      text(
-        MEDICATION_LABEL.width - 4.8,
-        16,
-        `FILLED ${fields.startDate ?? ""}`,
-        {
-          family: FONT.mono,
-          size: 1.75,
-          fill: "#4a5a56",
-          anchor: "end",
-        },
-      ),
+      text(MEDICATION_LABEL.width - 4.8, 16, `FILLED ${filledDate}`, {
+        family: FONT.mono,
+        size: 1.75,
+        fill: "#4a5a56",
+        anchor: "end",
+      }),
       el("line", {
         x1: 4.8,
         y1: 18.2,
@@ -184,7 +196,7 @@ export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
           fill: "#1e2725",
         }),
       ),
-      labelFooter(fields.prescriber ?? "", discardNote, rxNumber),
+      labelFooter(fields.prescriber ?? "", statusNote, rxNumber),
     ].join(""),
   };
 }

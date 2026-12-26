@@ -1,5 +1,10 @@
 import { ageOn, isIsoDate } from "../dates";
-import { allFolders, allRecords, mergedRecordFields } from "../derive";
+import {
+  allFolders,
+  allRecords,
+  legalName,
+  mergedRecordFields,
+} from "../derive";
 import type {
   BankStatementPdf,
   InsuranceDeclarationsPdf,
@@ -510,8 +515,17 @@ function checkPharmacyPrescription(
       `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
     );
   }
-  if (!world.characters.some((person) => person.id === pdf.patient)) {
+  const patient = world.characters.find((person) => person.id === pdf.patient);
+  if (!patient) {
     problems.push(`${where}: unknown patient ${pdf.patient}`);
+  } else if (record) {
+    const { patientName } =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    if (patientName && patientName !== legalName(patient)) {
+      problems.push(
+        `${where}: patient ${pdf.patient} (${legalName(patient)}) does not match record patientName "${patientName}"`,
+      );
+    }
   }
   if (
     ![
@@ -552,8 +566,17 @@ function checkLicenseCertificate(
       `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
     );
   }
-  if (!world.characters.some((person) => person.id === pdf.holder)) {
+  const holder = world.characters.find((person) => person.id === pdf.holder);
+  if (!holder) {
     problems.push(`${where}: unknown holder ${pdf.holder}`);
+  } else if (record) {
+    const { holderName } =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    if (holderName && holderName !== legalName(holder)) {
+      problems.push(
+        `${where}: holder ${pdf.holder} (${legalName(holder)}) does not match record holderName "${holderName}"`,
+      );
+    }
   }
   if (
     ![

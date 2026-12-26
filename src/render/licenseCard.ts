@@ -8,6 +8,8 @@ export interface LicenseCardFields {
   readonly holderName?: string;
   readonly jurisdiction?: string;
   readonly issuer?: string;
+  readonly issuerAddress?: string;
+  readonly issuerPhone?: string;
   readonly licenseNumber?: string;
   readonly customerId?: string;
   readonly residency?: string;
@@ -143,7 +145,9 @@ function licensePrivilegeBox(
       ]
     : fields.restrictions
       ? ["CLASS OR RESTRICTIONS", fields.restrictions]
-      : ["ENDORSEMENT", "State Waters — Non-Commercial Vessel Operation"];
+      : fields.licenseType === "boating"
+        ? ["ENDORSEMENT", "State Waters — Non-Commercial Vessel Operation"]
+        : ["ENDORSEMENT", "Standard Privileges — See Conditions"];
   return (
     el("rect", {
       x: 4.6,
@@ -222,6 +226,43 @@ export function licenseCardFront(fields: LicenseCardFields): CardArt {
   };
 }
 
+function licenseBackIssuerBlock(
+  fields: LicenseCardFields,
+  palette: LicensePalette,
+  issuer: string,
+): string {
+  const addressLine =
+    fields.issuerAddress ?? `State of ${fields.jurisdiction ?? "Cascadia"}`;
+  return [
+    text(54, 33.4, issuer, {
+      family: FONT.sans,
+      size: fitSize(issuer, 27, 1.75, 0.52),
+      weight: 700,
+      fill: palette.primary,
+    }),
+    text(54, 37, addressLine, {
+      family: FONT.sans,
+      size: fitSize(addressLine, 27, 1.5, 0.52),
+      fill: palette.muted,
+    }),
+    ...(fields.issuerPhone
+      ? [
+          text(54, 40.4, fields.issuerPhone, {
+            family: FONT.mono,
+            size: 1.55,
+            fill: palette.muted,
+          }),
+        ]
+      : []),
+    text(54, 46.2, `EXP ${fields.expirationDate ?? ""}`, {
+      family: FONT.mono,
+      size: 1.65,
+      weight: 600,
+      fill: palette.ink,
+    }),
+  ].join("");
+}
+
 export function licenseCardBack(fields: LicenseCardFields): CardArt {
   const palette = paletteFor(fields.licenseType);
   const issuer = fields.issuer ?? "State Licensing Authority";
@@ -285,28 +326,7 @@ export function licenseCardBack(fields: LicenseCardFields): CardArt {
         size: 1.65,
         fill: palette.muted,
       }),
-      text(54, 33.4, issuer, {
-        family: FONT.sans,
-        size: fitSize(issuer, 27, 1.75, 0.52),
-        weight: 700,
-        fill: palette.primary,
-      }),
-      text(54, 37, "Port Alder, CS 98471", {
-        family: FONT.sans,
-        size: 1.5,
-        fill: palette.muted,
-      }),
-      text(54, 40.4, "(360) 555-0195", {
-        family: FONT.mono,
-        size: 1.55,
-        fill: palette.muted,
-      }),
-      text(54, 46.2, `EXP ${fields.expirationDate ?? ""}`, {
-        family: FONT.mono,
-        size: 1.65,
-        weight: 600,
-        fill: palette.ink,
-      }),
+      licenseBackIssuerBlock(fields, palette, issuer),
     ].join(""),
   };
 }

@@ -522,22 +522,53 @@ function checkRecordPdfAttachments(
   return problems;
 }
 
+const INSURANCE_CARD_TYPES = new Set(["health", "dental", "vision", "auto"]);
+const LICENSE_CARD_TYPES = new Set([
+  "boating",
+  "concealed_carry",
+  "firearm",
+  "fishing",
+  "hunter_education",
+  "hunting",
+  "hunting_fishing",
+  "trapping",
+]);
+
+function checkRecordCardAttachment(
+  where: string,
+  record: PersonalRecord,
+  fields: Readonly<Record<string, string>>,
+): string[] {
+  if (record.kind === "insurance_policy") {
+    const { policyType } = fields;
+    return policyType && INSURANCE_CARD_TYPES.has(policyType)
+      ? []
+      : [
+          `${where}: cards attachment is unsupported for insurance policyType ${policyType ?? "(missing)"}`,
+        ];
+  }
+  if (record.kind === "license") {
+    const { licenseType } = fields;
+    return licenseType && LICENSE_CARD_TYPES.has(licenseType)
+      ? []
+      : [
+          `${where}: cards attachment is unsupported for licenseType ${licenseType ?? "(missing)"}`,
+        ];
+  }
+  return [`${where}: cards attachment is unsupported for ${record.kind}`];
+}
+
 function checkRecordAttachments(
   world: World,
   record: PersonalRecord,
+  fields: Readonly<Record<string, string>>,
 ): string[] {
   const { attachments } = record;
   if (!attachments) return [];
   const where = `record ${record.id}`;
   const problems: string[] = [];
-  if (
-    attachments.cards &&
-    record.kind !== "insurance_policy" &&
-    record.kind !== "license"
-  ) {
-    problems.push(
-      `${where}: cards attachment is unsupported for ${record.kind}`,
-    );
+  if (attachments.cards) {
+    problems.push(...checkRecordCardAttachment(where, record, fields));
   }
   if (attachments.label && record.kind !== "medication") {
     problems.push(
@@ -563,7 +594,7 @@ export function checkPersonalRecords(world: World): string[] {
     if (!shape) return problems;
     return [
       ...problems,
-      ...checkRecordAttachments(world, record),
+      ...checkRecordAttachments(world, record, record.fields),
       ...checkOutcome(
         where,
         record.kind,
@@ -605,7 +636,7 @@ function checkRecord(
   }
   return [
     ...problems,
-    ...checkRecordAttachments(world, record),
+    ...checkRecordAttachments(world, record, fields),
     ...checkOutcome(where, record.kind, fields, rows, asOf),
   ];
 }

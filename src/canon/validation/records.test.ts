@@ -418,7 +418,19 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
               },
               {
                 ...policy,
-                attachments: { pdfs: [] },
+                attachments: { cards: true, pdfs: [] },
+              },
+              {
+                id: "other-lic",
+                kind: "license",
+                fields: {
+                  licenseType: "other",
+                  jurisdiction: "Cascadia",
+                  issueDate: "2024-01-01",
+                  expirationDate: "2028-01-01",
+                },
+                attachments: { cards: true },
+                additions: [],
               },
               {
                 id: "dup-med",
@@ -438,7 +450,9 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
       "record porch: cards attachment is unsupported for todo_list",
       "record porch: label attachment is unsupported for todo_list",
       "record porch: PDF attachments are unsupported for todo_list",
+      "record home-insurance: cards attachment is unsupported for insurance policyType home",
       "record home-insurance: attachments.pdfs is empty; leave it out",
+      "record other-lic: cards attachment is unsupported for licenseType other",
       "record dup-med: medication supports at most one prescription PDF",
       `record dup-med: duplicate PDF attachment ${rxPdf.id}`,
       `record dup-med: PDF ${rxPdf.id} belongs to record maya-cetirizine`,

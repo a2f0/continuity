@@ -119,8 +119,14 @@ test("equipment images cannot be shared by different inventory items", () => {
 
 const [vehicle] = household.vehicles ?? [];
 if (!vehicle) throw new Error("Missing vehicle fixture");
-const { registrationPdf: vehicleRegPdf, ...vehicleWithoutReg } = vehicle;
-if (!vehicleRegPdf) throw new Error("Missing vehicle registrationPdf");
+const {
+  registrationPdf: vehicleRegPdf,
+  titlePdf: vehicleTitlePdf,
+  ...vehicleWithoutReg
+} = vehicle;
+if (!vehicleRegPdf || !vehicleTitlePdf) {
+  throw new Error("Missing vehicle registrationPdf or titlePdf");
+}
 const [serviceEntry] = vehicle.serviceLog;
 if (!serviceEntry) throw new Error("Missing vehicle service log entry");
 
@@ -192,6 +198,28 @@ for (const [label, patch, message] of [
           licensePlate: "ZZZ-9999",
           photos: ["second-car"],
           registrationPdf: vehicleRegPdf,
+        },
+      ],
+    },
+    "belongs to another vehicle",
+  ],
+  [
+    "unknown titlePdf",
+    { vehicles: [{ ...vehicle, titlePdf: "missing-title" }] },
+    "unknown titlePdf missing-title",
+  ],
+  [
+    "titlePdf belonging to another vehicle",
+    {
+      vehicles: [
+        vehicle,
+        {
+          ...vehicleWithoutReg,
+          id: "second-car",
+          vin: "1VSRG52B8MC999999",
+          licensePlate: "ZZZ-9999",
+          photos: ["second-car"],
+          titlePdf: vehicleTitlePdf,
         },
       ],
     },

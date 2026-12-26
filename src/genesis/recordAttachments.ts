@@ -1,11 +1,24 @@
-import { allFolders, mergedRecordFields } from "../canon/derive";
+import { allRecords, mergedRecordFields } from "../canon/derive";
+import type {
+  InsuranceDeclarationsPdf,
+  LicenseCertificatePdf,
+  PharmacyPrescriptionPdf,
+} from "../canon/pdfTypes";
 import type { PersonalRecord, SharedRecord, World } from "../canon/types";
-import type { SeedAttachment } from "../export/seedTypes";
 import { CARD, type CardArt } from "../render/card";
-import { insuranceCardBack, insuranceCardFront } from "../render/insuranceCard";
-import { licenseCardBack, licenseCardFront } from "../render/licenseCard";
+import {
+  type InsuranceCardFields,
+  insuranceCardBack,
+  insuranceCardFront,
+} from "../render/insuranceCard";
+import {
+  type LicenseCardFields,
+  licenseCardBack,
+  licenseCardFront,
+} from "../render/licenseCard";
 import {
   MEDICATION_LABEL,
+  type MedicationLabelFields,
   medicationLabelCard,
 } from "../render/medicationLabel";
 import { rasterize, toJpeg } from "../render/raster";
@@ -13,18 +26,17 @@ import { type FrameSize, framedDocumentSvg } from "../render/scanFrame";
 import { el } from "../render/svg";
 import { CARD_WIDTH_PX, capture, JPEG_QUALITY } from "./documentCapture";
 
-const PDF_SLOT_BY_KIND: Readonly<Record<string, string>> = {
-  insurance_policy: "policy-documents",
-  license: "license-documents",
-  medication: "prescription",
-};
+export interface RecordAttachmentFace {
+  readonly name: string;
+  readonly file: string;
+  readonly size: FrameSize;
+  readonly clipId: string;
+  readonly seed: string;
+  readonly art: CardArt;
+}
 
-function renderFramed(
-  art: CardArt,
-  size: FrameSize,
-  clipId: string,
-  seed: string,
-): Uint8Array {
+function renderFramed(face: RecordAttachmentFace): Uint8Array {
+  const { art, size, clipId, seed } = face;
   const svg = framedDocumentSvg(
     {
       defs:
@@ -50,106 +62,146 @@ function renderFramed(
   return toJpeg(rasterize(svg, CARD_WIDTH_PX), JPEG_QUALITY);
 }
 
-/** Deterministic `tearleads/` attachment descriptors for a structured record. */
-export function recordSeedAttachments(
-  record: PersonalRecord,
-): readonly SeedAttachment[] {
-  const { attachments } = record;
-  if (!attachments) return [];
-  const result: SeedAttachment[] = [];
-  if (attachments.cards) {
-    if (record.kind === "insurance_policy") {
-      result.push(
-        {
-          file: `record-${record.id}-card-front.jpg`,
-          mimeType: "image/jpeg",
-          slot: "card-front",
-        },
-        {
-          file: `record-${record.id}-card-back.jpg`,
-          mimeType: "image/jpeg",
-          slot: "card-back",
-        },
-      );
-    } else if (record.kind === "license") {
-      result.push(
-        {
-          file: `record-${record.id}-front.jpg`,
-          mimeType: "image/jpeg",
-          slot: "front",
-        },
-        {
-          file: `record-${record.id}-back.jpg`,
-          mimeType: "image/jpeg",
-          slot: "back",
-        },
-      );
-    }
-  }
-  if (attachments.label && record.kind === "medication") {
-    result.push({
-      file: `record-${record.id}-label.jpg`,
-      mimeType: "image/jpeg",
-      slot: "label",
-    });
-  }
-  const pdfSlot = PDF_SLOT_BY_KIND[record.kind];
-  if (pdfSlot && attachments.pdfs?.length) {
-    for (const pdfId of attachments.pdfs) {
-      result.push({
-        file: `${pdfId}.pdf`,
-        mimeType: "application/pdf",
-        slot: pdfSlot,
-      });
-    }
-  }
-  return result;
+function fieldsOf(
+  record: PersonalRecord | SharedRecord,
+): Readonly<Record<string, string>> {
+  return "additions" in record ? mergedRecordFields(record) : record.fields;
 }
 
-/** All SVG faces produced for record attachments (used by markings tests). */
+function insurerAddressFor(
+  world: World,
+  record: PersonalRecord,
+  insurer: string | undefined,
+): string | undefined {
+  const declarations = world.device.pdfs.filter(
+    (pdf): pdf is InsuranceDeclarationsPdf =>
+      pdf.kind === "insurance_declarations",
+  );
+  const direct = declarations.find((pdf) => pdf.recordId === record.id);
+  if (direct) return direct.insurerAddress;
+  if (!insurer) return undefined;
+  const records = allRecords(world);
+  const byInsurer = declarations.find((pdf) => {
+    const owner = records.find((item) => item.id === pdf.recordId);
+    if (!owner) return false;
+    const { insurer: ownerInsurer } = fieldsOf(owner);
+    return ownerInsurer === insurer;
+  });
+  return byInsurer?.insurerAddress;
+}
+
+function insuranceFieldsFor(
+  world: World,
+  record: PersonalRecord,
+  fields: Readonly<Record<string, string>>,
+): InsuranceCardFields {
+  const { insurer } = fields;
+  const insurerAddress = insurerAddressFor(world, record, insurer);
+  return {
+    ...fields,
+    ...(insurerAddress ? { insurerAddress } : {}),
+  };
+}
+
+function licenseFieldsFor(
+  world: World,
+  record: PersonalRecord,
+  fields: Readonly<Record<string, string>>,
+): LicenseCardFields {
+  const cert = world.device.pdfs.find(
+    (pdf): pdf is LicenseCertificatePdf =>
+      pdf.kind === "license_certificate" && pdf.recordId === record.id,
+  );
+  return {
+    ...fields,
+    ...(cert
+      ? { issuerAddress: cert.officeAddress, issuerPhone: cert.phone }
+      : {}),
+  };
+}
+
+function medicationFieldsFor(
+  world: World,
+  record: PersonalRecord,
+  fields: Readonly<Record<string, string>>,
+): MedicationLabelFields {
+  const rx = world.device.pdfs.find(
+    (pdf): pdf is PharmacyPrescriptionPdf =>
+      pdf.kind === "pharmacy_prescription" && pdf.recordId === record.id,
+  );
+  return {
+    ...fields,
+    ...(rx
+      ? {
+          filledDate: rx.issuedAt.slice(0, 10),
+          pharmacyAddress: rx.pharmacyAddress,
+          pharmacyPhone: rx.phone,
+          refillsRemaining: rx.refillsRemaining,
+        }
+      : {}),
+  };
+}
+
+/** All SVG faces produced for record attachments (rendered to JPEGs and checked for markings). */
 export function recordAttachmentFaces(
   world: World,
-): readonly { readonly name: string; readonly art: CardArt }[] {
-  const records: readonly (PersonalRecord | SharedRecord)[] = [
-    ...(world.device.records ?? []),
-    ...allFolders(world.device.tearleads.folders).flatMap(
-      (folder) => folder.records ?? [],
-    ),
-  ];
-  const faces: { readonly name: string; readonly art: CardArt }[] = [];
-  for (const record of records) {
+): readonly RecordAttachmentFace[] {
+  const faces: RecordAttachmentFace[] = [];
+  for (const record of allRecords(world)) {
     const { attachments } = record;
     if (!attachments) continue;
-    const fields =
-      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const fields = fieldsOf(record);
     if (attachments.cards && record.kind === "insurance_policy") {
+      const cardFields = insuranceFieldsFor(world, record, fields);
       faces.push(
         {
           name: `${record.id}:card-front`,
-          art: insuranceCardFront(fields),
+          file: `record-${record.id}-card-front.jpg`,
+          size: CARD,
+          clipId: `ins-f-${record.id}`,
+          seed: `${record.id}:card-front`,
+          art: insuranceCardFront(cardFields),
         },
         {
           name: `${record.id}:card-back`,
-          art: insuranceCardBack(fields),
+          file: `record-${record.id}-card-back.jpg`,
+          size: CARD,
+          clipId: `ins-b-${record.id}`,
+          seed: `${record.id}:card-back`,
+          art: insuranceCardBack(cardFields),
         },
       );
     }
     if (attachments.cards && record.kind === "license") {
+      const cardFields = licenseFieldsFor(world, record, fields);
       faces.push(
         {
           name: `${record.id}:front`,
-          art: licenseCardFront(fields),
+          file: `record-${record.id}-front.jpg`,
+          size: CARD,
+          clipId: `lic-f-${record.id}`,
+          seed: `${record.id}:front`,
+          art: licenseCardFront(cardFields),
         },
         {
           name: `${record.id}:back`,
-          art: licenseCardBack(fields),
+          file: `record-${record.id}-back.jpg`,
+          size: CARD,
+          clipId: `lic-b-${record.id}`,
+          seed: `${record.id}:back`,
+          art: licenseCardBack(cardFields),
         },
       );
     }
     if (attachments.label && record.kind === "medication") {
+      const labelFields = medicationFieldsFor(world, record, fields);
       faces.push({
         name: `${record.id}:label`,
-        art: medicationLabelCard(fields),
+        file: `record-${record.id}-label.jpg`,
+        size: MEDICATION_LABEL,
+        clipId: `med-l-${record.id}`,
+        seed: `${record.id}:label`,
+        art: medicationLabelCard(labelFields),
       });
     }
   }
@@ -160,69 +212,9 @@ export function recordAttachmentFaces(
 export function renderRecordAttachments(
   world: World,
 ): ReadonlyMap<string, Uint8Array> {
-  const records: readonly (PersonalRecord | SharedRecord)[] = [
-    ...(world.device.records ?? []),
-    ...allFolders(world.device.tearleads.folders).flatMap(
-      (folder) => folder.records ?? [],
-    ),
-  ];
   const files = new Map<string, Uint8Array>();
-  for (const record of records) {
-    const { attachments } = record;
-    if (!attachments) continue;
-    const fields =
-      "additions" in record ? mergedRecordFields(record) : record.fields;
-    if (attachments.cards && record.kind === "insurance_policy") {
-      files.set(
-        `record-${record.id}-card-front.jpg`,
-        renderFramed(
-          insuranceCardFront(fields),
-          CARD,
-          `ins-f-${record.id}`,
-          `${record.id}:card-front`,
-        ),
-      );
-      files.set(
-        `record-${record.id}-card-back.jpg`,
-        renderFramed(
-          insuranceCardBack(fields),
-          CARD,
-          `ins-b-${record.id}`,
-          `${record.id}:card-back`,
-        ),
-      );
-    }
-    if (attachments.cards && record.kind === "license") {
-      files.set(
-        `record-${record.id}-front.jpg`,
-        renderFramed(
-          licenseCardFront(fields),
-          CARD,
-          `lic-f-${record.id}`,
-          `${record.id}:front`,
-        ),
-      );
-      files.set(
-        `record-${record.id}-back.jpg`,
-        renderFramed(
-          licenseCardBack(fields),
-          CARD,
-          `lic-b-${record.id}`,
-          `${record.id}:back`,
-        ),
-      );
-    }
-    if (attachments.label && record.kind === "medication") {
-      files.set(
-        `record-${record.id}-label.jpg`,
-        renderFramed(
-          medicationLabelCard(fields),
-          MEDICATION_LABEL,
-          `med-l-${record.id}`,
-          `${record.id}:label`,
-        ),
-      );
-    }
+  for (const face of recordAttachmentFaces(world)) {
+    files.set(face.file, renderFramed(face));
   }
   return files;
 }
