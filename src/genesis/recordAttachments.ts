@@ -5,6 +5,7 @@ import type {
   PharmacyPrescriptionPdf,
 } from "../canon/pdfTypes";
 import type { PersonalRecord, SharedRecord, World } from "../canon/types";
+import { recordAttachmentFileName } from "../export/recordAttachments";
 import { CARD, type CardArt } from "../render/card";
 import {
   type InsuranceCardFields,
@@ -156,7 +157,7 @@ export function recordAttachmentFaces(
       faces.push(
         {
           name: `${record.id}:card-front`,
-          file: `record-${record.id}-card-front.jpg`,
+          file: recordAttachmentFileName(record.id, "card-front"),
           size: CARD,
           clipId: `ins-f-${record.id}`,
           seed: `${record.id}:card-front`,
@@ -164,7 +165,7 @@ export function recordAttachmentFaces(
         },
         {
           name: `${record.id}:card-back`,
-          file: `record-${record.id}-card-back.jpg`,
+          file: recordAttachmentFileName(record.id, "card-back"),
           size: CARD,
           clipId: `ins-b-${record.id}`,
           seed: `${record.id}:card-back`,
@@ -177,7 +178,7 @@ export function recordAttachmentFaces(
       faces.push(
         {
           name: `${record.id}:front`,
-          file: `record-${record.id}-front.jpg`,
+          file: recordAttachmentFileName(record.id, "front"),
           size: CARD,
           clipId: `lic-f-${record.id}`,
           seed: `${record.id}:front`,
@@ -185,7 +186,7 @@ export function recordAttachmentFaces(
         },
         {
           name: `${record.id}:back`,
-          file: `record-${record.id}-back.jpg`,
+          file: recordAttachmentFileName(record.id, "back"),
           size: CARD,
           clipId: `lic-b-${record.id}`,
           seed: `${record.id}:back`,
@@ -197,7 +198,7 @@ export function recordAttachmentFaces(
       const labelFields = medicationFieldsFor(world, record, fields);
       faces.push({
         name: `${record.id}:label`,
-        file: `record-${record.id}-label.jpg`,
+        file: recordAttachmentFileName(record.id, "label"),
         size: MEDICATION_LABEL,
         clipId: `med-l-${record.id}`,
         seed: `${record.id}:label`,

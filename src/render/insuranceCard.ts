@@ -278,7 +278,7 @@ function insuranceBackFooter(
   theme: CardTheme,
   insurer: string,
 ): string {
-  const barcodePayload = fields.memberId ?? fields.policyNumber ?? "POLICY";
+  const barcodePayload = fields.memberId ?? fields.policyNumber ?? "";
   return [
     el("line", {
       x1: 5.2,
@@ -289,14 +289,18 @@ function insuranceBackFooter(
       "stroke-opacity": 0.35,
       "stroke-width": 0.25,
     }),
-    quietZone({ x: 5.2, y: 37.6, width: 44, height: 10.6 }, "#ffffff"),
-    code128(barcodePayload, {
-      x: 7,
-      y: 38.6,
-      width: 40.4,
-      height: 8.4,
-      color: theme.ink,
-    }),
+    ...(barcodePayload
+      ? [
+          quietZone({ x: 5.2, y: 37.6, width: 44, height: 10.6 }, "#ffffff"),
+          code128(barcodePayload, {
+            x: 7,
+            y: 38.6,
+            width: 40.4,
+            height: 8.4,
+            color: theme.ink,
+          }),
+        ]
+      : []),
     text(52, 41.2, upper(insurer), {
       family: FONT.sans,
       size: 1.75,
@@ -312,29 +316,51 @@ function insuranceBackFooter(
           }),
         ]
       : []),
-    text(52, 47.6, `Policy ${fields.policyNumber ?? ""}`, {
-      family: FONT.mono,
-      size: 1.5,
-      fill: theme.muted,
-    }),
+    ...(fields.policyNumber
+      ? [
+          text(52, 47.6, `Policy ${fields.policyNumber}`, {
+            family: FONT.mono,
+            size: 1.5,
+            fill: theme.muted,
+          }),
+        ]
+      : []),
   ].join("");
+}
+
+function insuranceBackHelpLines(policyType: string | undefined): string[] {
+  switch (policyType) {
+    case "auto":
+      return [
+        "1. Ensure everyone is safe and contact local authorities if needed.",
+        "2. Exchange names, policy numbers, and vehicle plate details.",
+        "3. Report claims within 24 hours via phone or member portal.",
+      ];
+    case "dental":
+      return [
+        "Present this card at participating dental offices before treatment.",
+        "Providers: submit electronic ADA claims with Member ID and Group No.",
+        "Preventive exams and cleanings are covered in-network per plan terms.",
+      ];
+    case "vision":
+      return [
+        "Present this card at participating eye care and optical providers.",
+        "Providers: verify exam, lens, and frame allowances using Member ID.",
+        "Annual routine vision exams are covered in-network per plan terms.",
+      ];
+    default:
+      return [
+        "Present this card at clinic, hospital, or pharmacy visits.",
+        "Providers: submit electronic claims with the Member ID and Group No.",
+        "Emergency care is covered in-network nationwide; call within 48 hours.",
+      ];
+  }
 }
 
 export function insuranceCardBack(fields: InsuranceCardFields): CardArt {
   const theme = themeFor(fields);
-  const insurer = fields.insurer ?? "Cascadia Sound";
-  const helpLines =
-    fields.policyType === "auto"
-      ? [
-          "1. Ensure everyone is safe and contact local authorities if needed.",
-          "2. Exchange names, policy numbers, and vehicle plate details.",
-          "3. Report claims within 24 hours via phone or member portal.",
-        ]
-      : [
-          "Present this card at clinic, hospital, or pharmacy visits.",
-          "Providers: submit electronic claims with the Member ID and Group No.",
-          "Emergency care is covered in-network nationwide; call within 48 hours.",
-        ];
+  const insurer = fields.insurer ?? "";
+  const helpLines = insuranceBackHelpLines(fields.policyType);
   const heading =
     fields.policyType === "auto"
       ? "IN CASE OF ACCIDENT OR ROADSIDE NEED"
@@ -361,19 +387,23 @@ export function insuranceCardBack(fields: InsuranceCardFields): CardArt {
         5.2,
         12.4,
         "AGENT / REPRESENTATIVE",
-        fields.agentName ?? `${insurer} Member Services`,
+        fields.agentName ?? `${insurer} Member Services`.trim(),
         theme,
         44,
       ),
-      kv(
-        52,
-        12.4,
-        "24/7 CLAIMS & SUPPORT",
-        fields.agentPhone ?? "(360) 555-0190",
-        theme,
-        29,
-        true,
-      ),
+      ...(fields.agentPhone
+        ? [
+            kv(
+              52,
+              12.4,
+              "24/7 CLAIMS & SUPPORT",
+              fields.agentPhone,
+              theme,
+              29,
+              true,
+            ),
+          ]
+        : []),
       ...helpLines.map((line, index) =>
         text(5.2, 22.8 + index * 3.8, line, {
           family: FONT.sans,

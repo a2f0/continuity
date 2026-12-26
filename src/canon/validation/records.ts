@@ -525,10 +525,7 @@ function checkRecordPdfAttachments(
 const INSURANCE_CARD_TYPES = new Set(["health", "dental", "vision", "auto"]);
 const LICENSE_CARD_TYPES = new Set([
   "boating",
-  "concealed_carry",
-  "firearm",
   "fishing",
-  "hunter_education",
   "hunting",
   "hunting_fishing",
   "trapping",

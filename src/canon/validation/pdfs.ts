@@ -422,10 +422,20 @@ function checkVehicleTitle(world: World, pdf: VehicleTitlePdf): string[] {
   );
   if (!vehicle) {
     problems.push(`${where}: unknown vehicle ${pdf.vehicleId}`);
-  } else if (vehicle.titlePdf !== pdf.id) {
-    problems.push(
-      `${where}: vehicle ${pdf.vehicleId} does not reference titlePdf ${pdf.id}`,
-    );
+  } else {
+    if (vehicle.titlePdf !== pdf.id) {
+      problems.push(
+        `${where}: vehicle ${pdf.vehicleId} does not reference titlePdf ${pdf.id}`,
+      );
+    }
+    if (
+      isIsoDate(vehicle.purchaseDate) &&
+      pdf.issuedAt.slice(0, 10) < vehicle.purchaseDate
+    ) {
+      problems.push(
+        `${where}: title issuedAt ${pdf.issuedAt} precedes vehicle purchaseDate ${vehicle.purchaseDate}`,
+      );
+    }
   }
   const people = pdf.owners
     .map((id) => world.characters.find((person) => person.id === id))
@@ -461,6 +471,13 @@ function checkVehicleTitle(world: World, pdf: VehicleTitlePdf): string[] {
   return problems;
 }
 
+function missingRecordFields(
+  fields: Readonly<Record<string, string>>,
+  requiredKeys: readonly string[],
+): string[] {
+  return requiredKeys.filter((key) => !fields[key]?.trim());
+}
+
 function checkInsuranceDeclarations(
   world: World,
   pdf: InsuranceDeclarationsPdf,
@@ -472,10 +489,31 @@ function checkInsuranceDeclarations(
   );
   if (!record) {
     problems.push(`${where}: unknown insurance_policy record ${pdf.recordId}`);
-  } else if (!record.attachments?.pdfs?.includes(pdf.id)) {
-    problems.push(
-      `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
-    );
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "insurer",
+      "policyType",
+      "planName",
+      "policyNumber",
+      "policyholder",
+      "insured",
+      "effectiveDate",
+      "expirationDate",
+      "agentName",
+      "agentPhone",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
   }
   if (
     ![pdf.documentHeading, pdf.insurerAddress].every((value) => value.trim())
@@ -510,10 +548,29 @@ function checkPharmacyPrescription(
   );
   if (!record) {
     problems.push(`${where}: unknown medication record ${pdf.recordId}`);
-  } else if (!record.attachments?.pdfs?.includes(pdf.id)) {
-    problems.push(
-      `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
-    );
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "medicationName",
+      "strength",
+      "dosageForm",
+      "directions",
+      "prescriber",
+      "pharmacy",
+      "prescriptionNumber",
+      "startDate",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
   }
   const patient = world.characters.find((person) => person.id === pdf.patient);
   if (!patient) {
@@ -561,10 +618,26 @@ function checkLicenseCertificate(
   );
   if (!record) {
     problems.push(`${where}: unknown license record ${pdf.recordId}`);
-  } else if (!record.attachments?.pdfs?.includes(pdf.id)) {
-    problems.push(
-      `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
-    );
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "issuer",
+      "licenseType",
+      "licenseNumber",
+      "issueDate",
+      "expirationDate",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
   }
   const holder = world.characters.find((person) => person.id === pdf.holder);
   if (!holder) {

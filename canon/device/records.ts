@@ -1,8 +1,15 @@
 import type { PersonalRecord } from "../../src/canon/types";
+import { household } from "./household";
 
-// Maya's personal structured documents in her root vault: health insurance,
-// fishing license, eyeglass prescription, daily allergy medication with intake
-// log, and her Lake Kestrel weekend to-do list.
+const ridgeway = household.vehicles?.find(
+  (vehicle) => vehicle.id === "vespera-ridgeway",
+);
+if (!ridgeway) throw new Error("Missing Vespera Ridgeway vehicle fixture.");
+
+// Maya's personal structured documents in her root vault: health, auto,
+// renters, and dental insurance policies, fishing license, eyeglass
+// prescription, daily allergy medication with intake log, and her Lake Kestrel
+// weekend to-do list.
 export const records: readonly PersonalRecord[] = [
   {
     id: "cascadia-sound-health-insurance",
@@ -38,7 +45,7 @@ export const records: readonly PersonalRecord[] = [
       planName: "Cascadia Comprehensive Auto",
       policyNumber: "CHM-AU-7421-9083",
       policyholder: "Maya Elena Reyes, Daniel Chidi Okafor",
-      insured: "2021 Vespera Ridgeway (VIN 1VR21RDG8MA048392)",
+      insured: `${ridgeway.year} ${ridgeway.make} ${ridgeway.model} (VIN ${ridgeway.vin})`,
       effectiveDate: "2026-04-01",
       expirationDate: "2027-10-01",
       agentName: "Lena Whitlock",

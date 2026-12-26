@@ -247,43 +247,55 @@ function renderTitle(world: World, spec: VehicleTitlePdf): RenderedPdf {
   });
 }
 
+function requireRecordField(
+  fields: Readonly<Record<string, string>>,
+  key: string,
+  recordId: string,
+): string {
+  const value = fields[key]?.trim();
+  if (!value) {
+    throw new Error(`Record ${recordId} is missing required field ${key}`);
+  }
+  return value;
+}
+
+function derivedMortgageeFor(
+  world: World,
+  recordId: string,
+): string | undefined {
+  const mortgage = world.device.pdfs.find(
+    (pdf): pdf is MortgageStatementPdf =>
+      pdf.kind === "mortgage_statement" && pdf.insuranceRecordId === recordId,
+  );
+  if (!mortgage) return undefined;
+  return `${mortgage.servicer}, ISAOA/ATIMA - Loan # ${mortgage.loanNumber}, ${mortgage.servicerAddress}`;
+}
+
 function renderDeclarations(
   world: World,
   spec: InsuranceDeclarationsPdf,
 ): RenderedPdf {
-  const {
-    insurer,
-    policyType,
-    planName,
-    policyNumber,
-    policyholder,
-    insured,
-    effectiveDate,
-    expirationDate,
-    agentName,
-    agentPhone,
-    memberId,
-    groupNumber,
-    rxBin,
-    rxPcn,
-    rxGroup,
-  } = findRecordWithFields(world, spec.recordId, "insurance_policy");
+  const fields = findRecordWithFields(world, spec.recordId, "insurance_policy");
+  const { memberId, groupNumber, rxBin, rxPcn, rxGroup } = fields;
+  const req = (key: string) => requireRecordField(fields, key, spec.recordId);
+  const mortgagee = derivedMortgageeFor(world, spec.recordId);
   return renderInsuranceDeclarations({
-    insurer: insurer ?? "",
-    policyType: policyType ?? "",
-    planName: planName ?? "",
-    policyNumber: policyNumber ?? "",
-    policyholder: policyholder ?? "",
-    insured: insured ?? "",
-    effectiveDate: effectiveDate ?? "",
-    expirationDate: expirationDate ?? "",
-    agentName: agentName ?? "",
-    agentPhone: agentPhone ?? "",
+    insurer: req("insurer"),
+    policyType: req("policyType"),
+    planName: req("planName"),
+    policyNumber: req("policyNumber"),
+    policyholder: req("policyholder"),
+    insured: req("insured"),
+    effectiveDate: req("effectiveDate"),
+    expirationDate: req("expirationDate"),
+    agentName: req("agentName"),
+    agentPhone: req("agentPhone"),
     ...(memberId ? { memberId } : {}),
     ...(groupNumber ? { groupNumber } : {}),
     ...(rxBin ? { rxBin } : {}),
     ...(rxPcn ? { rxPcn } : {}),
     ...(rxGroup ? { rxGroup } : {}),
+    ...(mortgagee ? { mortgagee } : {}),
     spec,
   });
 }
@@ -292,31 +304,22 @@ function renderPrescription(
   world: World,
   spec: PharmacyPrescriptionPdf,
 ): RenderedPdf {
-  const {
-    medicationName,
-    strength,
-    dosageForm,
-    directions,
-    patientName,
-    prescriber,
-    pharmacy,
-    prescriptionNumber,
-    startDate,
-    endDate,
-  } = findRecordWithFields(world, spec.recordId, "medication");
+  const fields = findRecordWithFields(world, spec.recordId, "medication");
+  const { patientName, endDate } = fields;
+  const req = (key: string) => requireRecordField(fields, key, spec.recordId);
   const patient = findCharacter(world, spec.patient);
   return renderPharmacyPrescription({
-    medicationName: medicationName ?? "",
-    strength: strength ?? "",
-    dosageForm: dosageForm ?? "",
-    directions: directions ?? "",
-    patientName: patientName ?? legalName(patient),
+    medicationName: req("medicationName"),
+    strength: req("strength"),
+    dosageForm: req("dosageForm"),
+    directions: req("directions"),
+    patientName: patientName?.trim() || legalName(patient),
     patientBirthDate: patient.birthDate,
     patientAddress: formatAddressLines(patient.address),
-    prescriber: prescriber ?? "",
-    pharmacy: pharmacy ?? "",
-    prescriptionNumber: prescriptionNumber ?? "",
-    startDate: startDate ?? "",
+    prescriber: req("prescriber"),
+    pharmacy: req("pharmacy"),
+    prescriptionNumber: req("prescriptionNumber"),
+    startDate: req("startDate"),
     ...(endDate ? { endDate } : {}),
     spec,
   });
@@ -327,26 +330,19 @@ function renderLicenseCert(
   spec: LicenseCertificatePdf,
 ): RenderedPdf {
   const jurisdiction = findJurisdiction(world, spec.jurisdiction);
-  const {
-    holderName,
-    issuer,
-    licenseType,
-    licenseNumber,
-    issueDate,
-    expirationDate,
-    privileges,
-    customerId,
-  } = findRecordWithFields(world, spec.recordId, "license");
+  const fields = findRecordWithFields(world, spec.recordId, "license");
+  const { holderName, privileges, customerId } = fields;
+  const req = (key: string) => requireRecordField(fields, key, spec.recordId);
   const holder = findCharacter(world, spec.holder);
   return renderLicenseCertificate({
     stateName: jurisdiction.name,
-    holderName: holderName ?? legalName(holder),
+    holderName: holderName?.trim() || legalName(holder),
     holderAddress: formatAddressLines(holder.address),
-    issuer: issuer ?? "",
-    licenseType: licenseType ?? "",
-    licenseNumber: licenseNumber ?? "",
-    issueDate: issueDate ?? "",
-    expirationDate: expirationDate ?? "",
+    issuer: req("issuer"),
+    licenseType: req("licenseType"),
+    licenseNumber: req("licenseNumber"),
+    issueDate: req("issueDate"),
+    expirationDate: req("expirationDate"),
     ...(privileges ? { privileges } : {}),
     ...(customerId ? { customerId } : {}),
     spec,

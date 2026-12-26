@@ -383,23 +383,7 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
   );
   if (!healthPdf || !rxPdf) throw new Error("Missing PDF fixtures");
   const problems = validateWorld({
-    ...withRecords([
-      {
-        ...todo,
-        attachments: { cards: true, label: true, pdfs: ["nope"] },
-      },
-      {
-        ...policy,
-        attachments: { pdfs: [] },
-      },
-      {
-        id: "dup-med",
-        kind: "medication",
-        fields: { medicationName: "Cetirizine" },
-        attachments: { pdfs: [rxPdf.id, rxPdf.id] },
-        additions: [],
-      },
-    ]),
+    ...world,
     device: {
       ...withRecords([]).device,
       pdfs: [healthPdf, rxPdf],

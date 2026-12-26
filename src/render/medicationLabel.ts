@@ -78,13 +78,17 @@ function labelHeader(
           }),
         ]
       : []),
-    text(MEDICATION_LABEL.width - 4.8, 5.8, `RX # ${rxNumber}`, {
-      family: FONT.mono,
-      size: 2.2,
-      weight: 600,
-      fill: "#ffffff",
-      anchor: "end",
-    }),
+    ...(rxNumber
+      ? [
+          text(MEDICATION_LABEL.width - 4.8, 5.8, `RX # ${rxNumber}`, {
+            family: FONT.mono,
+            size: 2.2,
+            weight: 600,
+            fill: "#ffffff",
+            anchor: "end",
+          }),
+        ]
+      : []),
   ].join("");
 }
 
@@ -108,14 +112,18 @@ function labelFooter(
           }),
         ]
       : []),
-    quietZone({ x: 58, y: 36.6, width: 33.2, height: 8.6 }, "#ffffff"),
-    code128(rxNumber, {
-      x: 59.5,
-      y: 37.3,
-      width: 30.2,
-      height: 7.2,
-      color: "#18211f",
-    }),
+    ...(rxNumber
+      ? [
+          quietZone({ x: 58, y: 36.6, width: 33.2, height: 8.6 }, "#ffffff"),
+          code128(rxNumber, {
+            x: 59.5,
+            y: 37.3,
+            width: 30.2,
+            height: 7.2,
+            color: "#18211f",
+          }),
+        ]
+      : []),
     el("rect", {
       x: 0,
       y: 47.4,
@@ -141,14 +149,22 @@ function labelFooter(
 
 /** Deterministic pharmacy prescription label face (no specimen marks). */
 export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
-  const pharmacy = fields.pharmacy ?? "Pharmacy";
-  const rxNumber = fields.prescriptionNumber ?? "RX-00000";
+  const pharmacy = fields.pharmacy ?? "";
+  const rxNumber = fields.prescriptionNumber ?? "";
   const medHeadline = upper(
     [fields.medicationName, fields.strength, fields.dosageForm]
       .filter(Boolean)
       .join(" "),
   );
-  const directionsLines = wrapLines(fields.directions ?? "", 48).slice(0, 3);
+  const rawDirections = fields.directions ?? "";
+  let directionsLines = wrapLines(rawDirections, 48);
+  let dirFontSize = 2.05;
+  let dirLineHeight = 3.5;
+  if (directionsLines.length > 3) {
+    directionsLines = wrapLines(rawDirections, 60);
+    dirFontSize = 1.65;
+    dirLineHeight = 2.8;
+  }
   const contactLine = [fields.pharmacyAddress, fields.pharmacyPhone]
     .filter(Boolean)
     .join(" · ");
@@ -168,12 +184,16 @@ export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
         weight: 700,
         fill: "#18211f",
       }),
-      text(MEDICATION_LABEL.width - 4.8, 16, `FILLED ${filledDate}`, {
-        family: FONT.mono,
-        size: 1.75,
-        fill: "#4a5a56",
-        anchor: "end",
-      }),
+      ...(filledDate
+        ? [
+            text(MEDICATION_LABEL.width - 4.8, 16, `FILLED ${filledDate}`, {
+              family: FONT.mono,
+              size: 1.75,
+              fill: "#4a5a56",
+              anchor: "end",
+            }),
+          ]
+        : []),
       el("line", {
         x1: 4.8,
         y1: 18.2,
@@ -189,9 +209,9 @@ export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
         fill: "#133531",
       }),
       ...directionsLines.map((line, index) =>
-        text(4.8, 27.6 + index * 3.5, line, {
+        text(4.8, 27.6 + index * dirLineHeight, line, {
           family: FONT.sans,
-          size: 2.05,
+          size: dirFontSize,
           weight: 500,
           fill: "#1e2725",
         }),

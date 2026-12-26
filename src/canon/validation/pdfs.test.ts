@@ -454,5 +454,41 @@ describe("PDF canon validation", () => {
         `pdf ${cert.id}: holder daniel-okafor (Daniel Chidi Okafor) does not match record holderName "Carlos Eduardo Reyes"`,
       ]),
     );
+
+    const earlyTitle = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) =>
+          pdf.id === title.id
+            ? { ...title, issuedAt: "2020-01-01T10:00:00-08:00" }
+            : pdf,
+        ),
+      ),
+    );
+    expect(earlyTitle).toContain(
+      `pdf ${title.id}: title issuedAt 2020-01-01T10:00:00-08:00 precedes vehicle purchaseDate 2021-04-17`,
+    );
+
+    const missingFields = validateWorld({
+      ...world,
+      device: {
+        ...world.device,
+        records: (world.device.records ?? []).map((record) =>
+          record.id === "cascadia-sound-health-insurance"
+            ? {
+                ...record,
+                fields: {
+                  ...record.fields,
+                  policyNumber: "",
+                },
+              }
+            : record,
+        ),
+      },
+    });
+    expect(missingFields).toEqual(
+      expect.arrayContaining([
+        "pdf cascadia-sound-health-benefits-2026: record cascadia-sound-health-insurance is missing required fields: policyNumber",
+      ]),
+    );
   });
 });

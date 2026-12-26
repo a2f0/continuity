@@ -36,7 +36,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R /F4 7 0 R /F5 8 0 R /F6 9 0 R /F7 10 0 R /F8 11 0 R >> >> /Contents 13 0 R >>
 endobj
 13 0 obj
-<< /Length 5158 >>
+<< /Length 5155 >>
 stream
 q 0.102 0.302 0.329 rg 0 678 612 114 re f Q
 q 0.231 0.502 0.533 rg 0 678 612 4 re f Q
@@ -96,7 +96,7 @@ BT /F8 9.5 Tf 0.11 0.141 0.133 rg 1 0 0 1 519.8 320 Tm ($5,000) Tj ET
 q 0.45 w 0.784 0.824 0.816 RG 48 313 m 564 313 l S Q
 q 0.953 0.969 0.969 rg 0.7 w 0.784 0.824 0.816 RG 53 294 m 559 294 l 561.761 294 564 291.761 564 289 c 564 245 l 564 242.239 561.761 240 559 240 c 53 240 l 50.239 240 48 242.239 48 245 c 48 289 l 48 291.761 50.239 294 53 294 c h B Q
 BT /F2 7.5 Tf 0.329 0.38 0.365 rg 1 0 0 1 60 278 Tm (MORTGAGEE CLAUSE) Tj ET
-BT /F1 9 Tf 0.11 0.141 0.133 rg 1 0 0 1 60 264 Tm (Cascadia Home Lending, ISAOA/ATIMA \227 Loan # CHL-2016-008842, 200 Cedar Parkway, Suite 400, Cedar Hollow, CS) Tj ET
+BT /F1 9 Tf 0.11 0.141 0.133 rg 1 0 0 1 60 264 Tm (Cascadia Home Lending, ISAOA/ATIMA - Loan # CHL-2016-008842, 200 Cedar Parkway, Suite 400, Cedar Hollow, CS) Tj ET
 BT /F1 9 Tf 0.11 0.141 0.133 rg 1 0 0 1 60 251.5 Tm (98432) Tj ET
 BT /F2 9.5 Tf 0.11 0.141 0.133 rg 1 0 0 1 48 226 Tm (Agent: Lena Whitlock | \(360\) 555-0164) Tj ET
 BT /F1 8.5 Tf 0.329 0.38 0.365 rg 1 0 0 1 48 211 Tm (145 Cedar Hollow Square, Cedar Hollow, CS 98432 | Web: https://cedarhollowmutual.example) Tj ET
@@ -124,5 +124,5 @@ xref
 trailer
 << /Size 14 /Root 1 0 R /Info 3 0 R >>
 startxref
-6563
+6560
 %%EOF

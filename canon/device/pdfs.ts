@@ -268,8 +268,6 @@ export const pdfs: readonly SeededPdf[] = [
       { label: "Coverage E — Personal Liability", limit: "$500,000" },
       { label: "Coverage F — Medical Payments to Others", limit: "$5,000" },
     ],
-    mortgagee:
-      "Cascadia Home Lending, ISAOA/ATIMA — Loan # CHL-2016-008842, 200 Cedar Parkway, Suite 400, Cedar Hollow, CS 98432",
     issuedAt: "2026-06-22T10:30:00-07:00",
   },
   {
@@ -310,7 +308,7 @@ export const pdfs: readonly SeededPdf[] = [
       "Rise slowly from sitting or lying positions to reduce dizziness.",
       "Keep regular blood pressure checkups with Dr. Miriam Osei and report a persistent dry cough.",
     ],
-    issuedAt: "2026-09-27T11:10:00-07:00",
+    issuedAt: "2026-09-26T16:30:00-07:00",
   },
   {
     kind: "license_certificate",

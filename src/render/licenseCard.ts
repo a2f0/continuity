@@ -266,7 +266,7 @@ function licenseBackIssuerBlock(
 export function licenseCardBack(fields: LicenseCardFields): CardArt {
   const palette = paletteFor(fields.licenseType);
   const issuer = fields.issuer ?? "State Licensing Authority";
-  const number = fields.licenseNumber ?? "CS-LIC-0000";
+  const number = fields.licenseNumber ?? "";
   const rules =
     fields.licenseType === "boating"
       ? [
@@ -313,19 +313,23 @@ export function licenseCardBack(fields: LicenseCardFields): CardArt {
         "stroke-opacity": 0.35,
         "stroke-width": 0.25,
       }),
-      quietZone({ x: 5.2, y: 30.2, width: 46, height: 11.4 }, "#ffffff"),
-      code128(number, {
-        x: 7,
-        y: 31.3,
-        width: 42.4,
-        height: 9.2,
-        color: palette.ink,
-      }),
-      text(5.2, 46.2, `ID: ${number}`, {
-        family: FONT.mono,
-        size: 1.65,
-        fill: palette.muted,
-      }),
+      ...(number
+        ? [
+            quietZone({ x: 5.2, y: 30.2, width: 46, height: 11.4 }, "#ffffff"),
+            code128(number, {
+              x: 7,
+              y: 31.3,
+              width: 42.4,
+              height: 9.2,
+              color: palette.ink,
+            }),
+            text(5.2, 46.2, `ID: ${number}`, {
+              family: FONT.mono,
+              size: 1.65,
+              fill: palette.muted,
+            }),
+          ]
+        : []),
       licenseBackIssuerBlock(fields, palette, issuer),
     ].join(""),
   };

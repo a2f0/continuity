@@ -7,6 +7,14 @@ const PDF_SLOT_BY_KIND: Readonly<Record<string, string>> = {
   medication: "prescription",
 };
 
+/** Deterministic filename for a rendered record card or label JPEG. */
+export function recordAttachmentFileName(
+  recordId: string,
+  slot: "card-front" | "card-back" | "front" | "back" | "label",
+): string {
+  return `record-${recordId}-${slot}.jpg`;
+}
+
 /** Deterministic `tearleads/` attachment descriptors for a structured record. */
 export function recordSeedAttachments(
   record: PersonalRecord,
@@ -18,12 +26,12 @@ export function recordSeedAttachments(
     if (record.kind === "insurance_policy") {
       result.push(
         {
-          file: `record-${record.id}-card-front.jpg`,
+          file: recordAttachmentFileName(record.id, "card-front"),
           mimeType: "image/jpeg",
           slot: "card-front",
         },
         {
-          file: `record-${record.id}-card-back.jpg`,
+          file: recordAttachmentFileName(record.id, "card-back"),
           mimeType: "image/jpeg",
           slot: "card-back",
         },
@@ -31,12 +39,12 @@ export function recordSeedAttachments(
     } else if (record.kind === "license") {
       result.push(
         {
-          file: `record-${record.id}-front.jpg`,
+          file: recordAttachmentFileName(record.id, "front"),
           mimeType: "image/jpeg",
           slot: "front",
         },
         {
-          file: `record-${record.id}-back.jpg`,
+          file: recordAttachmentFileName(record.id, "back"),
           mimeType: "image/jpeg",
           slot: "back",
         },
@@ -45,7 +53,7 @@ export function recordSeedAttachments(
   }
   if (attachments.label && record.kind === "medication") {
     result.push({
-      file: `record-${record.id}-label.jpg`,
+      file: recordAttachmentFileName(record.id, "label"),
       mimeType: "image/jpeg",
       slot: "label",
     });

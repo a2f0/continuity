@@ -25,6 +25,7 @@ export interface InsuranceDeclarationsInput {
   readonly rxBin?: string;
   readonly rxPcn?: string;
   readonly rxGroup?: string;
+  readonly mortgagee?: string;
   readonly spec: InsuranceDeclarationsPdf;
 }
 
@@ -198,7 +199,8 @@ function drawFooter(
 ): void {
   const { spec } = input;
   let y = startY;
-  if (spec.mortgagee) {
+  const mortgagee = input.mortgagee ?? spec.mortgagee;
+  if (mortgagee) {
     page.roundedRect(MARGIN, y, CONTENT_WIDTH, 54, 5, {
       fill: SURFACE,
       stroke: BORDER,
@@ -213,7 +215,7 @@ function drawFooter(
       MUTED,
     );
     page.paragraph(
-      spec.mortgagee,
+      mortgagee,
       MARGIN + 12,
       y + 30,
       CONTENT_WIDTH - 24,
