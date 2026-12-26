@@ -19,7 +19,9 @@ attachments.
     grants from ancestor folders, e.g. `Family/Health`, `Family/Trips/Lake
     Kestrel`, `Family Photos/Videos`, and private `Work/Harborlight Studio`);
   - row-backed `env_file`, `medication`, and `vehicle` documents, plus
-    `vehicle` (`vehicle-photos` avatar + `registration` PDF), `license`,
+    `vehicle` (`vehicle-photos` avatar + `title` and `registration` PDFs),
+    `insurance_policy` (cards + declarations PDFs), `license` (cards +
+    certificate PDFs), `medication` (vial label + Rx PDFs),
     `eyeglass_prescription`, `audio` (`.wav`), `video` (`.mp4`), and
     `generic_file` (`.gpx`, `.csv`) documents;
   - `purchaseDate` and `warrantyExpirationDate` on `tool` and `appliance`
@@ -76,13 +78,14 @@ attachments.
   canon. The owner writes the file's `fields` and `rows`; each addition then
   names a member (by contact `id`) and the `fields` they set, the `rows` they
   append, or both, applied in order. A member may add more than once. The
-  `Family` folder holds three such records, each for a different structure:
+  `Family` folder holds four such records, covering distinct structures:
 
   | Kind | Members add | Shows in tearleads |
   | --- | --- | --- |
   | `insurance_policy` | Fields: the policy number, agent, and dates | Who last set each field |
-  | `blood_pressure` | Rows: Carlos's readings | Who created and set each reading |
+  | `blood_pressure` | Rows: Carlos's and Rosa's readings | Who created and set each reading |
   | `todo_list` | Rows: each person's items, some completed | Who completed each item |
+  | `license` | Fields: Daniel's teaching credential number | Shared credential with member attribution |
 
   To-do rows carry tearleads' `text`, an optional `completedAt` timestamp and
   `notes`, and an `order` cell: tearleads' base-62 order key, one digit per
@@ -100,6 +103,9 @@ attachments.
 | `passport` | `passport-image` |
 | `birth_certificate` | `birth-certificate-image` |
 | `credit_card` | `credit-card-front-image`, `credit-card-back-image` |
+| `insurance_policy` | `card-front`, `card-back`, `policy-documents` |
+| `license` | `front`, `back`, `license-documents` |
+| `medication` | `label`, `prescription` |
 | `tool`, `appliance` | `equipment-photos` (repeatable), `receipt-image` |
 | `vehicle` | `vehicle-photos` (repeatable), `title`, `registration` |
 | `image`, `pdf`, `audio`, `video`, `generic_file` | Unslotted attachment |
@@ -127,9 +133,10 @@ kinds are omitted when the device does not select them. Each passcode lists its
 fields, and attribute count; each tool and appliance names its `avatar` file;
 and each folder lists its grants and, per note, its title, the full text once
 every addition is in, and the roster names of the members who add to it. A
-folder file lists its kind, the title tearleads derives for it, and its image
-count; one that members add to also lists the owner's `fields` and `rows` and
-its `additions`, with roster names in place of contact IDs.
+folder file lists its kind, the title tearleads derives for it, and its
+attachment count (`imageCount`); one that members add to also lists the
+owner's `fields` and `rows` and its `additions`, with roster names in place of
+contact IDs.
 
 ## Household photos and checks
 
@@ -198,8 +205,9 @@ image integrity checks as household photos and have no specimen watermark.
 
 Generated document artwork omits visible specimen marks and demo disclaimers.
 Fictional issuers, non-payment card numbers, and reserved contact data remain
-part of canon. `documentMarkings.test.ts` guards all six document faces and
-every seeded PDF against visible specimen text returning.
+part of canon. `documentMarkings.test.ts` guards all wallet document faces,
+record card and pharmacy label faces, and every seeded PDF against visible
+specimen text returning.
 
 Seeded PDFs are emitted by `src/render/pdf/` as uncompressed 7-bit ASCII PDF
 1.4 files using PDF Standard 14 fonts (which tearleads' `pdfjs-dist` viewer

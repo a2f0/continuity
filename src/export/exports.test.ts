@@ -11,6 +11,7 @@ const recordTitles: Readonly<Record<string, string>> = {
   insurance_policy: "Cedar Hollow Mutual Home Insurance",
   blood_pressure: "Dad's Blood Pressure",
   todo_list: "Porch railing",
+  license: "Cascadia License",
 };
 const rosterNames: Readonly<Record<string, string>> = {
   "rosa-reyes": "Rosa Reyes",
@@ -63,6 +64,9 @@ describe("buildTearleadsSeed", () => {
       "vehicle",
       "weight",
       "blood_pressure",
+      "insurance_policy",
+      "insurance_policy",
+      "insurance_policy",
       "insurance_policy",
       "license",
       "eyeglass_prescription",
@@ -158,6 +162,7 @@ describe("buildTearleadsSeed", () => {
         "todo_list",
         ["carlos-reyes", "rosa-reyes", "daniel-okafor", "theo-reyes"],
       ],
+      ["license", ["daniel-okafor"]],
       ["pdf", undefined],
     ]);
     expect(family?.calendars).toHaveLength(1);
@@ -327,7 +332,7 @@ describe("buildTearleadsSeed", () => {
           ? {
               kind: file.kind,
               title: recordTitles[file.kind] ?? "",
-              imageCount: 0,
+              imageCount: file.attachments.length,
               fields: file.fields,
               ...(file.rows ? { rows: file.rows } : {}),
               additions: file.additions.map((addition) => ({
@@ -363,15 +368,20 @@ describe("buildTearleadsSeed", () => {
       title: "2021 Vespera Ridgeway",
       imageCount: 1,
       hasRegistrationPdf: true,
+      hasTitlePdf: true,
       avatar: "household-vehicle-ridgeway.jpg",
       serviceCount: 4,
     });
     expect(insurancePolicies.map(({ title }) => title)).toEqual([
       "Cascadia Sound Health Insurance",
+      "Cedar Hollow Mutual Auto Insurance",
+      "Cedar Hollow Mutual Renters Insurance",
+      "Cascadia Sound Dental Insurance",
       "Cedar Hollow Mutual Home Insurance",
     ]);
     expect(licenses.map(({ title }) => title)).toEqual([
       "Cascadia Fishing License",
+      "Cascadia License",
       "Cascadia Boating License",
     ]);
     expect(eyeglassPrescriptions).toHaveLength(2);

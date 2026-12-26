@@ -135,8 +135,99 @@ export interface VehicleRegistrationPdf extends SeededPdfBase {
   readonly website: string;
 }
 
+export interface VehicleTitlePdf extends SeededPdfBase {
+  readonly kind: "vehicle_title";
+  /** Canon jurisdiction ID (e.g. "cascadia"). */
+  readonly jurisdiction: string;
+  /** Canon vehicle ID in `device.household.vehicles`. */
+  readonly vehicleId: string;
+  /** Canon character IDs of legal owners (sharing one address). */
+  readonly owners: readonly string[];
+  readonly titleNumber: string;
+  readonly bodyStyle: string;
+  readonly color: string;
+  readonly odometerAtPurchase: string;
+  readonly titleStatus: string;
+  readonly lienholder: string;
+  readonly office: string;
+  readonly officeAddress: string;
+  readonly directorName: string;
+  readonly phone: string;
+  readonly website: string;
+}
+
+export interface InsuranceCoverageItem {
+  readonly label: string;
+  readonly limit: string;
+}
+
+export interface InsuranceDeclarationsPdf extends SeededPdfBase {
+  readonly kind: "insurance_declarations";
+  /** Canon insurance_policy record ID. */
+  readonly recordId: string;
+  readonly documentHeading: string;
+  readonly insurerAddress: string;
+  readonly phone: string;
+  readonly website: string;
+  readonly annualPremiumCents: number;
+  readonly deductibleCents: number;
+  readonly coverages: readonly InsuranceCoverageItem[];
+  readonly mortgagee?: string;
+}
+
+export interface PharmacyPrescriptionPdf extends SeededPdfBase {
+  readonly kind: "pharmacy_prescription";
+  /** Canon medication record ID. */
+  readonly recordId: string;
+  /** Canon character ID of the patient (supplies DOB and address). */
+  readonly patient: string;
+  readonly pharmacyAddress: string;
+  readonly phone: string;
+  readonly website: string;
+  readonly quantity: string;
+  readonly refillsRemaining: string;
+  readonly ndc: string;
+  readonly pharmacist: string;
+  readonly counselingNotes: readonly string[];
+}
+
+export interface LicenseCertificatePdf extends SeededPdfBase {
+  readonly kind: "license_certificate";
+  /** Canon jurisdiction ID (e.g. "cascadia"). */
+  readonly jurisdiction: string;
+  /** Canon license record ID. */
+  readonly recordId: string;
+  /** Canon character ID of the holder (supplies address). */
+  readonly holder: string;
+  readonly certificateHeading: string;
+  readonly categoryLabel: string;
+  readonly scopeSummary: string;
+  readonly attestation: string;
+  readonly officialName: string;
+  readonly officialTitle: string;
+  readonly sealTop: string;
+  readonly sealSubTop: string;
+  readonly sealSubBottom: string;
+  readonly officeAddress: string;
+  readonly phone: string;
+  readonly website: string;
+}
+
 export type SeededPdf =
   | BankStatementPdf
   | MortgageStatementPdf
   | LegalFilingPdf
-  | VehicleRegistrationPdf;
+  | VehicleRegistrationPdf
+  | VehicleTitlePdf
+  | InsuranceDeclarationsPdf
+  | PharmacyPrescriptionPdf
+  | LicenseCertificatePdf;
+
+/** PDF kinds attached directly to a structured record or vehicle slot. */
+export const ATTACHED_PDF_KINDS: ReadonlySet<SeededPdf["kind"]> = new Set([
+  "vehicle_registration",
+  "vehicle_title",
+  "insurance_declarations",
+  "pharmacy_prescription",
+  "license_certificate",
+]);

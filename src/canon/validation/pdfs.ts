@@ -1,11 +1,20 @@
 import { ageOn, isIsoDate } from "../dates";
-import { allFolders, mergedRecordFields } from "../derive";
+import {
+  allFolders,
+  allRecords,
+  legalName,
+  mergedRecordFields,
+} from "../derive";
 import type {
   BankStatementPdf,
+  InsuranceDeclarationsPdf,
   LegalFilingPdf,
+  LicenseCertificatePdf,
   MortgageStatementPdf,
+  PharmacyPrescriptionPdf,
   SeededPdf,
   VehicleRegistrationPdf,
+  VehicleTitlePdf,
 } from "../pdfTypes";
 import type { Character, PostalAddress, World } from "../types";
 import { isOffsetTimestamp } from "./household";
@@ -402,6 +411,265 @@ function checkVehicleRegistration(
   return problems;
 }
 
+function checkVehicleTitle(world: World, pdf: VehicleTitlePdf): string[] {
+  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const where = `pdf ${pdf.id}`;
+  if (!world.jurisdictions.some((item) => item.id === pdf.jurisdiction)) {
+    problems.push(`${where}: unknown jurisdiction ${pdf.jurisdiction}`);
+  }
+  const vehicle = (world.device.household.vehicles ?? []).find(
+    (item) => item.id === pdf.vehicleId,
+  );
+  if (!vehicle) {
+    problems.push(`${where}: unknown vehicle ${pdf.vehicleId}`);
+  } else {
+    if (vehicle.titlePdf !== pdf.id) {
+      problems.push(
+        `${where}: vehicle ${pdf.vehicleId} does not reference titlePdf ${pdf.id}`,
+      );
+    }
+    if (
+      isIsoDate(vehicle.purchaseDate) &&
+      pdf.issuedAt.slice(0, 10) < vehicle.purchaseDate
+    ) {
+      problems.push(
+        `${where}: title issuedAt ${pdf.issuedAt} precedes vehicle purchaseDate ${vehicle.purchaseDate}`,
+      );
+    }
+  }
+  const people = pdf.owners
+    .map((id) => world.characters.find((person) => person.id === id))
+    .filter((person) => person !== undefined);
+  const [primary, ...others] = people;
+  if (
+    pdf.owners.length === 0 ||
+    new Set(pdf.owners).size !== pdf.owners.length ||
+    people.length !== pdf.owners.length ||
+    !primary
+  ) {
+    problems.push(`${where}: invalid owners list`);
+  } else if (
+    others.some((other) => !sameAddress(primary.address, other.address))
+  ) {
+    problems.push(`${where}: owners must share an address`);
+  }
+  if (
+    ![
+      pdf.titleNumber,
+      pdf.bodyStyle,
+      pdf.color,
+      pdf.odometerAtPurchase,
+      pdf.titleStatus,
+      pdf.lienholder,
+      pdf.office,
+      pdf.officeAddress,
+      pdf.directorName,
+    ].every((value) => value.trim())
+  ) {
+    problems.push(`${where}: required title text field is blank`);
+  }
+  return problems;
+}
+
+function missingRecordFields(
+  fields: Readonly<Record<string, string>>,
+  requiredKeys: readonly string[],
+): string[] {
+  return requiredKeys.filter((key) => !fields[key]?.trim());
+}
+
+function checkInsuranceDeclarations(
+  world: World,
+  pdf: InsuranceDeclarationsPdf,
+): string[] {
+  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const where = `pdf ${pdf.id}`;
+  const record = allRecords(world).find(
+    (item) => item.id === pdf.recordId && item.kind === "insurance_policy",
+  );
+  if (!record) {
+    problems.push(`${where}: unknown insurance_policy record ${pdf.recordId}`);
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "insurer",
+      "policyType",
+      "planName",
+      "policyNumber",
+      "policyholder",
+      "insured",
+      "effectiveDate",
+      "expirationDate",
+      "agentName",
+      "agentPhone",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
+  }
+  if (
+    ![pdf.documentHeading, pdf.insurerAddress].every((value) => value.trim())
+  ) {
+    problems.push(`${where}: required declarations text field is blank`);
+  }
+  if (
+    !Number.isSafeInteger(pdf.annualPremiumCents) ||
+    pdf.annualPremiumCents <= 0 ||
+    !Number.isSafeInteger(pdf.deductibleCents) ||
+    pdf.deductibleCents < 0
+  ) {
+    problems.push(`${where}: invalid premium or deductible cents`);
+  }
+  if (
+    pdf.coverages.length === 0 ||
+    pdf.coverages.some((item) => !item.label.trim() || !item.limit.trim())
+  ) {
+    problems.push(`${where}: coverages must be non-empty with label and limit`);
+  }
+  return problems;
+}
+
+function checkPharmacyPrescription(
+  world: World,
+  pdf: PharmacyPrescriptionPdf,
+): string[] {
+  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const where = `pdf ${pdf.id}`;
+  const record = allRecords(world).find(
+    (item) => item.id === pdf.recordId && item.kind === "medication",
+  );
+  if (!record) {
+    problems.push(`${where}: unknown medication record ${pdf.recordId}`);
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "medicationName",
+      "strength",
+      "dosageForm",
+      "directions",
+      "prescriber",
+      "pharmacy",
+      "prescriptionNumber",
+      "startDate",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
+  }
+  const patient = world.characters.find((person) => person.id === pdf.patient);
+  if (!patient) {
+    problems.push(`${where}: unknown patient ${pdf.patient}`);
+  } else if (record) {
+    const { patientName } =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    if (patientName && patientName !== legalName(patient)) {
+      problems.push(
+        `${where}: patient ${pdf.patient} (${legalName(patient)}) does not match record patientName "${patientName}"`,
+      );
+    }
+  }
+  if (
+    ![
+      pdf.pharmacyAddress,
+      pdf.quantity,
+      pdf.refillsRemaining,
+      pdf.ndc,
+      pdf.pharmacist,
+    ].every((value) => value.trim())
+  ) {
+    problems.push(`${where}: required pharmacy text field is blank`);
+  }
+  if (
+    pdf.counselingNotes.length === 0 ||
+    pdf.counselingNotes.some((note) => !note.trim())
+  ) {
+    problems.push(`${where}: counselingNotes must be non-empty`);
+  }
+  return problems;
+}
+
+function checkLicenseCertificate(
+  world: World,
+  pdf: LicenseCertificatePdf,
+): string[] {
+  const problems = checkBase(pdf, pdf.phone, pdf.website, world.asOf);
+  const where = `pdf ${pdf.id}`;
+  if (!world.jurisdictions.some((item) => item.id === pdf.jurisdiction)) {
+    problems.push(`${where}: unknown jurisdiction ${pdf.jurisdiction}`);
+  }
+  const record = allRecords(world).find(
+    (item) => item.id === pdf.recordId && item.kind === "license",
+  );
+  if (!record) {
+    problems.push(`${where}: unknown license record ${pdf.recordId}`);
+  } else {
+    if (!record.attachments?.pdfs?.includes(pdf.id)) {
+      problems.push(
+        `${where}: record ${pdf.recordId} does not attach PDF ${pdf.id}`,
+      );
+    }
+    const fields =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    const missing = missingRecordFields(fields, [
+      "issuer",
+      "licenseType",
+      "licenseNumber",
+      "issueDate",
+      "expirationDate",
+    ]);
+    if (missing.length > 0) {
+      problems.push(
+        `${where}: record ${pdf.recordId} is missing required fields: ${missing.join(", ")}`,
+      );
+    }
+  }
+  const holder = world.characters.find((person) => person.id === pdf.holder);
+  if (!holder) {
+    problems.push(`${where}: unknown holder ${pdf.holder}`);
+  } else if (record) {
+    const { holderName } =
+      "additions" in record ? mergedRecordFields(record) : record.fields;
+    if (holderName && holderName !== legalName(holder)) {
+      problems.push(
+        `${where}: holder ${pdf.holder} (${legalName(holder)}) does not match record holderName "${holderName}"`,
+      );
+    }
+  }
+  if (
+    ![
+      pdf.certificateHeading,
+      pdf.categoryLabel,
+      pdf.scopeSummary,
+      pdf.attestation,
+      pdf.officialName,
+      pdf.officialTitle,
+      pdf.sealTop,
+      pdf.sealSubTop,
+      pdf.sealSubBottom,
+      pdf.officeAddress,
+    ].every((value) => value.trim())
+  ) {
+    problems.push(`${where}: required license certificate text field is blank`);
+  }
+  return problems;
+}
+
 function checkSinglePdf(world: World, pdf: SeededPdf): string[] {
   switch (pdf.kind) {
     case "bank_statement":
@@ -412,6 +680,14 @@ function checkSinglePdf(world: World, pdf: SeededPdf): string[] {
       return checkLegalFiling(world, pdf);
     case "vehicle_registration":
       return checkVehicleRegistration(world, pdf);
+    case "vehicle_title":
+      return checkVehicleTitle(world, pdf);
+    case "insurance_declarations":
+      return checkInsuranceDeclarations(world, pdf);
+    case "pharmacy_prescription":
+      return checkPharmacyPrescription(world, pdf);
+    case "license_certificate":
+      return checkLicenseCertificate(world, pdf);
   }
 }
 

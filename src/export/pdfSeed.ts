@@ -1,5 +1,5 @@
 import { allFolders } from "../canon/derive";
-import type { SeededPdf } from "../canon/pdfTypes";
+import { ATTACHED_PDF_KINDS, type SeededPdf } from "../canon/pdfTypes";
 import type { World } from "../canon/types";
 import type { SeedFile, SeedFolder } from "./seedTypes";
 
@@ -47,7 +47,7 @@ export function rootPdfFiles(
   );
   return world.device.pdfs
     .filter(
-      (pdf) => pdf.kind !== "vehicle_registration" && !folderPdfIds.has(pdf.id),
+      (pdf) => !ATTACHED_PDF_KINDS.has(pdf.kind) && !folderPdfIds.has(pdf.id),
     )
     .map((pdf) => pdfSeedFile(pdf, rendered));
 }

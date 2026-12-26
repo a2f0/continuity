@@ -383,4 +383,112 @@ describe("PDF canon validation", () => {
       `pdf ${reg.id}: vehicle ${reg.vehicleId} does not reference registrationPdf ${reg.id}`,
     );
   });
+
+  test("validates vehicle title, insurance declarations, pharmacy prescription, and license certificate back-links", () => {
+    const title = world.device.pdfs.find((pdf) => pdf.kind === "vehicle_title");
+    const decl = world.device.pdfs.find(
+      (pdf) => pdf.kind === "insurance_declarations",
+    );
+    const rx = world.device.pdfs.find(
+      (pdf) => pdf.kind === "pharmacy_prescription",
+    );
+    const cert = world.device.pdfs.find(
+      (pdf) => pdf.kind === "license_certificate",
+    );
+    if (
+      title?.kind !== "vehicle_title" ||
+      decl?.kind !== "insurance_declarations" ||
+      rx?.kind !== "pharmacy_prescription" ||
+      cert?.kind !== "license_certificate"
+    ) {
+      throw new Error("Missing attached PDF fixtures");
+    }
+    const problems = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) => {
+          if (pdf.id === title.id) {
+            return { ...title, vehicleId: "missing-vehicle", titleNumber: " " };
+          }
+          if (pdf.id === decl.id) {
+            return { ...decl, recordId: "missing-policy", coverages: [] };
+          }
+          if (pdf.id === rx.id) {
+            return { ...rx, recordId: "missing-med", patient: "nobody" };
+          }
+          if (pdf.id === cert.id) {
+            return { ...cert, recordId: "missing-license", holder: "nobody" };
+          }
+          return pdf;
+        }),
+      ),
+    );
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        `pdf ${title.id}: unknown vehicle missing-vehicle`,
+        `pdf ${title.id}: required title text field is blank`,
+        `pdf ${decl.id}: unknown insurance_policy record missing-policy`,
+        `pdf ${decl.id}: coverages must be non-empty with label and limit`,
+        `pdf ${rx.id}: unknown medication record missing-med`,
+        `pdf ${rx.id}: unknown patient nobody`,
+        `pdf ${cert.id}: unknown license record missing-license`,
+        `pdf ${cert.id}: unknown holder nobody`,
+      ]),
+    );
+
+    const mismatchedPeople = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) => {
+          if (pdf.id === rx.id) {
+            return { ...rx, patient: "daniel-okafor" };
+          }
+          if (pdf.id === cert.id) {
+            return { ...cert, holder: "daniel-okafor" };
+          }
+          return pdf;
+        }),
+      ),
+    );
+    expect(mismatchedPeople).toEqual(
+      expect.arrayContaining([
+        `pdf ${rx.id}: patient daniel-okafor (Daniel Chidi Okafor) does not match record patientName "Maya Elena Reyes"`,
+        `pdf ${cert.id}: holder daniel-okafor (Daniel Chidi Okafor) does not match record holderName "Carlos Eduardo Reyes"`,
+      ]),
+    );
+
+    const earlyTitle = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) =>
+          pdf.id === title.id
+            ? { ...title, issuedAt: "2020-01-01T10:00:00-08:00" }
+            : pdf,
+        ),
+      ),
+    );
+    expect(earlyTitle).toContain(
+      `pdf ${title.id}: title issuedAt 2020-01-01T10:00:00-08:00 precedes vehicle purchaseDate 2021-04-17`,
+    );
+
+    const missingFields = validateWorld({
+      ...world,
+      device: {
+        ...world.device,
+        records: (world.device.records ?? []).map((record) =>
+          record.id === "cascadia-sound-health-insurance"
+            ? {
+                ...record,
+                fields: {
+                  ...record.fields,
+                  policyNumber: "",
+                },
+              }
+            : record,
+        ),
+      },
+    });
+    expect(missingFields).toEqual(
+      expect.arrayContaining([
+        "pdf cascadia-sound-health-benefits-2026: record cascadia-sound-health-insurance is missing required fields: policyNumber",
+      ]),
+    );
+  });
 });

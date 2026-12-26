@@ -328,6 +328,16 @@ export interface RecordAddition {
   readonly rows?: readonly Readonly<Record<string, string>>[];
 }
 
+/** Deterministic rendered attachments for a structured record. */
+export interface RecordAttachments {
+  /** Render ID-1 card front/back JPEGs (`card-front`/`card-back` or `front`/`back`). */
+  readonly cards?: boolean;
+  /** Render pharmacy bottle label JPEG (`label` slot on `medication`). */
+  readonly label?: boolean;
+  /** Rendered PDF IDs attached to the record's document slot. */
+  readonly pdfs?: readonly string[];
+}
+
 /** A personal structured record stored in the owner's root vault. */
 export interface PersonalRecord {
   /** Stable kebab-case ID. */
@@ -335,6 +345,7 @@ export interface PersonalRecord {
   readonly kind: SharedRecordKind;
   readonly fields: Readonly<Record<string, string>>;
   readonly rows?: readonly Readonly<Record<string, string>>[];
+  readonly attachments?: RecordAttachments;
 }
 
 /**

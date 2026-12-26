@@ -102,6 +102,7 @@
       "title": "2021 Vespera Ridgeway",
       "imageCount": 1,
       "hasRegistrationPdf": true,
+      "hasTitlePdf": true,
       "fields": {
         "year": "2021",
         "make": "Vespera",
@@ -361,7 +362,7 @@
         {
           "kind": "insurance_policy",
           "title": "Cedar Hollow Mutual Home Insurance",
-          "imageCount": 0,
+          "imageCount": 1,
           "fields": {
             "policyType": "home",
             "insurer": "Cedar Hollow Mutual",
@@ -531,6 +532,27 @@
           ]
         },
         {
+          "kind": "license",
+          "title": "Cascadia License",
+          "imageCount": 0,
+          "fields": {
+            "licenseType": "other",
+            "holderName": "Daniel Chidi Okafor",
+            "jurisdiction": "Cascadia",
+            "issuer": "Cascadia Professional Educator Board",
+            "issueDate": "2022-08-15",
+            "expirationDate": "2027-08-15"
+          },
+          "additions": [
+            {
+              "author": "Daniel Okafor",
+              "fields": {
+                "licenseNumber": "CS-EDU-2022-61408"
+              }
+            }
+          ]
+        },
+        {
           "kind": "pdf",
           "title": "88 Juniper Lane Mortgage Statement - Sep 2026.pdf",
           "imageCount": 1
@@ -567,7 +589,7 @@
             {
               "kind": "medication",
               "title": "Lisinopril 10 mg",
-              "imageCount": 0,
+              "imageCount": 2,
               "fields": {
                 "medicationName": "Lisinopril",
                 "strength": "10 mg",
@@ -657,7 +679,7 @@
                 {
                   "kind": "license",
                   "title": "Cascadia Boating License",
-                  "imageCount": 0,
+                  "imageCount": 3,
                   "fields": {
                     "licenseType": "boating",
                     "holderName": "Carlos Eduardo Reyes",
@@ -776,7 +798,7 @@
     {
       "kind": "insurance_policy",
       "title": "Cascadia Sound Health Insurance",
-      "imageCount": 0,
+      "imageCount": 3,
       "fields": {
         "policyType": "health",
         "insurer": "Cascadia Sound",
@@ -797,8 +819,61 @@
     },
     {
       "kind": "insurance_policy",
-      "title": "Cedar Hollow Mutual Home Insurance",
+      "title": "Cedar Hollow Mutual Auto Insurance",
+      "imageCount": 2,
+      "fields": {
+        "policyType": "auto",
+        "insurer": "Cedar Hollow Mutual",
+        "planName": "Cascadia Comprehensive Auto",
+        "policyNumber": "CHM-AU-7421-9083",
+        "policyholder": "Maya Elena Reyes, Daniel Chidi Okafor",
+        "insured": "2021 Vespera Ridgeway (VIN 1VR21RDG8MA048392)",
+        "effectiveDate": "2026-04-01",
+        "expirationDate": "2027-10-01",
+        "agentName": "Lena Whitlock",
+        "agentPhone": "(360) 555-0164"
+      }
+    },
+    {
+      "kind": "insurance_policy",
+      "title": "Cedar Hollow Mutual Renters Insurance",
       "imageCount": 0,
+      "fields": {
+        "policyType": "renters",
+        "insurer": "Cedar Hollow Mutual",
+        "planName": "Coastal Apartment Renters",
+        "policyNumber": "CHM-RN-3108-5541",
+        "policyholder": "Maya Elena Reyes",
+        "insured": "1427 Alder Crest Ave, Apt 3B, Port Alder, CS 98471",
+        "effectiveDate": "2026-02-01",
+        "expirationDate": "2027-08-01",
+        "agentName": "Lena Whitlock",
+        "agentPhone": "(360) 555-0164"
+      }
+    },
+    {
+      "kind": "insurance_policy",
+      "title": "Cascadia Sound Dental Insurance",
+      "imageCount": 2,
+      "fields": {
+        "policyType": "dental",
+        "insurer": "Cascadia Sound",
+        "planName": "Bright Harbor Dental PPO",
+        "policyNumber": "CSD-PPO-441092",
+        "memberId": "CSD904817263",
+        "groupNumber": "GRP-HLS-4410",
+        "policyholder": "Maya Elena Reyes",
+        "insured": "Maya Elena Reyes, Daniel Chidi Okafor",
+        "effectiveDate": "2026-01-01",
+        "expirationDate": "2027-12-31",
+        "agentName": "Nadia Kowalski",
+        "agentPhone": "(360) 555-0172"
+      }
+    },
+    {
+      "kind": "insurance_policy",
+      "title": "Cedar Hollow Mutual Home Insurance",
+      "imageCount": 1,
       "folderPath": [
         "Family"
       ],
@@ -820,7 +895,7 @@
     {
       "kind": "license",
       "title": "Cascadia Fishing License",
-      "imageCount": 0,
+      "imageCount": 2,
       "fields": {
         "licenseType": "fishing",
         "holderName": "Maya Elena Reyes",
@@ -836,8 +911,25 @@
     },
     {
       "kind": "license",
-      "title": "Cascadia Boating License",
+      "title": "Cascadia License",
       "imageCount": 0,
+      "folderPath": [
+        "Family"
+      ],
+      "fields": {
+        "licenseType": "other",
+        "holderName": "Daniel Chidi Okafor",
+        "jurisdiction": "Cascadia",
+        "issuer": "Cascadia Professional Educator Board",
+        "issueDate": "2022-08-15",
+        "expirationDate": "2027-08-15",
+        "licenseNumber": "CS-EDU-2022-61408"
+      }
+    },
+    {
+      "kind": "license",
+      "title": "Cascadia Boating License",
+      "imageCount": 3,
       "folderPath": [
         "Family",
         "Trips",
@@ -904,7 +996,7 @@
     {
       "kind": "medication",
       "title": "Cetirizine 10 mg",
-      "imageCount": 0,
+      "imageCount": 2,
       "rowCount": 6,
       "fields": {
         "medicationName": "Cetirizine",
@@ -922,7 +1014,7 @@
     {
       "kind": "medication",
       "title": "Lisinopril 10 mg",
-      "imageCount": 0,
+      "imageCount": 2,
       "rowCount": 4,
       "folderPath": [
         "Family",

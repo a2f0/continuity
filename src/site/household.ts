@@ -64,7 +64,9 @@ export function householdGallery(gallery: Gallery): string {
           const asset = gallery.assets.find((item) => item.path === path);
           if (attachment.mimeType === "application/pdf") {
             if (!asset) throw new Error(`Missing household PDF asset ${path}`);
-            return `<p><a class="text-link" href="${assetUrl(path)}" download>Registration PDF (${fileSize(asset.bytes)}) <span aria-hidden="true">↓</span></a></p>`;
+            const pdfLabel =
+              attachment.slot === "title" ? "Title PDF" : "Registration PDF";
+            return `<p><a class="text-link" href="${assetUrl(path)}" download>${pdfLabel} (${fileSize(asset.bytes)}) <span aria-hidden="true">↓</span></a></p>`;
           }
           if (!asset?.image)
             throw new Error(`Missing household gallery image ${path}`);

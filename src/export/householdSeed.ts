@@ -60,6 +60,15 @@ function vehicleFile(vehicle: Vehicle): SeedFile {
         slot: "vehicle-photos",
         ...(index === 0 ? { avatar: true as const } : {}),
       })),
+      ...(vehicle.titlePdf
+        ? [
+            {
+              file: `${vehicle.titlePdf}.pdf`,
+              mimeType: "application/pdf",
+              slot: "title",
+            },
+          ]
+        : []),
       ...(vehicle.registrationPdf
         ? [
             {
@@ -162,6 +171,7 @@ export interface VehicleExpectation {
   readonly title: string;
   readonly imageCount: number;
   readonly hasRegistrationPdf: boolean;
+  readonly hasTitlePdf?: boolean;
   readonly fields: Readonly<Record<string, string>>;
   readonly avatar?: string;
   readonly serviceCount: number;
@@ -241,8 +251,15 @@ export function householdExpectations(
           item.mimeType.startsWith("image/"),
         ).length,
         hasRegistrationPdf: file.attachments.some(
-          (item) => item.mimeType === "application/pdf",
+          (item) =>
+            item.slot === "registration" && item.mimeType === "application/pdf",
         ),
+        ...(file.attachments.some(
+          (item) =>
+            item.slot === "title" && item.mimeType === "application/pdf",
+        )
+          ? { hasTitlePdf: true }
+          : {}),
         fields: file.fields,
         ...(avatar ? { avatar } : {}),
         serviceCount: file.rows?.length ?? 0,

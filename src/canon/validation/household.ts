@@ -197,6 +197,7 @@ function checkSingleVehicle(
   vehicle: Vehicle,
   usedPhotos: Set<string>,
   regPdfs: ReadonlyMap<string, string>,
+  titlePdfs: ReadonlyMap<string, string>,
 ): string[] {
   const problems: string[] = [];
   const where = `vehicle ${vehicle.id}`;
@@ -239,6 +240,16 @@ function checkSingleVehicle(
       );
     }
   }
+  if (vehicle.titlePdf !== undefined) {
+    const ownerVehicleId = titlePdfs.get(vehicle.titlePdf);
+    if (ownerVehicleId === undefined) {
+      problems.push(`${where}: unknown titlePdf ${vehicle.titlePdf}`);
+    } else if (ownerVehicleId !== vehicle.id) {
+      problems.push(
+        `${where}: titlePdf ${vehicle.titlePdf} belongs to another vehicle`,
+      );
+    }
+  }
   problems.push(...checkVehicleServiceLog(world, vehicle, where));
   return problems;
 }
@@ -262,6 +273,11 @@ function checkVehicles(
       .filter((pdf) => pdf.kind === "vehicle_registration")
       .map((pdf) => [pdf.id, pdf.vehicleId]),
   );
+  const titlePdfs = new Map(
+    world.device.pdfs
+      .filter((pdf) => pdf.kind === "vehicle_title")
+      .map((pdf) => [pdf.id, pdf.vehicleId]),
+  );
   for (const vehicle of vehicles) {
     const where = `vehicle ${vehicle.id}`;
     if (vins.has(vehicle.vin)) problems.push(`${where}: duplicate VIN`);
@@ -269,7 +285,9 @@ function checkVehicles(
     if (plates.has(vehicle.licensePlate))
       problems.push(`${where}: duplicate licensePlate`);
     plates.add(vehicle.licensePlate);
-    problems.push(...checkSingleVehicle(world, vehicle, usedPhotos, regPdfs));
+    problems.push(
+      ...checkSingleVehicle(world, vehicle, usedPhotos, regPdfs, titlePdfs),
+    );
   }
   return problems;
 }

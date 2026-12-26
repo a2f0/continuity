@@ -50,6 +50,8 @@ export interface Vehicle {
   readonly seller: string;
   /** Household photo IDs under `assets/household/<id>.jpg`; first is avatar. */
   readonly photos: readonly string[];
+  /** Optional rendered PDF ID attached to the `title` slot. */
+  readonly titlePdf?: string;
   /** Optional rendered PDF ID attached to the `registration` slot. */
   readonly registrationPdf?: string;
   readonly serviceLog: readonly VehicleServiceEntry[];
