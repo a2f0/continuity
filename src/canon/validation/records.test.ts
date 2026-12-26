@@ -26,7 +26,15 @@ function withRecords(
       tearleads: {
         ...world.device.tearleads,
         folders: [
-          { ...family, notes: [], pdfs: [], folders: [], ...folder, records },
+          {
+            ...family,
+            notes: [],
+            pdfs: [],
+            calendars: [],
+            folders: [],
+            ...folder,
+            records,
+          },
         ],
       },
     },
@@ -426,6 +434,18 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
                 additions: [],
               },
               {
+                id: "hunting-lic",
+                kind: "license",
+                fields: {
+                  licenseType: "hunting",
+                  jurisdiction: "Cascadia",
+                  issueDate: "2024-01-01",
+                  expirationDate: "2028-01-01",
+                },
+                attachments: { cards: true },
+                additions: [],
+              },
+              {
                 id: "dup-med",
                 kind: "medication",
                 fields: { medicationName: "Cetirizine" },
@@ -446,6 +466,7 @@ test("record attachments validate supported kinds, non-empty PDFs, single medica
       "record home-insurance: cards attachment is unsupported for insurance policyType home",
       "record home-insurance: attachments.pdfs is empty; leave it out",
       "record other-lic: cards attachment is unsupported for licenseType other",
+      "record hunting-lic: cards attachment is unsupported for licenseType hunting",
       "record dup-med: medication supports at most one prescription PDF",
       `record dup-med: duplicate PDF attachment ${rxPdf.id}`,
       `record dup-med: PDF ${rxPdf.id} belongs to record maya-cetirizine`,

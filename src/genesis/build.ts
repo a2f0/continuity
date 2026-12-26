@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { findCharacter } from "../canon/derive";
+import { allFolders, findCharacter } from "../canon/derive";
 import type { World } from "../canon/types";
 import { validateWorld } from "../canon/validate";
 import { googleContactsCsv } from "../export/googleContactsCsv";
@@ -8,6 +8,7 @@ import {
   buildTearleadsSeed,
   TEARLEADS_FILES,
 } from "../export/tearleadsSeed";
+import { CHARACTER_DOC_FILES } from "../export/v9SeedHelpers";
 import { addressBookVcard } from "../export/vcard";
 import { canonSnapshot } from "./canonSnapshot";
 import { renderCharacters } from "./characters";
@@ -73,11 +74,31 @@ function copyTearleadsAttachments(
   ]) {
     copy(`documents/${owner.id}/${name}`, name);
   }
+  copy(`avatars/${owner.id}.png`, TEARLEADS_FILES.avatar(owner.id));
   for (const entry of world.device.addressBook) {
     copy(
       `avatars/${entry.character}.png`,
       TEARLEADS_FILES.avatar(entry.character),
     );
+  }
+  for (const folder of allFolders(world.device.tearleads.folders)) {
+    for (const ref of folder.characterDocuments ?? []) {
+      if (ref.kind === "drivers_license") {
+        copy(
+          `documents/${ref.character}/drivers-license-front.jpg`,
+          CHARACTER_DOC_FILES.driversLicenseFront(ref.character),
+        );
+        copy(
+          `documents/${ref.character}/drivers-license-back.jpg`,
+          CHARACTER_DOC_FILES.driversLicenseBack(ref.character),
+        );
+      } else {
+        copy(
+          `documents/${ref.character}/passport.jpg`,
+          CHARACTER_DOC_FILES.passport(ref.character),
+        );
+      }
+    }
   }
 }
 

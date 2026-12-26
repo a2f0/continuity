@@ -56,7 +56,7 @@ bun run site:dev            # preview the gallery at http://localhost:8787
 
 | Path | Use |
 | --- | --- |
-| `genesis/tearleads/seed.json` | tearleads `SeedSpec` (schema v8): contacts, notes, structured records, nested folders, and media |
+| `genesis/tearleads/seed.json` | tearleads `SeedSpec` (schema v9): org profile, owner, contacts, notes, records, nested folders, links, trash, external shares, and media |
 | `genesis/tearleads/expectations.json` | Strings tearleads' screenshot run asserts on |
 | `genesis/tearleads/*.jpg`, `*.png`, `*.pdf`, `*.wav`, `*.mp4`, `*.gpx`, `*.csv` | Attachments referenced by `seed.json` |
 | `genesis/documents/<id>/` | Character documents: licenses, passports, birth certificates, and credit cards |

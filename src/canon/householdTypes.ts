@@ -55,6 +55,7 @@ export interface Vehicle {
   /** Optional rendered PDF ID attached to the `registration` slot. */
   readonly registrationPdf?: string;
   readonly serviceLog: readonly VehicleServiceEntry[];
+  readonly favorite?: true;
 }
 
 export interface Household {

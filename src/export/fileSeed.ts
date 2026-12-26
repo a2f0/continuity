@@ -14,6 +14,7 @@ function audioSeedFile(clip: AudioClip, built: BuiltDeviceFiles): SeedFile {
   const metadata = built.audio.get(clip.id);
   if (!metadata) throw new Error(`Missing rendered audio metadata: ${clip.id}`);
   return {
+    id: clip.id,
     kind: "audio",
     fields: {
       fileName: clip.fileName,
@@ -33,6 +34,7 @@ export function videoSeedFile(
   const metadata = built.videos.get(clip.id);
   if (!metadata) throw new Error(`Missing video metadata: ${clip.id}`);
   return {
+    id: clip.id,
     kind: "video",
     fields: {
       fileName: clip.fileName,
@@ -54,6 +56,7 @@ export function genericSeedFile(
   const metadata = built.generic.get(item.id);
   if (!metadata) throw new Error(`Missing generic file metadata: ${item.id}`);
   return {
+    id: item.id,
     kind: "generic_file",
     fields: {
       fileName: item.fileName,
@@ -67,6 +70,7 @@ export function genericSeedFile(
 
 export function envSeedFile(item: EnvFileSpec): SeedFile {
   return {
+    id: item.id,
     kind: "env_file",
     fields: { fileName: item.fileName },
     attachments: [],
@@ -76,6 +80,7 @@ export function envSeedFile(item: EnvFileSpec): SeedFile {
 
 export function jsonSeedFile(item: JsonFileSpec): SeedFile {
   return {
+    id: item.id,
     kind: "json_file",
     fields: { fileName: item.fileName },
     attachments: [],
@@ -90,10 +95,16 @@ export function rootDeviceFiles(
   const { files } = world.device;
   if (!files) return [];
   const folders = allFolders(world.device.tearleads.folders);
+  const externalJson = (world.device.tearleads.externalShares ?? []).flatMap(
+    (share) => share.folders.flatMap((folder) => folder.jsonFiles ?? []),
+  );
   const folderVideos = new Set(folders.flatMap((f) => f.videos ?? []));
   const folderGeneric = new Set(folders.flatMap((f) => f.genericFiles ?? []));
   const folderEnv = new Set(folders.flatMap((f) => f.envFiles ?? []));
-  const folderJson = new Set(folders.flatMap((f) => f.jsonFiles ?? []));
+  const folderJson = new Set([
+    ...folders.flatMap((f) => f.jsonFiles ?? []),
+    ...externalJson,
+  ]);
   return [
     ...files.audio.map((clip) => audioSeedFile(clip, built)),
     ...files.videos

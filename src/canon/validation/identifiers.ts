@@ -19,6 +19,10 @@ export function duplicates(values: readonly string[]): string[] {
 
 export function checkIds(world: World): string[] {
   const folders = allFolders(world.device.tearleads.folders);
+  const trash = world.device.tearleads.trash;
+  const externalShareFolders = (
+    world.device.tearleads.externalShares ?? []
+  ).flatMap((share) => share.folders);
   const { files } = world.device;
   const groups: [string, readonly string[]][] = [
     ["character", world.characters.map((character) => character.id)],
@@ -26,23 +30,28 @@ export function checkIds(world: World): string[] {
     ["passport issuer", world.passportIssuers.map((item) => item.id)],
     [
       "note",
-      [...world.device.notes, ...folders.flatMap((folder) => folder.notes)].map(
-        (note) => note.id,
-      ),
+      [
+        ...world.device.notes,
+        ...folders.flatMap((folder) => folder.notes),
+        ...(trash?.notes ?? []),
+        ...externalShareFolders.flatMap((folder) => folder.notes),
+      ].map((note) => note.id),
     ],
     [
       "passcode",
       [
         ...world.device.passcodes,
         ...folders.flatMap((folder) => folder.passcodes ?? []),
+        ...(trash?.passcodes ?? []),
       ].map((passcode) => passcode.id),
     ],
     ["pdf", world.device.pdfs.map((pdf) => pdf.id)],
     [
       "calendar",
-      folders
-        .flatMap((folder) => folder.calendars ?? [])
-        .map((calendar) => calendar.id),
+      [
+        ...folders.flatMap((folder) => folder.calendars ?? []),
+        ...externalShareFolders.flatMap((folder) => folder.calendars ?? []),
+      ].map((calendar) => calendar.id),
     ],
     [
       "vehicle",

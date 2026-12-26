@@ -14,6 +14,15 @@ import type {
 } from "../types";
 import { duplicates } from "./identifiers";
 import { checkFolderRecords } from "./records";
+import {
+  characterDocumentId,
+  checkExternalShares,
+  checkFolderCharacterDocuments,
+  checkFolderIcon,
+  checkFolderLinksAndPrimary,
+  checkTrash,
+  collectLinkableDocumentIds,
+} from "./v9Features";
 
 const FOLDER_ACCESS: readonly FolderAccess[] = ["read", "write"];
 const CALENDAR_COLORS: ReadonlySet<string> = new Set<CalendarColor>([
@@ -119,22 +128,51 @@ function checkEventTiming(
   return problems;
 }
 
+function checkEventExdatesAndUntil(
+  where: string,
+  event: CalendarEvent,
+): string[] {
+  const problems: string[] = [];
+  if (event.exdates !== undefined) {
+    if (!event.repeat) {
+      problems.push(`${where} sets exdates without repeat`);
+    } else if (event.exdates.length === 0) {
+      problems.push(`${where} lists no exdates; leave exdates out`);
+    } else {
+      for (const exdate of event.exdates) {
+        problems.push(...checkDateSpec(`${where} exdate`, exdate));
+      }
+    }
+  }
+  if (event.repeatUntil !== undefined) {
+    if (!event.repeat) {
+      problems.push(`${where} sets repeatUntil without repeat`);
+    } else {
+      problems.push(
+        ...checkDateSpec(`${where} repeatUntil`, event.repeatUntil),
+      );
+    }
+  }
+  return problems;
+}
+
 function checkEventRepeat(where: string, event: CalendarEvent): string[] {
   const problems: string[] = [];
   if (event.repeat !== undefined && !CALENDAR_REPEATS.has(event.repeat)) {
     problems.push(`${where} has an unknown repeat ${event.repeat}`);
   }
-  if (event.repeatInterval === undefined) return problems;
-  if (!event.repeat) {
-    problems.push(`${where} sets repeatInterval without repeat`);
-  } else if (
-    !Number.isInteger(event.repeatInterval) ||
-    event.repeatInterval < 1 ||
-    event.repeatInterval > 999
-  ) {
-    problems.push(`${where} has an invalid repeatInterval`);
+  if (event.repeatInterval !== undefined) {
+    if (!event.repeat) {
+      problems.push(`${where} sets repeatInterval without repeat`);
+    } else if (
+      !Number.isInteger(event.repeatInterval) ||
+      event.repeatInterval < 1 ||
+      event.repeatInterval > 999
+    ) {
+      problems.push(`${where} has an invalid repeatInterval`);
+    }
   }
-  return problems;
+  return [...problems, ...checkEventExdatesAndUntil(where, event)];
 }
 
 function checkCalendarEvent(
@@ -157,7 +195,11 @@ function checkCalendarEvent(
   return problems;
 }
 
-function checkCalendar(where: string, calendar: SharedCalendar): string[] {
+function checkCalendar(
+  where: string,
+  calendar: SharedCalendar,
+  writers: ReadonlySet<string>,
+): string[] {
   const problems: string[] = [];
   const label = `${where} calendar ${calendar.id}`;
   if (!calendar.name.trim()) problems.push(`${label} has no name`);
@@ -177,6 +219,23 @@ function checkCalendar(where: string, calendar: SharedCalendar): string[] {
       checkCalendarEvent(calendar.id, event, index),
     ),
   );
+  for (const addition of calendar.additions ?? []) {
+    if (!writers.has(addition.author)) {
+      problems.push(`${label}: ${addition.author} cannot write in ${where}`);
+    }
+    if (addition.events.length === 0) {
+      problems.push(`${label} addition by ${addition.author} adds no events`);
+    }
+    problems.push(
+      ...addition.events.flatMap((event, index) =>
+        checkCalendarEvent(
+          `${calendar.id} addition by ${addition.author}`,
+          event,
+          index,
+        ),
+      ),
+    );
+  }
   return problems;
 }
 
@@ -280,6 +339,7 @@ export function checkPasscodes(world: World): string[] {
     ...allFolders(world.device.tearleads.folders).flatMap(
       (folder) => folder.passcodes ?? [],
     ),
+    ...(world.device.tearleads.trash?.passcodes ?? []),
   ];
   return [
     ...passcodes.flatMap((passcode) => checkPasscode(passcode, world.asOf)),
@@ -340,9 +400,11 @@ function checkFolder(
   world: World,
   folder: SharedFolder,
   inheritedWriters: ReadonlySet<string>,
+  linkableIds: ReadonlySet<string>,
 ): string[] {
   const problems: string[] = [];
   const where = `folder ${folder.name}`;
+  problems.push(...checkFolderIcon(where, folder.icon));
   const groups = new Set(world.device.tearleads.groups);
   for (const grant of folder.grants) {
     if (!groups.has(grant.group)) {
@@ -405,12 +467,14 @@ function checkFolder(
     ),
     ...checkFolderRefList(where, "env file", folder.envFiles, envIds),
     ...checkFolderRefList(where, "json file", folder.jsonFiles, jsonIds),
-    ...calendars.flatMap((calendar) => checkCalendar(where, calendar)),
+    ...checkFolderCharacterDocuments(world, folder),
+    ...checkFolderLinksAndPrimary(folder, linkableIds),
+    ...calendars.flatMap((calendar) => checkCalendar(where, calendar, writers)),
     ...duplicates(calendars.map((calendar) => calendar.name)).map(
       (name) => `${where} lists calendar ${name} more than once`,
     ),
     ...checkFolderRecords(world, folder, writers, world.asOf),
-    ...checkFolderLevel(world, children, writers),
+    ...checkFolderLevel(world, children, writers, linkableIds),
   );
   return problems;
 }
@@ -419,6 +483,7 @@ function checkFolderLevel(
   world: World,
   folders: readonly SharedFolder[],
   inheritedWriters: ReadonlySet<string>,
+  linkableIds: ReadonlySet<string>,
 ): string[] {
   return [
     ...folders
@@ -428,7 +493,7 @@ function checkFolderLevel(
       (name) => `the folder ${name} is listed more than once`,
     ),
     ...folders.flatMap((folder) =>
-      checkFolder(world, folder, inheritedWriters),
+      checkFolder(world, folder, inheritedWriters, linkableIds),
     ),
   ];
 }
@@ -436,6 +501,7 @@ function checkFolderLevel(
 export function checkFolders(world: World): string[] {
   const rootFolders = world.device.tearleads.folders;
   const flat = allFolders(rootFolders);
+  const linkableIds = collectLinkableDocumentIds(world);
   return [
     ...duplicates(flat.flatMap((folder) => folder.photos ?? [])).map(
       (photoId) => `photo ${photoId} is placed in more than one folder`,
@@ -455,12 +521,19 @@ export function checkFolders(world: World): string[] {
     ...duplicates(flat.flatMap((folder) => folder.jsonFiles ?? [])).map(
       (id) => `json file ${id} is placed in more than one folder`,
     ),
+    ...duplicates(
+      flat.flatMap((folder) =>
+        (folder.characterDocuments ?? []).map(characterDocumentId),
+      ),
+    ).map((id) => `characterDocument ${id} is placed in more than one folder`),
     ...duplicates([
       ...(world.device.records ?? []).map((record) => record.id),
       ...flat.flatMap((folder) =>
         (folder.records ?? []).map((record) => record.id),
       ),
     ]).map((id) => `record ID "${id}" is used more than once`),
-    ...checkFolderLevel(world, rootFolders, new Set()),
+    ...checkFolderLevel(world, rootFolders, new Set(), linkableIds),
+    ...checkTrash(world),
+    ...checkExternalShares(world, checkCalendar),
   ];
 }

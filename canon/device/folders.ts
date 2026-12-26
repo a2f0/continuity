@@ -1,4 +1,5 @@
 import type { SharedFolder, SharedRecord } from "../../src/canon/types";
+import { LAKE_KESTREL_CABIN_ADDRESS } from "./places";
 import { workFolder } from "./workFolder";
 
 // Folders tearleads creates under Maya's root (including nested subfolders):
@@ -185,6 +186,7 @@ const records: readonly SharedRecord[] = [
   {
     // The porch railing at Mom and Dad's, a job everyone has a piece of.
     id: "porch-railing",
+    favorite: true,
     kind: "todo_list",
     fields: {
       listName: "Porch railing",
@@ -195,11 +197,14 @@ const records: readonly SharedRecord[] = [
         text: "Order cedar rails from Rowan Hardware",
         priority: "high",
         completedAt: "2026-09-21T12:40:00-07:00",
+        assigneeContact: "maya-reyes",
       },
       {
+        id: "install-weekend",
         text: "Book Sam for the install weekend",
         priority: "high",
-        dueDate: "2026-10-04",
+        dueOffsetDays: "2",
+        assigneeContact: "maya-reyes",
       },
     ],
     additions: [
@@ -210,11 +215,14 @@ const records: readonly SharedRecord[] = [
             text: "Measure the old railing",
             priority: "high",
             completedAt: "2026-09-19T16:20:00-07:00",
+            assigneeContact: "carlos-reyes",
           },
           {
+            parentRef: "install-weekend",
             text: "Pull the old rails and posts",
             priority: "medium",
-            dueDate: "2026-10-10",
+            dueOffsetDays: "4",
+            assigneeContact: "carlos-reyes",
           },
         ],
       },
@@ -225,6 +233,7 @@ const records: readonly SharedRecord[] = [
             text: "Pick the stain color",
             priority: "medium",
             completedAt: "2026-09-23T11:05:00-07:00",
+            assigneeContact: "rosa-reyes",
             notes: "Harbor gray, to match the shutters",
           },
         ],
@@ -236,6 +245,7 @@ const records: readonly SharedRecord[] = [
             text: "Borrow the miter saw from Sam",
             priority: "medium",
             completedAt: "2026-09-27T09:30:00-07:00",
+            assigneeContact: "daniel-okafor",
           },
         ],
       },
@@ -243,9 +253,11 @@ const records: readonly SharedRecord[] = [
         author: "theo-reyes",
         rows: [
           {
+            parentRef: "install-weekend",
             text: "Sand and stain the new rails",
             priority: "low",
-            dueDate: "2026-10-11",
+            dueOffsetDays: "6",
+            assigneeContact: "theo-reyes",
           },
         ],
       },
@@ -277,10 +289,14 @@ const records: readonly SharedRecord[] = [
 export const folders: readonly SharedFolder[] = [
   {
     name: "Family",
+    icon: "theme:users-three",
+    favorite: true,
     grants: [{ group: "Family", access: "write" }],
     notes: [
       {
         id: "thanksgiving",
+        favorite: true,
+        attachments: [{ kind: "photo", id: "family-porch" }],
         text: [
           "Thanksgiving at Mom's",
           "Thursday, November 26. Dinner at 4.",
@@ -339,6 +355,9 @@ export const folders: readonly SharedFolder[] = [
             location: "88 Juniper Lane, Cedar Hollow",
             notes: "Theo's arroz con pollo; Maya brings flan",
             repeat: "weekly",
+            exdates: [
+              { kind: "firstWeekdayOfMonth", weekday: 0, monthOffset: 0 },
+            ],
           },
           {
             title: "Climbing at Port Alder Gym",
@@ -353,6 +372,7 @@ export const folders: readonly SharedFolder[] = [
             location: "Port Alder Climbing Gym",
             notes: "Daniel and Sam",
             repeat: "weekly",
+            repeatUntil: { kind: "monthDay", day: 28, monthOffset: 2 },
           },
           {
             title: "Saturday waterfront ride",
@@ -467,11 +487,65 @@ export const folders: readonly SharedFolder[] = [
             repeat: "yearly",
           },
         ],
+        additions: [
+          {
+            author: "daniel-okafor",
+            events: [
+              {
+                title: "Chemistry lab prep night",
+                start: { kind: "offsetDays", days: 2 },
+                allDay: false,
+                startTime: "19:00",
+                endTime: "20:30",
+                location: "Port Alder High School",
+                notes: "Setting up titration kits for AP Chemistry",
+              },
+              {
+                title: "Saturday farmers market with Pepper",
+                start: { kind: "firstWeekdayOfMonth", weekday: 6 },
+                allDay: false,
+                startTime: "09:30",
+                endTime: "11:00",
+                location: "Port Alder Farmers Market",
+                notes: "Grab apples, honey, and sourdough",
+              },
+            ],
+          },
+          {
+            author: "rosa-reyes",
+            events: [
+              {
+                title: "Dr. Osei follow-up appointment",
+                start: { kind: "monthDay", day: 19 },
+                allDay: false,
+                startTime: "10:00",
+                endTime: "11:00",
+                location: "Cedar Hollow Community Clinic",
+                notes: "Carlos driving; bring blood pressure log",
+              },
+            ],
+          },
+          {
+            author: "carlos-reyes",
+            events: [
+              {
+                title: "Wooden skiff sea trial",
+                start: { kind: "monthDay", day: 21 },
+                allDay: false,
+                startTime: "13:00",
+                endTime: "16:00",
+                location: "Port Alder Boatyard",
+                notes: "Testing new bilge pump and nav wiring",
+              },
+            ],
+          },
+        ],
       },
     ],
     folders: [
       {
         name: "Health",
+        icon: "theme:heartbeat",
         grants: [],
         notes: [],
         records: [
@@ -549,21 +623,57 @@ export const folders: readonly SharedFolder[] = [
             ],
           },
         ],
+        folders: [
+          {
+            // ContactContainerView hub for Rosa Reyes: links her contact card
+            // (as primaryDocument) alongside her Lisinopril medication and care notes.
+            name: "Mom",
+            icon: "theme:user",
+            grants: [],
+            linkedDocuments: ["rosa-reyes", "rosa-lisinopril"],
+            primaryDocument: "rosa-reyes",
+            notes: [
+              {
+                id: "mom-care-notes",
+                text: ({ record }) => {
+                  const { pharmacy, prescriber } = record("rosa-lisinopril");
+                  return [
+                    "Mom's care & pharmacy notes",
+                    `- Primary physician: ${prescriber} (Cedar Hollow Community Clinic)`,
+                    `- Pharmacy: ${pharmacy} — automatic 90-day Lisinopril refills`,
+                  ].join("\n");
+                },
+                additions: [
+                  {
+                    author: "rosa-reyes",
+                    text: "- Rosa: blood pressure cuff stays in the hall linen closet",
+                  },
+                  {
+                    author: "carlos-reyes",
+                    text: "- Carlos: next checkup is on the Family calendar; I'm driving",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
       },
       {
         name: "Trips",
+        icon: "theme:car",
         grants: [],
         notes: [],
         folders: [
           {
             name: "Lake Kestrel",
+            icon: "theme:star",
             grants: [{ group: "Friends", access: "read" }],
             notes: [
               {
                 id: "lake-kestrel-directions",
                 text: [
                   "Lake Kestrel cabin directions",
-                  "42 Cedar Point Road, Lake Kestrel, CS 98490.",
+                  LAKE_KESTREL_CABIN_ADDRESS,
                   "- Maya: lockbox is by the side porch; check-in after 3 PM",
                 ].join("\n"),
                 additions: [
@@ -608,12 +718,14 @@ export const folders: readonly SharedFolder[] = [
   },
   {
     name: "Family Photos",
+    icon: "theme:image",
     grants: [{ group: "Family", access: "write" }],
     notes: [],
     photos: ["family-dinner", "family-walk", "family-porch"],
     folders: [
       {
         name: "Videos",
+        icon: "theme:file-video",
         grants: [],
         notes: [],
         videos: ["waterfront-walk-clip"],
@@ -623,6 +735,8 @@ export const folders: readonly SharedFolder[] = [
   workFolder,
   {
     name: "Pepper",
+    icon: "theme:folder-user",
+    favorite: true,
     grants: [
       { group: "Family", access: "write" },
       { group: "Neighbors", access: "read" },
@@ -663,7 +777,14 @@ export const folders: readonly SharedFolder[] = [
   },
   {
     name: "Emergency Binder",
+    icon: "theme:shield-check",
     grants: [{ group: "Family", access: "read" }],
+    linkedDocuments: ["cascadia-sound-health-insurance"],
+    characterDocuments: [
+      { character: "rosa-reyes", kind: "passport" },
+      { character: "carlos-reyes", kind: "passport" },
+      { character: "daniel-okafor", kind: "drivers_license" },
+    ],
     notes: [
       {
         id: "emergency-contacts-and-shutoffs",
@@ -703,6 +824,7 @@ export const folders: readonly SharedFolder[] = [
   },
   {
     name: "Harborlight Shared",
+    icon: "theme:buildings",
     grants: [{ group: "Work", access: "write" }],
     notes: [
       {
@@ -732,11 +854,14 @@ export const folders: readonly SharedFolder[] = [
             text: "Finalize empty-state vector assets",
             priority: "high",
             completedAt: "2026-09-29T15:30:00-07:00",
+            assigneeContact: "maya-reyes",
           },
           {
+            id: "publish-tokens",
             text: "Publish updated design tokens package",
             priority: "high",
-            dueDate: "2026-10-08",
+            dueOffsetDays: "3",
+            assigneeContact: "maya-reyes",
           },
         ],
         additions: [
@@ -747,11 +872,14 @@ export const folders: readonly SharedFolder[] = [
                 text: "Sign off accessibility contrast audit",
                 priority: "high",
                 completedAt: "2026-09-30T11:15:00-07:00",
+                assigneeContact: "priya-natarajan",
               },
               {
+                parentRef: "publish-tokens",
                 text: "Schedule engineering handoff walkthrough",
                 priority: "medium",
-                dueDate: "2026-10-09",
+                dueOffsetDays: "5",
+                assigneeContact: "priya-natarajan",
               },
             ],
           },

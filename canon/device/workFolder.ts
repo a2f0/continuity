@@ -5,6 +5,7 @@ import type { SharedFolder } from "../../src/canon/types";
 // calendar, .env variables, JSON design tokens, and a work to-do list.
 export const workFolder: SharedFolder = {
   name: "Work",
+  icon: "theme:building-office",
   grants: [],
   notes: [],
   calendars: [
@@ -28,6 +29,10 @@ export const workFolder: SharedFolder = {
           location: "Harborlight Studio",
           notes: "Quick morning unblock on onboarding refresh",
           repeat: "weekdays",
+          exdates: [
+            { kind: "firstWeekdayOfMonth", weekday: 1, monthOffset: 0 },
+          ],
+          repeatUntil: { kind: "monthDay", day: 28, monthOffset: 3 },
         },
         {
           title: "Design standup",
@@ -106,6 +111,7 @@ export const workFolder: SharedFolder = {
   folders: [
     {
       name: "Harborlight Studio",
+      icon: "theme:layout",
       grants: [],
       notes: [],
       envFiles: ["harborlight-env"],
@@ -123,22 +129,28 @@ export const workFolder: SharedFolder = {
               text: "Audit sync status copy across mobile and desktop",
               priority: "high",
               completedAt: "2026-09-29T16:10:00-07:00",
+              assigneeContact: "maya-reyes",
             },
             {
+              id: "rework-empty-states",
               text: "Rework empty states before Thursday review",
               priority: "high",
-              dueDate: "2026-10-08",
+              dueOffsetDays: "0",
+              assigneeContact: "maya-reyes",
               notes: "Focus on Explorer and Calendar first-run prompts",
             },
             {
+              parentRef: "rework-empty-states",
               text: "Export SVG illustrations for offline mode",
               priority: "medium",
-              dueDate: "2026-10-09",
+              dueOffsetDays: "2",
+              assigneeContact: "maya-reyes",
             },
             {
               text: "Deliver redlines and design tokens to engineering",
               priority: "high",
-              dueDate: "2026-10-10",
+              dueOffsetDays: "4",
+              assigneeContact: "maya-reyes",
             },
           ],
           additions: [],

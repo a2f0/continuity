@@ -55,9 +55,13 @@ const RECORD_SHAPES: Readonly<Record<SharedRecordKind, RecordShape>> = {
     title: ["listName"],
     fields: ["listName", "description"],
     cells: [
+      "id",
+      "parentRef",
       "text",
       "completedAt",
       "dueDate",
+      "dueOffsetDays",
+      "assigneeContact",
       "priority",
       "repeat",
       "lastCompletedAt",
@@ -342,32 +346,106 @@ function checkMedicationDoses(
   ];
 }
 
+const OFFSET_DAYS_PATTERN = /^-?\d+$/u;
+
+function checkTodoRowMetadata(
+  where: string,
+  row: Row,
+  asOf: string,
+  allowedAssignees: ReadonlySet<string>,
+): string[] {
+  const {
+    id,
+    text,
+    completedAt,
+    dueDate,
+    dueOffsetDays,
+    assigneeContact,
+    priority,
+    repeat,
+    lastCompletedAt,
+  } = row;
+  const problems: string[] = [
+    ...(text === undefined ? [`${where} has an item without text`] : []),
+    ...checkTimestamp(where, completedAt, asOf),
+    ...checkTimestamp(where, lastCompletedAt, asOf),
+  ];
+  if (id !== undefined && !ID_PATTERN.test(id)) {
+    problems.push(`${where} has an invalid row id ${id}`);
+  }
+  if (dueDate !== undefined && !isIsoDate(dueDate)) {
+    problems.push(`${where} has an invalid dueDate ${dueDate}`);
+  }
+  if (dueOffsetDays !== undefined) {
+    const parsed = Number(dueOffsetDays);
+    if (
+      !OFFSET_DAYS_PATTERN.test(dueOffsetDays) ||
+      !Number.isInteger(parsed) ||
+      parsed < -365 ||
+      parsed > 365
+    ) {
+      problems.push(`${where} has an invalid dueOffsetDays ${dueOffsetDays}`);
+    }
+    if (dueDate !== undefined) {
+      problems.push(`${where} sets both dueDate and dueOffsetDays`);
+    }
+  }
+  if (assigneeContact !== undefined && !allowedAssignees.has(assigneeContact)) {
+    problems.push(`${where} has an unknown assigneeContact ${assigneeContact}`);
+  }
+  if (priority !== undefined && !TODO_PRIORITIES.includes(priority)) {
+    problems.push(`${where} has an unknown priority ${priority}`);
+  }
+  if (repeat !== undefined && !TODO_REPEATS.includes(repeat)) {
+    problems.push(`${where} has an unknown repeat ${repeat}`);
+  }
+  return problems;
+}
+
+function checkTodoHierarchy(where: string, rows: readonly Row[]): string[] {
+  const problems: string[] = [];
+  const seenIds = new Set<string>();
+  const topLevelIds = new Set<string>();
+  for (const row of rows) {
+    const { id, parentRef } = row;
+    if (parentRef !== undefined) {
+      if (!seenIds.has(parentRef)) {
+        problems.push(
+          `${where} parentRef ${parentRef} does not match an earlier item`,
+        );
+      } else if (!topLevelIds.has(parentRef)) {
+        problems.push(
+          `${where} parentRef ${parentRef} cannot nest under a subtask`,
+        );
+      }
+    }
+    if (id !== undefined) {
+      if (seenIds.has(id)) {
+        problems.push(`${where} uses row id ${id} more than once`);
+      } else {
+        seenIds.add(id);
+        if (parentRef === undefined) topLevelIds.add(id);
+      }
+    }
+  }
+  return problems;
+}
+
 function checkTodoItems(
   where: string,
   rows: readonly Row[],
   asOf: string,
+  allowedAssignees: ReadonlySet<string>,
 ): string[] {
   const texts = rows.flatMap(({ text }) => text ?? []);
   return [
     ...(rows.length > MAX_TODO_ITEMS
       ? [`${where} has more than ${MAX_TODO_ITEMS} items`]
       : []),
-    ...rows.flatMap(
-      ({ text, completedAt, dueDate, priority, repeat, lastCompletedAt }) => [
-        ...(text === undefined ? [`${where} has an item without text`] : []),
-        ...checkTimestamp(where, completedAt, asOf),
-        ...checkTimestamp(where, lastCompletedAt, asOf),
-        ...(dueDate !== undefined && !isIsoDate(dueDate)
-          ? [`${where} has an invalid dueDate ${dueDate}`]
-          : []),
-        ...(priority !== undefined && !TODO_PRIORITIES.includes(priority)
-          ? [`${where} has an unknown priority ${priority}`]
-          : []),
-        ...(repeat !== undefined && !TODO_REPEATS.includes(repeat)
-          ? [`${where} has an unknown repeat ${repeat}`]
-          : []),
-      ],
+    ...rows.flatMap((row) =>
+      checkTodoRowMetadata(where, row, asOf, allowedAssignees),
     ),
+    ...checkTodoHierarchy(where, rows),
     ...duplicates(texts).map(
       (text) => `${where} lists the item "${text}" more than once`,
     ),
@@ -429,6 +507,7 @@ function checkOutcome(
   fields: Row,
   rows: readonly Row[],
   asOf: string,
+  allowedAssignees: ReadonlySet<string>,
 ): string[] {
   const { effectiveDate, expirationDate, issueDate, startDate, endDate } =
     fields;
@@ -456,7 +535,7 @@ function checkOutcome(
     case "blood_pressure":
       return checkReadings(where, rows, asOf);
     case "todo_list":
-      return checkTodoItems(where, rows, asOf);
+      return checkTodoItems(where, rows, asOf, allowedAssignees);
   }
 }
 
@@ -625,6 +704,7 @@ function checkRecordAttachments(
 
 /** Personal root records (no collaborator additions). */
 export function checkPersonalRecords(world: World): string[] {
+  const ownerOnly = new Set([world.device.owner]);
   return (world.device.records ?? []).flatMap((record) => {
     const where = `record ${record.id}`;
     const { problems, shape } = checkRecordBase(record);
@@ -638,6 +718,7 @@ export function checkPersonalRecords(world: World): string[] {
         record.fields,
         record.rows ?? [],
         world.asOf,
+        ownerOnly,
       ),
     ];
   });
@@ -671,10 +752,11 @@ function checkRecord(
     Object.assign(fields, addition.fields);
     rows.push(...(addition.rows ?? []));
   }
+  const allowedAssignees = new Set([world.device.owner, ...writers]);
   return [
     ...problems,
     ...checkRecordAttachments(world, record, fields),
-    ...checkOutcome(where, record.kind, fields, rows, asOf),
+    ...checkOutcome(where, record.kind, fields, rows, asOf, allowedAssignees),
   ];
 }
 

@@ -17,7 +17,6 @@ export interface MedicationLabelFields {
   readonly prescriptionNumber?: string;
   readonly filledDate?: string;
   readonly refillsRemaining?: string;
-  readonly startDate?: string;
   readonly endDate?: string;
 }
 

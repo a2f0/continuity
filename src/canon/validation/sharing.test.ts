@@ -214,6 +214,7 @@ describe("shared folders", () => {
         ...family,
         grants: [{ group: "Family", access: "read" }],
         records: [],
+        calendars: [],
       },
     ]);
     expect(validateWorld(readOnly)).toEqual([

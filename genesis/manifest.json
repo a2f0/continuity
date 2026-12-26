@@ -57,9 +57,9 @@
       "sha256": "bc895faa245854b058680e2197dd4567ddac24ae2f0e90eb93b51f8b1b4036dd"
     },
     {
-      "bytes": 171091,
+      "bytes": 171529,
       "path": "contacts/contacts.vcf",
-      "sha256": "5eb3d6d098c63627295c0eb7c6c69408e4988818843f009957f0c8b335204215"
+      "sha256": "8512831825f9a85ac4ade304cc8175a4ab9cb3b762f12b03df78a3345bb423ae"
     },
     {
       "bytes": 342671,
@@ -207,6 +207,11 @@
       "sha256": "e52ea8610ea8c5891782878d5cbaed1567b17e2b28cba68519c5f50f2b01d7d8"
     },
     {
+      "bytes": 439567,
+      "path": "tearleads/avatar-maya-reyes.png",
+      "sha256": "f946c6782e46e865b2da1d10c678c6e2411288bf79cc857d8faf689064038f3c"
+    },
+    {
       "bytes": 386185,
       "path": "tearleads/avatar-priya-natarajan.png",
       "sha256": "24c8e6ff057e9cc45e96b2058bd729cdf6cb74c2d7ee4cc455348ab7866accee"
@@ -257,6 +262,26 @@
       "sha256": "0e139e58d20dd5e9ead0161890bae982c7976e62f7edd8bb206323aa33ed426c"
     },
     {
+      "bytes": 501157,
+      "path": "tearleads/doc-carlos-reyes-passport.jpg",
+      "sha256": "e3ee656f4d33268d26806b7eb0f71c96930f40844cca225ed111a6eee875d80a"
+    },
+    {
+      "bytes": 348883,
+      "path": "tearleads/doc-daniel-okafor-drivers-license-back.jpg",
+      "sha256": "713768b276e5ce2ab59bf1ec94572a00ca84ede6a97663172408807245138603"
+    },
+    {
+      "bytes": 344838,
+      "path": "tearleads/doc-daniel-okafor-drivers-license-front.jpg",
+      "sha256": "946f6d3e1bc2a4a055c7ea94cf16383e973f8ab0635d68206da430ff0c1ab738"
+    },
+    {
+      "bytes": 500526,
+      "path": "tearleads/doc-rosa-reyes-passport.jpg",
+      "sha256": "3d75582cf3adb0d59e7e0de2aaf03356d99f80194d0d02a1551585636bea399b"
+    },
+    {
       "bytes": 343348,
       "path": "tearleads/drivers-license-back.jpg",
       "sha256": "12b95ad2e9af7274f7ca235126574b276f5125323ddd7633c00c8d61da2e566c"
@@ -267,9 +292,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 46390,
+      "bytes": 52617,
       "path": "tearleads/expectations.json",
-      "sha256": "efb22301534531411104b0a1a3d3f9a992b505f19ce7ef348bffa93055298b0a"
+      "sha256": "264ed5da52893583715bac9e656872dc669003ddf72432bf36ac8bfdcfec8740"
     },
     {
       "bytes": 96044,
@@ -452,9 +477,9 @@
       "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 71997,
+      "bytes": 89848,
       "path": "tearleads/seed.json",
-      "sha256": "4c0ce53b152cc54f22c976725ab1534dab7dfb4e0501966209dfe2508918db4c"
+      "sha256": "dd2ed4e6540f09d9bfc9658ba30cc51dd8d5250ba0505eb9167442a9839e91b6"
     },
     {
       "bytes": 10021,

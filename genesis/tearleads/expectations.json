@@ -1,5 +1,10 @@
 {
-  "schemaVersion": 8,
+  "schemaVersion": 9,
+  "organizationName": "Reyes-Okafor Household",
+  "owner": {
+    "displayName": "Maya Reyes",
+    "photoCount": 4
+  },
   "photos": [
     {
       "title": "Sunday dinner at Mom's.jpg",
@@ -529,6 +534,8 @@
   "folders": [
     {
       "name": "Family",
+      "icon": "theme:users-three",
+      "favorite": true,
       "grants": [
         {
           "group": "Family",
@@ -544,7 +551,9 @@
             "Carlos Reyes",
             "Daniel Okafor",
             "Theo Reyes"
-          ]
+          ],
+          "attachmentCount": 1,
+          "favorite": true
         }
       ],
       "files": [
@@ -729,12 +738,15 @@
               "text": "Order cedar rails from Rowan Hardware",
               "priority": "high",
               "completedAt": "2026-09-21T12:40:00-07:00",
+              "assigneeContact": "maya-reyes",
               "order": "1"
             },
             {
+              "id": "install-weekend",
               "text": "Book Sam for the install weekend",
               "priority": "high",
-              "dueDate": "2026-10-04",
+              "dueOffsetDays": "2",
+              "assigneeContact": "maya-reyes",
               "order": "2"
             }
           ],
@@ -746,12 +758,15 @@
                   "text": "Measure the old railing",
                   "priority": "high",
                   "completedAt": "2026-09-19T16:20:00-07:00",
+                  "assigneeContact": "carlos-reyes",
                   "order": "3"
                 },
                 {
+                  "parentRef": "install-weekend",
                   "text": "Pull the old rails and posts",
                   "priority": "medium",
-                  "dueDate": "2026-10-10",
+                  "dueOffsetDays": "4",
+                  "assigneeContact": "carlos-reyes",
                   "order": "4"
                 }
               ]
@@ -763,6 +778,7 @@
                   "text": "Pick the stain color",
                   "priority": "medium",
                   "completedAt": "2026-09-23T11:05:00-07:00",
+                  "assigneeContact": "rosa-reyes",
                   "notes": "Harbor gray, to match the shutters",
                   "order": "5"
                 }
@@ -775,6 +791,7 @@
                   "text": "Borrow the miter saw from Sam",
                   "priority": "medium",
                   "completedAt": "2026-09-27T09:30:00-07:00",
+                  "assigneeContact": "daniel-okafor",
                   "order": "6"
                 }
               ]
@@ -783,9 +800,11 @@
               "author": "Theo Reyes",
               "rows": [
                 {
+                  "parentRef": "install-weekend",
                   "text": "Sand and stain the new rails",
                   "priority": "low",
-                  "dueDate": "2026-10-11",
+                  "dueOffsetDays": "6",
+                  "assigneeContact": "theo-reyes",
                   "order": "7"
                 }
               ]
@@ -843,13 +862,23 @@
             "Harborlight design showcase",
             "Family game night",
             "Monthly family dinner planning",
-            "Annual emergency kit & insurance review"
+            "Annual emergency kit & insurance review",
+            "Chemistry lab prep night",
+            "Saturday farmers market with Pepper",
+            "Dr. Osei follow-up appointment",
+            "Wooden skiff sea trial"
+          ],
+          "authors": [
+            "Daniel Okafor",
+            "Rosa Reyes",
+            "Carlos Reyes"
           ]
         }
       ],
       "folders": [
         {
           "name": "Health",
+          "icon": "theme:heartbeat",
           "grants": [],
           "notes": [],
           "files": [
@@ -923,15 +952,39 @@
                 }
               ]
             }
+          ],
+          "folders": [
+            {
+              "name": "Mom",
+              "icon": "theme:user",
+              "grants": [],
+              "notes": [
+                {
+                  "title": "Mom's care & pharmacy notes",
+                  "text": "Mom's care & pharmacy notes\n- Primary physician: Dr. Miriam Osei, MD (Cedar Hollow Community Clinic)\n- Pharmacy: Juniper Pharmacy — automatic 90-day Lisinopril refills\n- Rosa: blood pressure cuff stays in the hall linen closet\n- Carlos: next checkup is on the Family calendar; I'm driving",
+                  "authors": [
+                    "Rosa Reyes",
+                    "Carlos Reyes"
+                  ]
+                }
+              ],
+              "linkedDocuments": [
+                "rosa-reyes",
+                "rosa-lisinopril"
+              ],
+              "primaryDocument": "rosa-reyes"
+            }
           ]
         },
         {
           "name": "Trips",
+          "icon": "theme:car",
           "grants": [],
           "notes": [],
           "folders": [
             {
               "name": "Lake Kestrel",
+              "icon": "theme:star",
               "grants": [
                 {
                   "group": "Friends",
@@ -982,6 +1035,7 @@
     },
     {
       "name": "Family Photos",
+      "icon": "theme:image",
       "grants": [
         {
           "group": "Family",
@@ -1009,6 +1063,7 @@
       "folders": [
         {
           "name": "Videos",
+          "icon": "theme:file-video",
           "grants": [],
           "notes": [],
           "files": [
@@ -1023,6 +1078,7 @@
     },
     {
       "name": "Work",
+      "icon": "theme:building-office",
       "grants": [],
       "notes": [],
       "calendars": [
@@ -1044,6 +1100,7 @@
       "folders": [
         {
           "name": "Harborlight Studio",
+          "icon": "theme:layout",
           "grants": [],
           "notes": [],
           "files": [
@@ -1068,6 +1125,8 @@
     },
     {
       "name": "Pepper",
+      "icon": "theme:folder-user",
+      "favorite": true,
       "grants": [
         {
           "group": "Family",
@@ -1097,6 +1156,7 @@
     },
     {
       "name": "Emergency Binder",
+      "icon": "theme:shield-check",
       "grants": [
         {
           "group": "Family",
@@ -1115,11 +1175,30 @@
           "kind": "passcode",
           "title": "Fireproof binder lockbox",
           "imageCount": 0
+        },
+        {
+          "kind": "passport",
+          "title": "Passport UC1067354",
+          "imageCount": 1
+        },
+        {
+          "kind": "passport",
+          "title": "Passport UD2948163",
+          "imageCount": 1
+        },
+        {
+          "kind": "drivers_license",
+          "title": "Driver's License O415-7720-3368",
+          "imageCount": 2
         }
+      ],
+      "linkedDocuments": [
+        "cascadia-sound-health-insurance"
       ]
     },
     {
       "name": "Harborlight Shared",
+      "icon": "theme:buildings",
       "grants": [
         {
           "group": "Work",
@@ -1149,12 +1228,15 @@
               "text": "Finalize empty-state vector assets",
               "priority": "high",
               "completedAt": "2026-09-29T15:30:00-07:00",
+              "assigneeContact": "maya-reyes",
               "order": "1"
             },
             {
+              "id": "publish-tokens",
               "text": "Publish updated design tokens package",
               "priority": "high",
-              "dueDate": "2026-10-08",
+              "dueOffsetDays": "3",
+              "assigneeContact": "maya-reyes",
               "order": "2"
             }
           ],
@@ -1166,12 +1248,15 @@
                   "text": "Sign off accessibility contrast audit",
                   "priority": "high",
                   "completedAt": "2026-09-30T11:15:00-07:00",
+                  "assigneeContact": "priya-natarajan",
                   "order": "3"
                 },
                 {
+                  "parentRef": "publish-tokens",
                   "text": "Schedule engineering handoff walkthrough",
                   "priority": "medium",
-                  "dueDate": "2026-10-09",
+                  "dueOffsetDays": "5",
+                  "assigneeContact": "priya-natarajan",
                   "order": "4"
                 }
               ]
@@ -1189,6 +1274,70 @@
           "imageCount": 1
         }
       ]
+    }
+  ],
+  "driversLicenses": [
+    {
+      "kind": "drivers_license",
+      "title": "Driver's License R620-4183-9147",
+      "imageCount": 2,
+      "fields": {
+        "expirationDate": "2032-03-14",
+        "licenseId": "R620-4183-9147"
+      }
+    },
+    {
+      "kind": "drivers_license",
+      "title": "Driver's License O415-7720-3368",
+      "imageCount": 2,
+      "folderPath": [
+        "Emergency Binder"
+      ],
+      "fields": {
+        "expirationDate": "2029-11-02",
+        "licenseId": "O415-7720-3368"
+      }
+    }
+  ],
+  "passports": [
+    {
+      "kind": "passport",
+      "title": "Passport UA4821937",
+      "imageCount": 1,
+      "fields": {
+        "expirationDate": "2033-06-01",
+        "fullName": "Maya Elena Reyes",
+        "issuingCountry": "Utopia",
+        "passportNumber": "UA4821937"
+      }
+    },
+    {
+      "kind": "passport",
+      "title": "Passport UC1067354",
+      "imageCount": 1,
+      "folderPath": [
+        "Emergency Binder"
+      ],
+      "fields": {
+        "expirationDate": "2031-11-29",
+        "fullName": "Rosa María Reyes",
+        "issuingCountry": "Utopia",
+        "passportNumber": "UC1067354"
+      }
+    },
+    {
+      "kind": "passport",
+      "title": "Passport UD2948163",
+      "imageCount": 1,
+      "folderPath": [
+        "Emergency Binder"
+      ],
+      "fields": {
+        "expirationDate": "2032-04-14",
+        "fullName": "Carlos Eduardo Reyes",
+        "issuingCountry": "Utopia",
+        "passportNumber": "UD2948163"
+      }
     }
   ],
   "insurancePolicies": [
@@ -1435,7 +1584,7 @@
       "kind": "todo_list",
       "title": "Lake Kestrel weekend prep",
       "imageCount": 0,
-      "rowCount": 6,
+      "rowCount": 8,
       "fields": {
         "listName": "Lake Kestrel weekend prep",
         "description": "Checklist for the cabin weekend with Daniel and Pepper"
@@ -1614,6 +1763,87 @@
       }
     }
   ],
+  "favorites": {
+    "folders": [
+      "Family",
+      "Pepper"
+    ],
+    "documents": [
+      "Design review: onboarding refresh",
+      "Driver's License R620-4183-9147",
+      "2021 Vespera Ridgeway",
+      "Cascadia Sound Health Insurance",
+      "Thanksgiving at Mom's",
+      "Porch railing"
+    ]
+  },
+  "trash": {
+    "notes": [
+      "Old 2025 cabin packing draft"
+    ],
+    "files": [
+      {
+        "kind": "passcode",
+        "title": "Old apartment Wi-Fi (2024)"
+      }
+    ]
+  },
+  "externalShares": [
+    {
+      "owner": "Priya Natarajan",
+      "organizationName": "Harborlight Studio",
+      "folders": [
+        {
+          "name": "Design System",
+          "icon": "theme:layout",
+          "access": "write",
+          "noteTitles": [
+            "Harborlight token naming conventions"
+          ],
+          "fileTitles": [
+            "component-matrix.json"
+          ],
+          "calendarNames": [
+            "Harborlight Releases"
+          ]
+        },
+        {
+          "name": "Studio Handbook",
+          "icon": "theme:book-open-user",
+          "access": "read",
+          "noteTitles": [
+            "Harborlight Studio Handbook"
+          ],
+          "fileTitles": [],
+          "calendarNames": []
+        }
+      ]
+    },
+    {
+      "owner": "Rosa Reyes",
+      "organizationName": "88 Juniper Lane",
+      "folders": [
+        {
+          "name": "Family Estate",
+          "icon": "theme:shield-check",
+          "access": "read",
+          "noteTitles": [
+            "88 Juniper Lane house records",
+            "Aurelia family contacts"
+          ],
+          "fileTitles": [],
+          "calendarNames": []
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "displayName": "Daniel Okafor"
+  },
+  "note": {
+    "bodyLine": "Priya wants the empty states reworked before Thursday.",
+    "title": "Design review: onboarding refresh"
+  },
   "birthCertificate": {
     "imageCount": 1,
     "title": "Birth Certificate Maya Elena Reyes"
@@ -1621,13 +1851,6 @@
   "creditCard": {
     "title": "Alder Grove Bank ending in 4242",
     "imageCount": 2
-  },
-  "contact": {
-    "displayName": "Daniel Okafor"
-  },
-  "note": {
-    "bodyLine": "Priya wants the empty states reworked before Thursday.",
-    "title": "Design review: onboarding refresh"
   },
   "driversLicense": {
     "imageCount": 2,

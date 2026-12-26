@@ -184,5 +184,19 @@ export const files: DeviceFiles = {
         },
       },
     },
+    {
+      id: "harborlight-component-matrix",
+      fileName: "component-matrix.json",
+      data: {
+        package: "@harborlight/ui",
+        quarter: "2026-Q4",
+        maintainer: "Priya Natarajan",
+        components: [
+          { name: "EmptyState", status: "ready", a11y: "AA" },
+          { name: "SyncBadge", status: "review", a11y: "AA" },
+          { name: "CalendarGrid", status: "ready", a11y: "AA" },
+        ],
+      },
+    },
   ],
 };

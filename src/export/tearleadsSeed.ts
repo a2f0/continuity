@@ -3,7 +3,6 @@ import {
   findCharacter,
   findJurisdiction,
   findPassportIssuer,
-  firstName,
   legalName,
   passportExpiration,
   resolveNoteText,
@@ -49,6 +48,20 @@ import {
   personalRecordFile,
   sharedRecordFile,
 } from "./sharedRecords";
+import {
+  buildExternalShareExpectations,
+  buildFavoritesExpectation,
+  buildSeedContact,
+  buildSeedExternalShares,
+  buildSeedNote,
+  buildSeedTrash,
+  buildTrashExpectation,
+  characterDocumentFile,
+  type ExternalShareExpectation,
+  type FavoritesExpectation,
+  resolveNoteAttachments,
+  type TrashExpectation,
+} from "./v9SeedHelpers";
 
 interface PasscodeExpectation {
   readonly title: string;
@@ -63,6 +76,8 @@ interface FolderNoteExpectation {
   readonly text: string;
   /** Roster names of the members who add to it, in order. */
   readonly authors: readonly string[];
+  readonly attachmentCount?: number;
+  readonly favorite?: true;
 }
 
 interface FolderFileExpectation {
@@ -83,14 +98,19 @@ interface FolderCalendarExpectation {
   readonly color: SeedCalendar["color"];
   readonly timeZone: string;
   readonly eventTitles: readonly string[];
+  readonly authors?: readonly string[];
 }
 
 interface FolderExpectation {
   readonly name: string;
+  readonly icon?: string;
+  readonly favorite?: true;
   readonly grants: SeedFolder["grants"];
   readonly notes: readonly FolderNoteExpectation[];
   readonly files?: readonly FolderFileExpectation[];
   readonly calendars?: readonly FolderCalendarExpectation[];
+  readonly linkedDocuments?: readonly string[];
+  readonly primaryDocument?: string;
   readonly folders?: readonly FolderExpectation[];
 }
 
@@ -106,12 +126,19 @@ export interface SeedDocumentExpectation {
 
 /** Strings tearleads' screenshot run asserts on after loading the seed. */
 export interface SeedExpectations extends HouseholdExpectations {
-  readonly schemaVersion: 8;
+  readonly schemaVersion: 9;
+  readonly organizationName?: string;
+  readonly owner?: {
+    readonly displayName: string;
+    readonly photoCount: number;
+  };
   /** Each group with its members' roster names in place of contact IDs. */
   readonly groups: readonly SeedGroup[];
   readonly passcodes: readonly PasscodeExpectation[];
   readonly pdfs: readonly PdfExpectation[];
   readonly folders: readonly FolderExpectation[];
+  readonly driversLicenses: readonly SeedDocumentExpectation[];
+  readonly passports: readonly SeedDocumentExpectation[];
   readonly insurancePolicies: readonly SeedDocumentExpectation[];
   readonly licenses: readonly SeedDocumentExpectation[];
   readonly eyeglassPrescriptions: readonly SeedDocumentExpectation[];
@@ -122,6 +149,9 @@ export interface SeedExpectations extends HouseholdExpectations {
   readonly audio: readonly SeedDocumentExpectation[];
   readonly videos: readonly SeedDocumentExpectation[];
   readonly genericFiles: readonly SeedDocumentExpectation[];
+  readonly favorites?: FavoritesExpectation;
+  readonly trash?: TrashExpectation;
+  readonly externalShares?: readonly ExternalShareExpectation[];
   readonly contact: { readonly displayName: string };
   readonly note: { readonly title: string; readonly bodyLine: string };
   readonly driversLicense?: {
@@ -148,11 +178,14 @@ export const TEARLEADS_FILES = {
 
 function walletFiles(world: World): SeedFile[] {
   const owner = findCharacter(world, world.device.owner);
+  const favorites = new Set(world.device.tearleads.favoriteWallet ?? []);
   const files: SeedFile[] = [];
   const license = owner.documents.driversLicense;
   if (world.device.wallet.includes("drivers_license") && license) {
     const jurisdiction = findJurisdiction(world, license.jurisdiction);
     files.push({
+      id: `${owner.id}-drivers-license`,
+      ...(favorites.has("drivers_license") ? { favorite: true as const } : {}),
       attachments: [
         {
           file: TEARLEADS_FILES.driversLicenseFront,
@@ -176,6 +209,8 @@ function walletFiles(world: World): SeedFile[] {
   if (world.device.wallet.includes("passport") && passport) {
     const issuer = findPassportIssuer(world, passport.issuer);
     files.push({
+      id: `${owner.id}-passport`,
+      ...(favorites.has("passport") ? { favorite: true as const } : {}),
       attachments: [
         {
           file: TEARLEADS_FILES.passport,
@@ -195,6 +230,10 @@ function walletFiles(world: World): SeedFile[] {
   const { birthCertificate, creditCard } = owner.documents;
   if (world.device.wallet.includes("birth_certificate") && birthCertificate) {
     files.push({
+      id: `${owner.id}-birth-certificate`,
+      ...(favorites.has("birth_certificate")
+        ? { favorite: true as const }
+        : {}),
       kind: "birth_certificate",
       fields: birthCertificateFields(world, owner, birthCertificate),
       attachments: [
@@ -208,6 +247,8 @@ function walletFiles(world: World): SeedFile[] {
   }
   if (world.device.wallet.includes("credit_card") && creditCard) {
     files.push({
+      id: `${owner.id}-credit-card`,
+      ...(favorites.has("credit_card") ? { favorite: true as const } : {}),
       kind: "credit_card",
       fields: creditCardFields(owner, creditCard),
       attachments: [
@@ -247,6 +288,7 @@ function passcodeFile(passcode: Passcode): SeedFile {
     ...(attribute.protected ? { protected: "true" } : {}),
   }));
   return {
+    id: passcode.id,
     kind: "passcode",
     fields,
     attachments: [],
@@ -272,14 +314,14 @@ function mapFolderRefs<T>(
   });
 }
 
-function buildSeedFolder(
+function buildFolderFiles(
   world: World,
   folder: SharedFolder,
   photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
   pdfs: ReadonlyMap<string, PdfMetadata>,
   deviceFiles: BuiltDeviceFiles,
-): SeedFolder {
-  const files: SeedFolderFile[] = [
+): SeedFolderFile[] {
+  return [
     ...mapFolderRefs(
       folder.name,
       "household photo",
@@ -289,6 +331,9 @@ function buildSeedFolder(
     ),
     ...(folder.records ?? []).map(sharedRecordFile),
     ...(folder.passcodes ?? []).map(passcodeFile),
+    ...(folder.characterDocuments ?? []).map((ref) =>
+      characterDocumentFile(world, ref),
+    ),
     ...mapFolderRefs(
       folder.name,
       "PDF",
@@ -325,6 +370,16 @@ function buildSeedFolder(
       jsonSeedFile,
     ),
   ];
+}
+
+function buildSeedFolder(
+  world: World,
+  folder: SharedFolder,
+  photos: ReadonlyMap<string, HouseholdPhotoMetadata>,
+  pdfs: ReadonlyMap<string, PdfMetadata>,
+  deviceFiles: BuiltDeviceFiles,
+): SeedFolder {
+  const files = buildFolderFiles(world, folder, photos, pdfs, deviceFiles);
   const calendars: SeedCalendar[] = (folder.calendars ?? []).map(
     ({ id: _id, ...calendar }) => calendar,
   );
@@ -333,13 +388,27 @@ function buildSeedFolder(
   );
   return {
     name: folder.name,
+    ...(folder.icon ? { icon: folder.icon } : {}),
+    ...(folder.favorite ? { favorite: true as const } : {}),
     grants: folder.grants,
-    notes: folder.notes.map((note) => ({
-      text: resolveNoteText(world, note),
-      additions: note.additions,
-    })),
+    notes: folder.notes.map((note) => {
+      const attachments = resolveNoteAttachments(world, note.attachments);
+      return {
+        id: note.id,
+        text: resolveNoteText(world, note),
+        additions: note.additions,
+        ...(attachments ? { attachments } : {}),
+        ...(note.favorite ? { favorite: true as const } : {}),
+      };
+    }),
     ...(files.length ? { files } : {}),
     ...(calendars.length ? { calendars } : {}),
+    ...(folder.linkedDocuments?.length
+      ? { linkedDocuments: folder.linkedDocuments }
+      : {}),
+    ...(folder.primaryDocument
+      ? { primaryDocument: folder.primaryDocument }
+      : {}),
     ...(children.length ? { folders: children } : {}),
   };
 }
@@ -363,42 +432,27 @@ export function buildTearleadsSeed(
   deviceFiles: BuiltDeviceFiles,
 ): SeedSpec {
   const { device } = world;
+  const ownerCharacter = findCharacter(world, device.owner);
+  const trash = buildSeedTrash(world, passcodeFile);
+  const externalShares = buildSeedExternalShares(world);
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
+    ...(device.tearleads.organizationName
+      ? { organizationName: device.tearleads.organizationName }
+      : {}),
+    owner: buildSeedContact(
+      world,
+      ownerCharacter,
+      TEARLEADS_FILES.avatar(ownerCharacter.id),
+    ),
     contacts: device.addressBook.map((entry) => {
       const character = findCharacter(world, entry.character);
-      const { address } = character;
-      const workAddress = character.occupation?.workAddress;
-      const toAddressRow = (
-        label: string,
-        addr: typeof address,
-      ): Readonly<Record<string, string>> => ({
-        recordType: "postalAddress",
-        label,
-        street: addr.street,
-        ...(addr.unit ? { extendedAddress: addr.unit } : {}),
-        locality: addr.city,
-        region: addr.region,
-        postalCode: addr.postalCode,
-        countryCode: addr.country,
-      });
-      return {
-        id: character.id,
-        avatar: {
-          file: TEARLEADS_FILES.avatar(character.id),
-          mimeType: "image/png",
-        },
-        fields: {
-          birthday: character.birthDate,
-          firstName: firstName(character),
-          lastName: character.name.family,
-          ...(entry.nickname ? { nickname: entry.nickname } : {}),
-        },
-        rows: [
-          toAddressRow("Home", address),
-          ...(workAddress ? [toAddressRow("Work", workAddress)] : []),
-        ],
-      };
+      return buildSeedContact(
+        world,
+        character,
+        TEARLEADS_FILES.avatar(character.id),
+        entry.nickname,
+      );
     }),
     files: [
       ...walletFiles(world),
@@ -412,8 +466,10 @@ export function buildTearleadsSeed(
     folders: world.device.tearleads.folders.map((folder) =>
       buildSeedFolder(world, folder, photos, pdfs, deviceFiles),
     ),
+    ...(trash ? { trash } : {}),
+    ...(externalShares ? { externalShares } : {}),
     identitySeedPhrase: device.tearleads.identitySeedPhrase,
-    notes: device.notes.map((note) => ({ text: resolveNoteText(world, note) })),
+    notes: device.notes.map((note) => buildSeedNote(world, note)),
   };
 }
 
@@ -426,11 +482,17 @@ function folderExpectation(
   );
   return {
     name: folder.name,
+    ...(folder.icon ? { icon: folder.icon } : {}),
+    ...(folder.favorite ? { favorite: true as const } : {}),
     grants: folder.grants,
     notes: folder.notes.map((note) => ({
       title: note.text.split("\n")[0] ?? "",
       text: [note.text, ...note.additions.map(({ text }) => text)].join("\n"),
       authors: note.additions.map(({ author }) => rosterName(author)),
+      ...(note.attachments?.length
+        ? { attachmentCount: note.attachments.length }
+        : {}),
+      ...(note.favorite ? { favorite: true as const } : {}),
     })),
     ...(folder.files?.length
       ? {
@@ -453,13 +515,30 @@ function folderExpectation(
       : {}),
     ...(folder.calendars?.length
       ? {
-          calendars: folder.calendars.map((calendar) => ({
-            name: calendar.name,
-            color: calendar.color,
-            timeZone: calendar.timeZone,
-            eventTitles: calendar.events.map(({ title }) => title),
-          })),
+          calendars: folder.calendars.map((calendar) => {
+            const additionEvents = (calendar.additions ?? []).flatMap(
+              (addition) => addition.events,
+            );
+            const authors = (calendar.additions ?? []).map(({ author }) =>
+              rosterName(author),
+            );
+            return {
+              name: calendar.name,
+              color: calendar.color,
+              timeZone: calendar.timeZone,
+              eventTitles: [...calendar.events, ...additionEvents].map(
+                ({ title }) => title,
+              ),
+              ...(authors.length ? { authors } : {}),
+            };
+          }),
         }
+      : {}),
+    ...(folder.linkedDocuments?.length
+      ? { linkedDocuments: folder.linkedDocuments }
+      : {}),
+    ...(folder.primaryDocument
+      ? { primaryDocument: folder.primaryDocument }
       : {}),
     ...(children.length ? { folders: children } : {}),
   };
@@ -533,15 +612,7 @@ function passcodeExpectations(
     });
 }
 
-export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
-  const contact = seed.contacts.find((item) => !item.fields.nickname);
-  const [noteText] = seed.notes.map((note) => note.text);
-  if (!contact || !noteText) {
-    throw new Error(
-      "The seed needs a contact without a nickname and at least one note.",
-    );
-  }
-  const [title = "", bodyLine = ""] = noteText.split("\n");
+function walletExpectations(seed: SeedSpec) {
   const imageTitle = (kind: string, prefix: string, field: string) => {
     const file = seed.files.find((item) => item.kind === kind);
     return file
@@ -570,14 +641,49 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
         imageCount: card.attachments.length,
       }
     : undefined;
+  return {
+    ...(birthCertificate ? { birthCertificate } : {}),
+    ...(creditCard ? { creditCard } : {}),
+    ...(driversLicense ? { driversLicense } : {}),
+    ...(passport ? { passport } : {}),
+  };
+}
+
+export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
+  const contact = seed.contacts.find((item) => !item.fields.nickname);
+  const [noteText] = seed.notes.map((note) => note.text);
+  if (!contact || !noteText) {
+    throw new Error(
+      "The seed needs a contact without a nickname and at least one note.",
+    );
+  }
+  const [title = "", bodyLine = ""] = noteText.split("\n");
   const rosterName = (id: string) => {
     const member = seed.contacts.find((item) => item.id === id);
     if (!member) throw new Error(`Group member ${id} is not a contact.`);
     return `${member.fields.firstName} ${member.fields.lastName}`;
   };
   const allFiles = collectSeedFilesWithPaths(seed.files, seed.folders);
+  const favorites = buildFavoritesExpectation(seed);
+  const trash = buildTrashExpectation(seed.trash);
+  const externalShares = buildExternalShareExpectations(
+    seed.externalShares,
+    rosterName,
+  );
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
+    ...(seed.organizationName
+      ? { organizationName: seed.organizationName }
+      : {}),
+    ...(seed.owner
+      ? {
+          owner: {
+            displayName: `${seed.owner.fields.firstName} ${seed.owner.fields.lastName}`,
+            photoCount:
+              (seed.owner.avatar ? 1 : 0) + (seed.owner.photos?.length ?? 0),
+          },
+        }
+      : {}),
     ...householdExpectations(seed.files, seed.folders),
     groups: seed.groups.map((group) => ({
       name: group.name,
@@ -588,6 +694,8 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
     folders: seed.folders.map((folder) =>
       folderExpectation(folder, rosterName),
     ),
+    driversLicenses: documentExpectationsByKind(allFiles, "drivers_license"),
+    passports: documentExpectationsByKind(allFiles, "passport"),
     insurancePolicies: documentExpectationsByKind(allFiles, "insurance_policy"),
     licenses: documentExpectationsByKind(allFiles, "license"),
     eyeglassPrescriptions: documentExpectationsByKind(
@@ -601,13 +709,13 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
     audio: documentExpectationsByKind(allFiles, "audio"),
     videos: documentExpectationsByKind(allFiles, "video"),
     genericFiles: documentExpectationsByKind(allFiles, "generic_file"),
-    ...(birthCertificate ? { birthCertificate } : {}),
-    ...(creditCard ? { creditCard } : {}),
+    ...(favorites ? { favorites } : {}),
+    ...(trash ? { trash } : {}),
+    ...(externalShares ? { externalShares } : {}),
     contact: {
       displayName: `${contact.fields.firstName} ${contact.fields.lastName}`,
     },
     note: { bodyLine, title },
-    ...(driversLicense ? { driversLicense } : {}),
-    ...(passport ? { passport } : {}),
+    ...walletExpectations(seed),
   };
 }

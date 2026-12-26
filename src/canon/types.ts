@@ -231,10 +231,18 @@ export interface CanonContext {
   readonly record: (id: string) => Readonly<Record<string, string>>;
 }
 
+export type NoteAttachmentRef =
+  | { readonly kind: "photo"; readonly id: string }
+  | { readonly kind: "generic"; readonly id: string }
+  | { readonly kind: "pdf"; readonly id: string };
+
 export interface Note {
   /** Stable kebab-case ID. The note's title is its first line. */
   readonly id: string;
   readonly text: string | ((context: CanonContext) => string);
+  /** Existing device assets attached directly to the note. */
+  readonly attachments?: readonly NoteAttachmentRef[];
+  readonly favorite?: true;
 }
 
 /** A line a group member adds to a shared note, signed in as themselves. */
@@ -296,6 +304,17 @@ export interface CalendarEvent {
   readonly notes?: string;
   readonly repeat?: CalendarRepeat;
   readonly repeatInterval?: number;
+  /** Relative dates excluded from a repeating event series. */
+  readonly exdates?: readonly CalendarDateSpec[];
+  /** Relative end date for a repeating event series. */
+  readonly repeatUntil?: CalendarDateSpec;
+}
+
+/** Events a group member adds to a shared calendar under their own account. */
+export interface CalendarAddition {
+  /** The character who adds the events: a member of a group that can write. */
+  readonly author: string;
+  readonly events: readonly CalendarEvent[];
 }
 
 /** A shared calendar document with relative event schedules. */
@@ -308,6 +327,7 @@ export interface SharedCalendar {
   /** IANA time zone identifier, e.g. "America/Los_Angeles". */
   readonly timeZone: string;
   readonly events: readonly CalendarEvent[];
+  readonly additions?: readonly CalendarAddition[];
 }
 
 /** The structured tearleads document kinds a record can be. */
@@ -347,6 +367,7 @@ export interface PersonalRecord {
   readonly fields: Readonly<Record<string, string>>;
   readonly rows?: readonly Readonly<Record<string, string>>[];
   readonly attachments?: RecordAttachments;
+  readonly favorite?: true;
 }
 
 /**
@@ -359,15 +380,26 @@ export interface SharedRecord extends PersonalRecord {
   readonly additions: readonly RecordAddition[];
 }
 
+/** A family member's rendered identity document copied into a folder (e.g. Emergency Binder). */
+export interface CharacterDocumentRef {
+  readonly character: string;
+  readonly kind: "drivers_license" | "passport";
+}
+
 /** A folder under the owner's root (or nested under another folder). */
 export interface SharedFolder {
   readonly name: string;
+  /** Optional tearleads theme icon ID (`theme:<icon-name>`). */
+  readonly icon?: string;
+  readonly favorite?: true;
   readonly grants: readonly FolderGrant[];
   readonly notes: readonly SharedNote[];
   /** Structured documents stored in this folder (optionally with member additions). */
   readonly records?: readonly SharedRecord[];
   /** Shared passcode entries stored inside this folder container. */
   readonly passcodes?: readonly Passcode[];
+  /** Family members' rendered identity documents placed in this folder. */
+  readonly characterDocuments?: readonly CharacterDocumentRef[];
   /** Household photo IDs stored inside this folder container. */
   readonly photos?: readonly string[];
   /** Seeded PDF IDs stored inside this folder container. */
@@ -382,8 +414,36 @@ export interface SharedFolder {
   readonly jsonFiles?: readonly string[];
   /** Calendar documents stored inside this folder container. */
   readonly calendars?: readonly SharedCalendar[];
+  /** Existing contact or document IDs linked into this folder (multi-folder DAG). */
+  readonly linkedDocuments?: readonly string[];
+  /** Primary document ID for specialized container views (e.g. ContactContainerView). */
+  readonly primaryDocument?: string;
   /** Nested child folders inside this folder container. */
   readonly folders?: readonly SharedFolder[];
+}
+
+/** Soft-deleted items placed in the organization's Trash container. */
+export interface DeviceTrash {
+  readonly notes?: readonly Note[];
+  readonly passcodes?: readonly Passcode[];
+}
+
+/** A folder a peer organization shares inbound with the device owner. */
+export interface ExternalShareFolder {
+  readonly name: string;
+  readonly icon?: string;
+  readonly access: FolderAccess;
+  readonly notes: readonly Note[];
+  readonly calendars?: readonly SharedCalendar[];
+  readonly jsonFiles?: readonly string[];
+}
+
+/** An external peer organization sharing folders inbound with the device owner. */
+export interface ExternalShare {
+  /** Character ID of the peer who owns this organization. */
+  readonly owner: string;
+  readonly organizationName: string;
+  readonly folders: readonly ExternalShareFolder[];
 }
 
 /** A password-manager entry on the owner's device. */
@@ -423,6 +483,10 @@ export interface Device {
   readonly tearleads: {
     /** A valid BIP39 phrase; the seeded identity is derived from it. */
     readonly identitySeedPhrase: string;
+    /** Display name written to the owner's organization_profile document. */
+    readonly organizationName?: string;
+    /** Wallet document kinds pinned as favorites. */
+    readonly favoriteWallet?: readonly WalletDocument[];
     /**
      * Address-book labels that become groups in the owner's organization.
      * Everyone saved with the label joins the group and the roster.
@@ -430,6 +494,10 @@ export interface Device {
     readonly groups: readonly string[];
     /** Folders tearleads creates under the root and shares with groups. */
     readonly folders: readonly SharedFolder[];
+    /** Soft-deleted items placed in the organization's Trash container. */
+    readonly trash?: DeviceTrash;
+    /** Peer organizations sharing folders inbound with the device owner. */
+    readonly externalShares?: readonly ExternalShare[];
   };
   readonly addressBook: readonly AddressBookEntry[];
   readonly notes: readonly Note[];
