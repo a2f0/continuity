@@ -1,5 +1,6 @@
 import { isIsoDate } from "../dates";
 import { allFolders } from "../derive";
+import { ATTACHED_PDF_KINDS } from "../pdfTypes";
 import type {
   CalendarColor,
   CalendarDateSpec,
@@ -324,7 +325,7 @@ function checkFolderPdfs(world: World, folder: SharedFolder): string[] {
   const where = `folder ${folder.name}`;
   const standalonePdfs = new Set(
     world.device.pdfs
-      .filter((pdf) => pdf.kind !== "vehicle_registration")
+      .filter((pdf) => !ATTACHED_PDF_KINDS.has(pdf.kind))
       .map((pdf) => pdf.id),
   );
   return checkFolderRefList(where, "pdf", folder.pdfs, standalonePdfs);
@@ -403,7 +404,7 @@ function checkFolder(
     ...duplicates(calendars.map((calendar) => calendar.name)).map(
       (name) => `${where} lists calendar ${name} more than once`,
     ),
-    ...checkFolderRecords(folder, writers, world.asOf),
+    ...checkFolderRecords(world, folder, writers, world.asOf),
     ...checkFolderLevel(world, children, writers),
   );
   return problems;

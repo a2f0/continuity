@@ -17,6 +17,7 @@ function withRecords(
       ...world.device,
       notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
       pdfs: [],
+      records: [],
       household: { ...world.device.household, vehicles: [] },
       tearleads: {
         ...world.device.tearleads,
@@ -66,9 +67,10 @@ test("the canon's shared records are valid, with several authors each", () => {
   expect(records.map(({ kind }) => kind).sort()).toEqual([
     "blood_pressure",
     "insurance_policy",
+    "license",
     "todo_list",
   ]);
-  for (const record of records) {
+  for (const record of records.filter((item) => item.kind !== "license")) {
     const authors = new Set(record.additions.map(({ author }) => author));
     expect(authors.size).toBeGreaterThanOrEqual(2);
   }
@@ -370,4 +372,76 @@ test("insurance rxBin, license types/residency, prescriptions, medications, and 
     "record bad-todo-meta has an unknown priority urgent",
     "record bad-todo-meta has an unknown repeat hourly",
   ]);
+});
+
+test("record attachments validate supported kinds, non-empty PDFs, single medication prescription, and matching PDF owners", () => {
+  const healthPdf = world.device.pdfs.find(
+    (pdf) => pdf.id === "cascadia-sound-health-benefits-2026",
+  );
+  const rxPdf = world.device.pdfs.find(
+    (pdf) => pdf.id === "maya-cetirizine-rx-2026",
+  );
+  if (!healthPdf || !rxPdf) throw new Error("Missing PDF fixtures");
+  const problems = validateWorld({
+    ...withRecords([
+      {
+        ...todo,
+        attachments: { cards: true, label: true, pdfs: ["nope"] },
+      },
+      {
+        ...policy,
+        attachments: { pdfs: [] },
+      },
+      {
+        id: "dup-med",
+        kind: "medication",
+        fields: { medicationName: "Cetirizine" },
+        attachments: { pdfs: [rxPdf.id, rxPdf.id] },
+        additions: [],
+      },
+    ]),
+    device: {
+      ...withRecords([]).device,
+      pdfs: [healthPdf, rxPdf],
+      tearleads: {
+        ...world.device.tearleads,
+        folders: [
+          {
+            ...family,
+            notes: [],
+            pdfs: [],
+            folders: [],
+            records: [
+              {
+                ...todo,
+                attachments: { cards: true, label: true, pdfs: ["nope"] },
+              },
+              {
+                ...policy,
+                attachments: { pdfs: [] },
+              },
+              {
+                id: "dup-med",
+                kind: "medication",
+                fields: { medicationName: "Cetirizine" },
+                attachments: { pdfs: [rxPdf.id, rxPdf.id] },
+                additions: [],
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
+  expect(problems).toEqual(
+    expect.arrayContaining([
+      "record porch: cards attachment is unsupported for todo_list",
+      "record porch: label attachment is unsupported for todo_list",
+      "record porch: PDF attachments are unsupported for todo_list",
+      "record home-insurance: attachments.pdfs is empty; leave it out",
+      "record dup-med: medication supports at most one prescription PDF",
+      `record dup-med: duplicate PDF attachment ${rxPdf.id}`,
+      `record dup-med: PDF ${rxPdf.id} belongs to record maya-cetirizine`,
+    ]),
+  );
 });

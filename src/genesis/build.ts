@@ -14,6 +14,7 @@ import { renderCharacters } from "./characters";
 import { loadHouseholdPhotos } from "./household";
 import { buildDeviceFiles } from "./media";
 import { renderAllPdfs } from "./pdfs";
+import { renderRecordAttachments } from "./recordAttachments";
 
 // Everything under genesis/, built in memory from canon. The same canon always
 // yields the same bytes, which is what `bun run genesis:check` relies on.
@@ -103,6 +104,9 @@ export function buildGenesis(world: World): readonly GenesisFile[] {
   const pdfs = renderAllPdfs(world);
   for (const [id, pdf] of pdfs)
     setUnique(files, `tearleads/${id}.pdf`, pdf.bytes);
+  const recordAttachments = renderRecordAttachments(world);
+  for (const [fileName, bytes] of recordAttachments)
+    setUnique(files, `tearleads/${fileName}`, bytes);
   const deviceFiles = buildDeviceFiles(world);
   for (const [id, clip] of deviceFiles.audio)
     setUnique(files, `tearleads/${id}.wav`, clip.bytes);

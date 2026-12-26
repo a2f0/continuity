@@ -9,6 +9,7 @@ import type {
   Note,
   Passport,
   PassportIssuer,
+  PersonalRecord,
   SharedFolder,
   SharedRecord,
   World,
@@ -74,16 +75,26 @@ export function mergedRecordFields(
   return merged;
 }
 
+/** All personal and folder records across the owner's device. */
+export function allRecords(
+  world: World,
+): readonly (PersonalRecord | SharedRecord)[] {
+  return [
+    ...(world.device.records ?? []),
+    ...allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.records ?? [],
+    ),
+  ];
+}
+
 function findRecordFields(
   world: World,
   id: string,
 ): Readonly<Record<string, string>> {
-  const personal = (world.device.records ?? []).find((item) => item.id === id);
-  if (personal) return personal.fields;
-  const shared = allFolders(world.device.tearleads.folders)
-    .flatMap((folder) => folder.records ?? [])
-    .find((item) => item.id === id);
-  if (shared) return mergedRecordFields(shared);
+  const found = allRecords(world).find((item) => item.id === id);
+  if (found) {
+    return "additions" in found ? mergedRecordFields(found) : found.fields;
+  }
   throw new Error(`Unknown record: ${id}`);
 }
 

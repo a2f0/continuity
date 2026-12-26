@@ -117,6 +117,7 @@ export const household: Household = {
       purchaseCurrency: "USD",
       seller: "Port Alder Auto Mall",
       photos: ["vehicle-ridgeway"],
+      titlePdf: "vespera-ridgeway-title-2021",
       registrationPdf: "vespera-ridgeway-registration-2026",
       serviceLog: [
         {

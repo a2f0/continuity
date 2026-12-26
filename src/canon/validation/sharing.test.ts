@@ -17,12 +17,16 @@ function withFolders(
       ...world.device,
       notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
       pdfs: [],
+      records: [],
       household: { ...world.device.household, vehicles: [] },
       tearleads: {
         ...world.device.tearleads,
         folders: folders.map((folder) => ({
           ...folder,
           pdfs: [],
+          records: (folder.records ?? []).map(
+            ({ attachments: _a, ...item }) => item,
+          ),
           ...(keepSubfolders ? {} : { folders: [] }),
         })),
       },

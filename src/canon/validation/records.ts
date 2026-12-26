@@ -486,6 +486,75 @@ function checkRecordBase(record: PersonalRecord): {
   return { problems, shape, checkFields };
 }
 
+const RECORD_PDF_KIND: Partial<Record<SharedRecordKind, string>> = {
+  insurance_policy: "insurance_declarations",
+  license: "license_certificate",
+  medication: "pharmacy_prescription",
+};
+
+function checkRecordPdfAttachments(
+  world: World,
+  record: PersonalRecord,
+  pdfIds: readonly string[],
+): string[] {
+  const where = `record ${record.id}`;
+  const expectedPdfKind = RECORD_PDF_KIND[record.kind];
+  if (!expectedPdfKind) {
+    return [`${where}: PDF attachments are unsupported for ${record.kind}`];
+  }
+  const problems: string[] = [];
+  if (record.kind === "medication" && pdfIds.length > 1) {
+    problems.push(`${where}: medication supports at most one prescription PDF`);
+  }
+  problems.push(
+    ...duplicates(pdfIds).map(
+      (id) => `${where}: duplicate PDF attachment ${id}`,
+    ),
+  );
+  for (const pdfId of pdfIds) {
+    const pdf = world.device.pdfs.find((item) => item.id === pdfId);
+    if (!pdf || pdf.kind !== expectedPdfKind) {
+      problems.push(`${where}: unknown ${expectedPdfKind} PDF ${pdfId}`);
+    } else if ("recordId" in pdf && pdf.recordId !== record.id) {
+      problems.push(`${where}: PDF ${pdfId} belongs to record ${pdf.recordId}`);
+    }
+  }
+  return problems;
+}
+
+function checkRecordAttachments(
+  world: World,
+  record: PersonalRecord,
+): string[] {
+  const { attachments } = record;
+  if (!attachments) return [];
+  const where = `record ${record.id}`;
+  const problems: string[] = [];
+  if (
+    attachments.cards &&
+    record.kind !== "insurance_policy" &&
+    record.kind !== "license"
+  ) {
+    problems.push(
+      `${where}: cards attachment is unsupported for ${record.kind}`,
+    );
+  }
+  if (attachments.label && record.kind !== "medication") {
+    problems.push(
+      `${where}: label attachment is unsupported for ${record.kind}`,
+    );
+  }
+  if (attachments.pdfs === undefined) return problems;
+  if (attachments.pdfs.length === 0) {
+    problems.push(`${where}: attachments.pdfs is empty; leave it out`);
+    return problems;
+  }
+  return [
+    ...problems,
+    ...checkRecordPdfAttachments(world, record, attachments.pdfs),
+  ];
+}
+
 /** Personal root records (no collaborator additions). */
 export function checkPersonalRecords(world: World): string[] {
   return (world.device.records ?? []).flatMap((record) => {
@@ -494,6 +563,7 @@ export function checkPersonalRecords(world: World): string[] {
     if (!shape) return problems;
     return [
       ...problems,
+      ...checkRecordAttachments(world, record),
       ...checkOutcome(
         where,
         record.kind,
@@ -510,6 +580,7 @@ export function checkPersonalRecords(world: World): string[] {
  * and the kind's own rules over the record once every addition is in.
  */
 function checkRecord(
+  world: World,
   folder: SharedFolder,
   record: SharedRecord,
   writers: ReadonlySet<string>,
@@ -532,16 +603,21 @@ function checkRecord(
     Object.assign(fields, addition.fields);
     rows.push(...(addition.rows ?? []));
   }
-  return [...problems, ...checkOutcome(where, record.kind, fields, rows, asOf)];
+  return [
+    ...problems,
+    ...checkRecordAttachments(world, record),
+    ...checkOutcome(where, record.kind, fields, rows, asOf),
+  ];
 }
 
 /** A folder's records; `writers` are the members of groups that can write. */
 export function checkFolderRecords(
+  world: World,
   folder: SharedFolder,
   writers: ReadonlySet<string>,
   asOf: string,
 ): string[] {
   return (folder.records ?? []).flatMap((record) =>
-    checkRecord(folder, record, writers, asOf),
+    checkRecord(world, folder, record, writers, asOf),
   );
 }

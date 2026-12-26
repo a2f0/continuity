@@ -19,6 +19,9 @@ const records: readonly SharedRecord[] = [
       planName: "Cascade Homeowner Plus",
       insured: "88 Juniper Lane, Cedar Hollow",
     },
+    attachments: {
+      pdfs: ["juniper-lane-home-declarations-2026"],
+    },
     additions: [
       {
         author: "rosa-reyes",
@@ -169,6 +172,27 @@ const records: readonly SharedRecord[] = [
             dueDate: "2026-10-11",
           },
         ],
+      },
+    ],
+  },
+  {
+    // Daniel's Cascadia teaching credential kept in Family records.
+    id: "daniel-teaching-credential",
+    kind: "license",
+    fields: {
+      licenseType: "other",
+      holderName: "Daniel Chidi Okafor",
+      jurisdiction: "Cascadia",
+      issuer: "Cascadia Professional Educator Board",
+      issueDate: "2022-08-15",
+      expirationDate: "2027-08-15",
+    },
+    additions: [
+      {
+        author: "daniel-okafor",
+        fields: {
+          licenseNumber: "CS-EDU-2022-61408",
+        },
       },
     ],
   },
@@ -371,6 +395,10 @@ export const folders: readonly SharedFolder[] = [
               prescriptionNumber: "JP-2026-39214",
               startDate: "2026-01-15",
             },
+            attachments: {
+              label: true,
+              pdfs: ["rosa-lisinopril-rx-2026"],
+            },
             rows: [
               {
                 takenAt: "2026-09-27T08:00",
@@ -462,6 +490,10 @@ export const folders: readonly SharedFolder[] = [
                   issuer: "Cascadia Parks and Marine Board",
                   issueDate: "2024-06-30",
                   expirationDate: "2028-06-30",
+                },
+                attachments: {
+                  cards: true,
+                  pdfs: ["carlos-boating-certificate-2024"],
                 },
                 additions: [
                   {

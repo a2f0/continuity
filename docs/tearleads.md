@@ -100,6 +100,9 @@ attachments.
 | `passport` | `passport-image` |
 | `birth_certificate` | `birth-certificate-image` |
 | `credit_card` | `credit-card-front-image`, `credit-card-back-image` |
+| `insurance_policy` | `card-front`, `card-back`, `policy-documents` |
+| `license` | `front`, `back`, `license-documents` |
+| `medication` | `label`, `prescription` |
 | `tool`, `appliance` | `equipment-photos` (repeatable), `receipt-image` |
 | `vehicle` | `vehicle-photos` (repeatable), `title`, `registration` |
 | `image`, `pdf`, `audio`, `video`, `generic_file` | Unslotted attachment |

@@ -24,6 +24,66 @@ export const records: readonly PersonalRecord[] = [
       agentName: "Nadia Kowalski",
       agentPhone: "(360) 555-0172",
     },
+    attachments: {
+      cards: true,
+      pdfs: ["cascadia-sound-health-benefits-2026"],
+    },
+  },
+  {
+    id: "vespera-ridgeway-auto-insurance",
+    kind: "insurance_policy",
+    fields: {
+      policyType: "auto",
+      insurer: "Cedar Hollow Mutual",
+      planName: "Cascadia Comprehensive Auto",
+      policyNumber: "CHM-AU-7421-9083",
+      policyholder: "Maya Elena Reyes, Daniel Chidi Okafor",
+      insured: "2021 Vespera Ridgeway (VIN 1VR21RDG8MA048392)",
+      effectiveDate: "2026-04-01",
+      expirationDate: "2027-10-01",
+      agentName: "Lena Whitlock",
+      agentPhone: "(360) 555-0164",
+    },
+    attachments: {
+      cards: true,
+    },
+  },
+  {
+    id: "alder-crest-renters-insurance",
+    kind: "insurance_policy",
+    fields: {
+      policyType: "renters",
+      insurer: "Cedar Hollow Mutual",
+      planName: "Coastal Apartment Renters",
+      policyNumber: "CHM-RN-3108-5541",
+      policyholder: "Maya Elena Reyes",
+      insured: "1427 Alder Crest Ave, Apt 3B, Port Alder, CS 98471",
+      effectiveDate: "2026-02-01",
+      expirationDate: "2027-08-01",
+      agentName: "Lena Whitlock",
+      agentPhone: "(360) 555-0164",
+    },
+  },
+  {
+    id: "cascadia-sound-dental-insurance",
+    kind: "insurance_policy",
+    fields: {
+      policyType: "dental",
+      insurer: "Cascadia Sound",
+      planName: "Bright Harbor Dental PPO",
+      policyNumber: "CSD-PPO-441092",
+      memberId: "CSD904817263",
+      groupNumber: "GRP-HLS-4410",
+      policyholder: "Maya Elena Reyes",
+      insured: "Maya Elena Reyes, Daniel Chidi Okafor",
+      effectiveDate: "2026-01-01",
+      expirationDate: "2027-12-31",
+      agentName: "Nadia Kowalski",
+      agentPhone: "(360) 555-0172",
+    },
+    attachments: {
+      cards: true,
+    },
   },
   {
     id: "cascadia-fishing-license",
@@ -39,6 +99,9 @@ export const records: readonly PersonalRecord[] = [
       privileges: "Freshwater trout, coastal salmon stamp",
       issueDate: "2026-04-01",
       expirationDate: "2027-10-31",
+    },
+    attachments: {
+      cards: true,
     },
   },
   {
@@ -76,6 +139,10 @@ export const records: readonly PersonalRecord[] = [
       prescriptionNumber: "JP-2026-44108",
       startDate: "2026-09-01",
       endDate: "2026-11-30",
+    },
+    attachments: {
+      label: true,
+      pdfs: ["maya-cetirizine-rx-2026"],
     },
     rows: [
       {

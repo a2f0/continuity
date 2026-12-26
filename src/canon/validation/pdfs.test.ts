@@ -383,4 +383,56 @@ describe("PDF canon validation", () => {
       `pdf ${reg.id}: vehicle ${reg.vehicleId} does not reference registrationPdf ${reg.id}`,
     );
   });
+
+  test("validates vehicle title, insurance declarations, pharmacy prescription, and license certificate back-links", () => {
+    const title = world.device.pdfs.find((pdf) => pdf.kind === "vehicle_title");
+    const decl = world.device.pdfs.find(
+      (pdf) => pdf.kind === "insurance_declarations",
+    );
+    const rx = world.device.pdfs.find(
+      (pdf) => pdf.kind === "pharmacy_prescription",
+    );
+    const cert = world.device.pdfs.find(
+      (pdf) => pdf.kind === "license_certificate",
+    );
+    if (
+      title?.kind !== "vehicle_title" ||
+      decl?.kind !== "insurance_declarations" ||
+      rx?.kind !== "pharmacy_prescription" ||
+      cert?.kind !== "license_certificate"
+    ) {
+      throw new Error("Missing attached PDF fixtures");
+    }
+    const problems = validateWorld(
+      withPdfs(
+        world.device.pdfs.map((pdf) => {
+          if (pdf.id === title.id) {
+            return { ...title, vehicleId: "missing-vehicle", titleNumber: " " };
+          }
+          if (pdf.id === decl.id) {
+            return { ...decl, recordId: "missing-policy", coverages: [] };
+          }
+          if (pdf.id === rx.id) {
+            return { ...rx, recordId: "missing-med", patient: "nobody" };
+          }
+          if (pdf.id === cert.id) {
+            return { ...cert, recordId: "missing-license", holder: "nobody" };
+          }
+          return pdf;
+        }),
+      ),
+    );
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        `pdf ${title.id}: unknown vehicle missing-vehicle`,
+        `pdf ${title.id}: required title text field is blank`,
+        `pdf ${decl.id}: unknown insurance_policy record missing-policy`,
+        `pdf ${decl.id}: coverages must be non-empty with label and limit`,
+        `pdf ${rx.id}: unknown medication record missing-med`,
+        `pdf ${rx.id}: unknown patient nobody`,
+        `pdf ${cert.id}: unknown license record missing-license`,
+        `pdf ${cert.id}: unknown holder nobody`,
+      ]),
+    );
+  });
 });

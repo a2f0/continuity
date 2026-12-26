@@ -8,12 +8,16 @@ import {
 } from "../canon/derive";
 import type {
   BankStatementPdf,
+  InsuranceDeclarationsPdf,
   LegalFilingPdf,
+  LicenseCertificatePdf,
   MortgageStatementPdf,
+  PharmacyPrescriptionPdf,
   SeededPdf,
   VehicleRegistrationPdf,
+  VehicleTitlePdf,
 } from "../canon/pdfTypes";
-import type { World } from "../canon/types";
+import type { PersonalRecord, SharedRecord, World } from "../canon/types";
 import type { PdfMetadata } from "../export/pdfSeed";
 import {
   type ResolvedBankTransaction,
@@ -21,16 +25,20 @@ import {
 } from "../render/pdf/bankStatement";
 import type { RenderedPdf } from "../render/pdf/document";
 import { formatAddressLines } from "../render/pdf/format";
+import { renderInsuranceDeclarations } from "../render/pdf/insuranceDeclarations";
 import {
   type FilingParty,
   type FilingWitness,
   renderLegalFiling,
 } from "../render/pdf/legalFiling";
+import { renderLicenseCertificate } from "../render/pdf/licenseCertificate";
 import {
   type ResolvedMortgageActivity,
   renderMortgageStatement,
 } from "../render/pdf/mortgageStatement";
+import { renderPharmacyPrescription } from "../render/pdf/pharmacyPrescription";
 import { renderVehicleRegistration } from "../render/pdf/vehicleRegistration";
+import { renderVehicleTitle } from "../render/pdf/vehicleTitle";
 
 export interface BuiltPdf extends PdfMetadata {
   readonly bytes: Uint8Array;
@@ -202,6 +210,154 @@ function renderRegistration(
   });
 }
 
+function findRecordWithFields(
+  world: World,
+  recordId: string,
+  expectedKind: PersonalRecord["kind"],
+): Readonly<Record<string, string>> {
+  const all: readonly (PersonalRecord | SharedRecord)[] = [
+    ...(world.device.records ?? []),
+    ...allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.records ?? [],
+    ),
+  ];
+  const record = all.find(
+    (item) => item.id === recordId && item.kind === expectedKind,
+  );
+  if (!record) {
+    throw new Error(`Unknown ${expectedKind} record: ${recordId}`);
+  }
+  return "additions" in record ? mergedRecordFields(record) : record.fields;
+}
+
+function renderTitle(world: World, spec: VehicleTitlePdf): RenderedPdf {
+  const jurisdiction = findJurisdiction(world, spec.jurisdiction);
+  const vehicle = (world.device.household.vehicles ?? []).find(
+    (item) => item.id === spec.vehicleId,
+  );
+  if (!vehicle) {
+    throw new Error(`Unknown vehicle for title PDF: ${spec.vehicleId}`);
+  }
+  const owners = spec.owners.map((id) => findCharacter(world, id));
+  const primary = owners[0];
+  if (!primary) {
+    throw new Error(`Vehicle title ${spec.id} has no owners`);
+  }
+  return renderVehicleTitle({
+    stateName: jurisdiction.name,
+    ownerNames: owners.map(legalName).join(" & "),
+    ownerAddress: formatAddressLines(primary.address),
+    vehicle,
+    spec,
+  });
+}
+
+function renderDeclarations(
+  world: World,
+  spec: InsuranceDeclarationsPdf,
+): RenderedPdf {
+  const {
+    insurer,
+    policyType,
+    planName,
+    policyNumber,
+    policyholder,
+    insured,
+    effectiveDate,
+    expirationDate,
+    agentName,
+    agentPhone,
+    memberId,
+    groupNumber,
+    rxBin,
+    rxPcn,
+    rxGroup,
+  } = findRecordWithFields(world, spec.recordId, "insurance_policy");
+  return renderInsuranceDeclarations({
+    insurer: insurer ?? "",
+    policyType: policyType ?? "",
+    planName: planName ?? "",
+    policyNumber: policyNumber ?? "",
+    policyholder: policyholder ?? "",
+    insured: insured ?? "",
+    effectiveDate: effectiveDate ?? "",
+    expirationDate: expirationDate ?? "",
+    agentName: agentName ?? "",
+    agentPhone: agentPhone ?? "",
+    ...(memberId ? { memberId } : {}),
+    ...(groupNumber ? { groupNumber } : {}),
+    ...(rxBin ? { rxBin } : {}),
+    ...(rxPcn ? { rxPcn } : {}),
+    ...(rxGroup ? { rxGroup } : {}),
+    spec,
+  });
+}
+
+function renderPrescription(
+  world: World,
+  spec: PharmacyPrescriptionPdf,
+): RenderedPdf {
+  const {
+    medicationName,
+    strength,
+    dosageForm,
+    directions,
+    patientName,
+    prescriber,
+    pharmacy,
+    prescriptionNumber,
+    startDate,
+    endDate,
+  } = findRecordWithFields(world, spec.recordId, "medication");
+  const patient = findCharacter(world, spec.patient);
+  return renderPharmacyPrescription({
+    medicationName: medicationName ?? "",
+    strength: strength ?? "",
+    dosageForm: dosageForm ?? "",
+    directions: directions ?? "",
+    patientName: patientName ?? legalName(patient),
+    patientBirthDate: patient.birthDate,
+    patientAddress: formatAddressLines(patient.address),
+    prescriber: prescriber ?? "",
+    pharmacy: pharmacy ?? "",
+    prescriptionNumber: prescriptionNumber ?? "",
+    startDate: startDate ?? "",
+    ...(endDate ? { endDate } : {}),
+    spec,
+  });
+}
+
+function renderLicenseCert(
+  world: World,
+  spec: LicenseCertificatePdf,
+): RenderedPdf {
+  const jurisdiction = findJurisdiction(world, spec.jurisdiction);
+  const {
+    holderName,
+    issuer,
+    licenseType,
+    licenseNumber,
+    issueDate,
+    expirationDate,
+    privileges,
+    customerId,
+  } = findRecordWithFields(world, spec.recordId, "license");
+  const holder = findCharacter(world, spec.holder);
+  return renderLicenseCertificate({
+    stateName: jurisdiction.name,
+    holderName: holderName ?? legalName(holder),
+    holderAddress: formatAddressLines(holder.address),
+    issuer: issuer ?? "",
+    licenseType: licenseType ?? "",
+    licenseNumber: licenseNumber ?? "",
+    issueDate: issueDate ?? "",
+    expirationDate: expirationDate ?? "",
+    ...(privileges ? { privileges } : {}),
+    ...(customerId ? { customerId } : {}),
+    spec,
+  });
+}
+
 export function renderPdfFromWorld(world: World, spec: SeededPdf): RenderedPdf {
   switch (spec.kind) {
     case "bank_statement":
@@ -212,6 +368,14 @@ export function renderPdfFromWorld(world: World, spec: SeededPdf): RenderedPdf {
       return renderFiling(world, spec);
     case "vehicle_registration":
       return renderRegistration(world, spec);
+    case "vehicle_title":
+      return renderTitle(world, spec);
+    case "insurance_declarations":
+      return renderDeclarations(world, spec);
+    case "pharmacy_prescription":
+      return renderPrescription(world, spec);
+    case "license_certificate":
+      return renderLicenseCert(world, spec);
   }
 }
 

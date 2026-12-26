@@ -232,6 +232,16 @@
       "sha256": "7dcebe68c29d6e4813c1207c98088781e38f87c2a38f1b6fe2caef9766101f49"
     },
     {
+      "bytes": 9576,
+      "path": "tearleads/carlos-boating-certificate-2024.pdf",
+      "sha256": "68003fca97fc79ebbf281b39d8a026fab34b70f05ecb5819acd038297f74e232"
+    },
+    {
+      "bytes": 7117,
+      "path": "tearleads/cascadia-sound-health-benefits-2026.pdf",
+      "sha256": "f233714ed83509c189943637b873f64492dd0e75932115a09befba1da2cc2620"
+    },
+    {
       "bytes": 117286,
       "path": "tearleads/credit-card-back.jpg",
       "sha256": "f0d947a92982386228d67bf081310f6654b2ce4dd5bf2b2d10aa5cc53e65d986"
@@ -252,9 +262,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 30650,
+      "bytes": 33598,
       "path": "tearleads/expectations.json",
-      "sha256": "de59f4cb282765fa5f8b18db0da10f18dba9f617ae893dac95bff56b60ea7e76"
+      "sha256": "9a7965b6d41deb17be4c00c8f903bddf514b3be97f0e0aaf69d716909f8cad25"
     },
     {
       "bytes": 96044,
@@ -327,6 +337,11 @@
       "sha256": "d283ce90547c2764f320c08fe80619393f135cf19ff78c2b0049555fdd61042d"
     },
     {
+      "bytes": 6921,
+      "path": "tearleads/juniper-lane-home-declarations-2026.pdf",
+      "sha256": "cc2619ae204c245a417ab8641329abc9f0960b198d16b33b93edfa4214e7aef4"
+    },
+    {
       "bytes": 15707,
       "path": "tearleads/juniper-lane-mortgage-2026-09.pdf",
       "sha256": "e951878618bd8515255eb872ca56f2c284ea1ff73874e39dd462702e1974f9e5"
@@ -342,9 +357,74 @@
       "sha256": "e2886db091db240d9641249b6615babe76289da340ab6c528e6dccd01e165b58"
     },
     {
+      "bytes": 5914,
+      "path": "tearleads/maya-cetirizine-rx-2026.pdf",
+      "sha256": "26fecfe5e4ab97b4ffb8704528b47bc43f8f4cab039fe554886ea6f4adcef5ea"
+    },
+    {
       "bytes": 496125,
       "path": "tearleads/passport.jpg",
       "sha256": "50c1e9f92fce0e9e2bce95a713bcf4caf3143635862be745b0d5374f33f25569"
+    },
+    {
+      "bytes": 182267,
+      "path": "tearleads/record-carlos-boating-license-back.jpg",
+      "sha256": "528953d0a41bd439f1ebca1f9543d9861f652e066b9bdf31c25f7c313e2b661e"
+    },
+    {
+      "bytes": 189332,
+      "path": "tearleads/record-carlos-boating-license-front.jpg",
+      "sha256": "d3b6d61475ed82f2436bdc070d7933f0398f1ed330247d7c42e709f771b145bd"
+    },
+    {
+      "bytes": 172945,
+      "path": "tearleads/record-cascadia-fishing-license-back.jpg",
+      "sha256": "c58fb1c288c180f69d527157d6b7451cfb66c0b99c308d1f1f6d174ad141f2ec"
+    },
+    {
+      "bytes": 177852,
+      "path": "tearleads/record-cascadia-fishing-license-front.jpg",
+      "sha256": "e49948a2d2cb778bca021f8dfae5133f470b934794ed321179aa64e32f2ff780"
+    },
+    {
+      "bytes": 185957,
+      "path": "tearleads/record-cascadia-sound-dental-insurance-card-back.jpg",
+      "sha256": "7e18439a0c0577f661b6b74a36abb513d28d026de6b45cdea2572206b414cec5"
+    },
+    {
+      "bytes": 177254,
+      "path": "tearleads/record-cascadia-sound-dental-insurance-card-front.jpg",
+      "sha256": "c1f73c27b5c80650d492a8526dffd4ae2548214bc9de97ec62475200d1d06d22"
+    },
+    {
+      "bytes": 183298,
+      "path": "tearleads/record-cascadia-sound-health-insurance-card-back.jpg",
+      "sha256": "0114dbf121dc1161b135f3fd1365a37e92868b47d61e8937562952bf232bf5bc"
+    },
+    {
+      "bytes": 168017,
+      "path": "tearleads/record-cascadia-sound-health-insurance-card-front.jpg",
+      "sha256": "1247c98301d96cab2a0b7bb87fe39b7db11aec53e954ad64438034d2f9b34981"
+    },
+    {
+      "bytes": 177757,
+      "path": "tearleads/record-maya-cetirizine-label.jpg",
+      "sha256": "4fa42c66e121fa740711c40294ac1a0e160e3150ad1415777c45e2cb0b689783"
+    },
+    {
+      "bytes": 176416,
+      "path": "tearleads/record-rosa-lisinopril-label.jpg",
+      "sha256": "ceae12df48d25f1ed1bb4b2b4e0c49d459b2c6c13d5ed83f727e50b51fd36d72"
+    },
+    {
+      "bytes": 172611,
+      "path": "tearleads/record-vespera-ridgeway-auto-insurance-card-back.jpg",
+      "sha256": "d5dec650c76c598d2fb39c42c41bc899b329f2d8ad0dd80cd4011ba25e00e0c7"
+    },
+    {
+      "bytes": 186765,
+      "path": "tearleads/record-vespera-ridgeway-auto-insurance-card-front.jpg",
+      "sha256": "3ec53109d383f564544636e6d2c051f8911e808bc3d81708b2228a3f266b27ce"
     },
     {
       "bytes": 18898,
@@ -352,14 +432,24 @@
       "sha256": "22fe24eba06de1bc1ffa27585124c2ab8ecb04bc711bb56d35611b9dbaddff5a"
     },
     {
-      "bytes": 49504,
+      "bytes": 5945,
+      "path": "tearleads/rosa-lisinopril-rx-2026.pdf",
+      "sha256": "330d0b8dfd8e8714cad50fd961163986fbaf64b3e1c4e513fbbe5772c12db186"
+    },
+    {
+      "bytes": 54854,
       "path": "tearleads/seed.json",
-      "sha256": "7ff350f946d39263fca988b9dbe98e3eff175918a18b5fb565edcdf2b4f0f264"
+      "sha256": "4525d67f28ae568db0f5bb401eb53492d01253e04e54c64c235d1b7ee3d14fb6"
     },
     {
       "bytes": 10021,
       "path": "tearleads/vespera-ridgeway-registration-2026.pdf",
       "sha256": "eb531e692084e6a77513118de2aa3b6f0346905083278dbfb73a9fe83eae1769"
+    },
+    {
+      "bytes": 10521,
+      "path": "tearleads/vespera-ridgeway-title-2021.pdf",
+      "sha256": "544f19025891fc96356405d52db6fb269896168e63fe907ed3f876d09d2df36f"
     },
     {
       "bytes": 308120,
