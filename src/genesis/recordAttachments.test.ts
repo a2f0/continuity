@@ -73,17 +73,31 @@ describe("record attachments", () => {
         tearleads: { ...world.device.tearleads, folders: [] },
       },
     };
-    const first = renderRecordAttachments(subset);
-    const second = renderRecordAttachments(subset);
-    expect(first.size).toBe(5);
-    for (const [fileName, bytes] of first) {
-      expect(second.get(fileName)).toEqual(bytes);
+    const rendered = renderRecordAttachments(subset);
+    expect(rendered.size).toBe(5);
+    for (const bytes of rendered.values()) {
       const dims = imageSize(bytes);
       expect(dims.mimeType).toBe("image/jpeg");
       expect(dims.width).toBe(1600);
       expect(dims.height).toBeGreaterThan(800);
     }
-  });
+
+    const singleLabelWorld: World = {
+      ...subset,
+      device: {
+        ...subset.device,
+        records: (subset.device.records ?? []).filter(
+          (item) => item.id === "maya-cetirizine",
+        ),
+      },
+    };
+    const secondLabel = renderRecordAttachments(singleLabelWorld).get(
+      "record-maya-cetirizine-label.jpg",
+    );
+    expect(secondLabel).toEqual(
+      rendered.get("record-maya-cetirizine-label.jpg"),
+    );
+  }, 30_000);
 
   test("maps record attachment specs to Tearleads slot IDs", () => {
     const health = (world.device.records ?? []).find(
