@@ -137,6 +137,7 @@ describe("buildTearleadsSeed", () => {
       );
     const alarm = passcode("Alarm system");
     expect(alarm).toEqual({
+      id: "alarm-system",
       kind: "passcode",
       fields: {
         title: "Alarm system",
@@ -301,9 +302,58 @@ describe("buildTearleadsSeed", () => {
     expect(dinner?.text).toContain("Juniper Pharmacy");
   });
 
+  test("includes schema v9 org profile, owner, contact galleries, icons, primary hub, note attachments, trash, and external shares", () => {
+    expect(seed.schemaVersion).toBe(9);
+    expect(seed.organizationName).toBe("Reyes-Okafor Household");
+    expect(seed.owner?.id).toBe("maya-reyes");
+    expect(seed.owner?.avatar?.file).toBe("avatar-maya-reyes.png");
+    expect(seed.owner?.photos?.map(({ file }) => file)).toEqual([
+      "household-family-dinner.jpg",
+      "household-family-walk.jpg",
+      "household-family-porch.jpg",
+    ]);
+    const daniel = seed.contacts.find((c) => c.id === "daniel-okafor");
+    expect(daniel?.photos).toHaveLength(3);
+    const designNote = seed.notes.find((n) => n.id === "design-review");
+    expect(designNote?.favorite).toBe(true);
+    expect(designNote?.attachments).toEqual([
+      { file: "harborlight-brand-mark.svg", mimeType: "image/svg+xml" },
+    ]);
+    const family = seed.folders[0];
+    expect(family?.icon).toBe("theme:users-three");
+    expect(family?.favorite).toBe(true);
+    expect(family?.notes[0]?.attachments).toEqual([
+      { file: "household-family-porch.jpg", mimeType: "image/jpeg" },
+    ]);
+    const momHub = family?.folders?.[0]?.folders?.[0];
+    expect(momHub?.name).toBe("Mom");
+    expect(momHub?.icon).toBe("theme:user");
+    expect(momHub?.linkedDocuments).toEqual(["rosa-reyes", "rosa-lisinopril"]);
+    expect(momHub?.primaryDocument).toBe("rosa-reyes");
+    const emergency = seed.folders.find((f) => f.name === "Emergency Binder");
+    expect(emergency?.icon).toBe("theme:shield-check");
+    expect(emergency?.linkedDocuments).toEqual([
+      "cascadia-sound-health-insurance",
+    ]);
+    expect(emergency?.files?.map(({ kind }) => kind)).toEqual([
+      "passcode",
+      "passport",
+      "passport",
+      "drivers_license",
+    ]);
+    expect(seed.trash?.notes).toHaveLength(1);
+    expect(seed.trash?.files).toHaveLength(1);
+    expect(seed.externalShares?.map((s) => s.organizationName)).toEqual([
+      "Harborlight Studio",
+      "88 Juniper Lane",
+    ]);
+  });
+
   test("derives the strings the screenshot run asserts on", () => {
     const {
       schemaVersion,
+      organizationName,
+      owner,
       photos,
       tools,
       appliances,
@@ -314,6 +364,8 @@ describe("buildTearleadsSeed", () => {
       passcodes,
       pdfs: pdfItems,
       folders,
+      driversLicenses,
+      passports,
       insurancePolicies,
       licenses,
       eyeglassPrescriptions,
@@ -324,9 +376,72 @@ describe("buildTearleadsSeed", () => {
       audio,
       videos,
       genericFiles,
+      favorites,
+      trash,
+      externalShares,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(8);
+    expect(schemaVersion).toBe(9);
+    expect(organizationName).toBe("Reyes-Okafor Household");
+    expect(owner).toEqual({ displayName: "Maya Reyes", photoCount: 4 });
+    expect(driversLicenses).toHaveLength(2);
+    expect(passports).toHaveLength(3);
+    expect(favorites).toEqual({
+      folders: ["Family", "Pepper"],
+      documents: [
+        "Design review: onboarding refresh",
+        "Driver's License R620-4183-9147",
+        "2021 Vespera Ridgeway",
+        "Cascadia Sound Health Insurance",
+        "Thanksgiving at Mom's",
+        "Porch railing",
+      ],
+    });
+    expect(trash).toEqual({
+      notes: ["Old 2025 cabin packing draft"],
+      files: [{ kind: "passcode", title: "Old apartment Wi-Fi (2024)" }],
+    });
+    expect(externalShares).toEqual([
+      {
+        owner: "Priya Natarajan",
+        organizationName: "Harborlight Studio",
+        folders: [
+          {
+            name: "Design System",
+            icon: "theme:layout",
+            access: "write",
+            noteTitles: ["Harborlight token naming conventions"],
+            fileTitles: ["component-matrix.json"],
+            calendarNames: ["Harborlight Releases"],
+          },
+          {
+            name: "Studio Handbook",
+            icon: "theme:book-open-user",
+            access: "read",
+            noteTitles: ["Harborlight Studio Handbook"],
+            fileTitles: [],
+            calendarNames: [],
+          },
+        ],
+      },
+      {
+        owner: "Rosa Reyes",
+        organizationName: "88 Juniper Lane",
+        folders: [
+          {
+            name: "Family Estate",
+            icon: "theme:shield-check",
+            access: "read",
+            noteTitles: [
+              "88 Juniper Lane house records",
+              "Aurelia family contacts",
+            ],
+            fileTitles: [],
+            calendarNames: [],
+          },
+        ],
+      },
+    ]);
     expect(groups).toEqual([
       {
         name: "Family",
@@ -373,6 +488,8 @@ describe("buildTearleadsSeed", () => {
           "- Theo: pumpkin empanadas and the playlist",
         ].join("\n"),
         authors: ["Rosa Reyes", "Carlos Reyes", "Daniel Okafor", "Theo Reyes"],
+        attachmentCount: 1,
+        favorite: true,
       },
     ]);
     expect(folders[0]?.files).toEqual(
@@ -556,5 +673,14 @@ describe("addressBookVcard", () => {
       true,
     );
     expect(lines.some((line) => line.startsWith(" "))).toBe(true);
+  });
+
+  test("emits ADR;TYPE=WORK for contacts with a work address", () => {
+    expect(vcard).toContain(
+      "ADR;TYPE=WORK:;;14 Drydock Lane;Port Alder;CS;98470;USA\r\n",
+    );
+    expect(vcard).toContain(
+      "ADR;TYPE=WORK:;Suite 300;100 Harborlight Wharf;Port Alder;CS;98471;USA\r\n",
+    );
   });
 });

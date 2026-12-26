@@ -21,13 +21,7 @@ export interface LicenseCardFields {
 
 const LICENSE_TITLES: Readonly<Record<string, string>> = {
   boating: "BOATER EDUCATION & OPERATING LICENSE",
-  concealed_carry: "CONCEALED CARRY PERMIT",
-  firearm: "FIREARM LICENSE",
   fishing: "RECREATIONAL FISHING LICENSE",
-  hunter_education: "HUNTER EDUCATION CERTIFICATE",
-  hunting: "HUNTING LICENSE",
-  hunting_fishing: "COMBINATION HUNTING & FISHING LICENSE",
-  trapping: "TRAPPING LICENSE",
 };
 
 interface LicensePalette {

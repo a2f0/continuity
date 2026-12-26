@@ -11,8 +11,28 @@ attachments.
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
 `packages/app-domain/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `8`; consumers must reject unsupported versions.
-  Version 8 covers all 25 tearleads document types and adds:
+- `schemaVersion`: currently `9`; consumers must reject unsupported versions.
+  Version 9 adds multi-org showcase and rich container/document metadata:
+  - `organizationName` and `owner` (Maya Reyes's self-contact profile with
+    avatar and multi-photo gallery) on `SeedSpec`;
+  - `photos` multi-photo galleries on `SeedContact` derived from household
+    photos each character appears in;
+  - `id` on notes and files, and `favorite` flags on folders, notes, and files;
+  - `icon` (`theme:<icon-name>` validated against tearleads' icon pack
+    vocabulary), `linkedDocuments` (multi-folder DAG links), and
+    `primaryDocument` (e.g. `Family/Health/Mom` linked to `rosa-reyes` and
+    `rosa-lisinopril` for `ContactContainerView`) on `SeedFolder`;
+  - family identity documents (`characterDocuments`) in read-only `Emergency
+    Binder` (Rosa's and Carlos's passports, Daniel's driver's license);
+  - `attachments` on `SeedNote` and `SeedFolderNote`;
+  - `id`/`parentRef` subtasks, `assigneeContact`, and relative `dueOffsetDays`
+    cells on `todo_list` rows;
+  - `exdates`, `repeatUntil`, and collaborative member `additions` on
+    `SeedCalendar`;
+  - `trash` soft-deleted notes and files for the organization's Trash container;
+  - `externalShares` inbound peer organizations (`Harborlight Studio` owned by
+    Priya Natarajan and `88 Juniper Lane` owned by Rosa Reyes).
+  Version 8 covered all 25 tearleads document types and added:
   - `rows` on `contacts` (`recordType: "postalAddress"` postal address entries);
   - `text` on `files` (used for `json_file` bodies);
   - recursive nested `folders` inside `SeedFolder` (child folders inherit write
@@ -45,8 +65,10 @@ attachments.
   Version 3 dropped version 2's backup `password`.
 - `contacts`: the owner's address book as `firstName`, `lastName`, `birthday`,
   and `nickname` fields, with an `avatar` attachment for the `contact-avatar`
-  slot and `"Home"` (plus `"Work"` for working contacts) `postalAddress` rows.
+  slot, optional `photos` gallery entries derived from household photos, and
+  `"Home"` (plus `"Work"` for working contacts) `postalAddress` rows.
   Each contact's `id` is its canon character ID, stable across versions.
+  `owner` supplies the same shape for Maya Reyes's self-contact.
 - `notes`: the owner's notes.
 - `files`: wallet documents, two Alderforge tools, two Hearthmere appliances,
   Maya's weight and blood pressure trackers, her passcodes, and her personal

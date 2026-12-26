@@ -24,6 +24,7 @@ export function pdfSeedFile(
   const metadata = rendered.get(pdf.id);
   if (!metadata) throw new Error(`Missing rendered PDF metadata: ${pdf.id}`);
   return {
+    id: pdf.id,
     kind: "pdf",
     fields: {
       fileName: pdf.fileName,

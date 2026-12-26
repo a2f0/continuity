@@ -105,6 +105,7 @@ export const household: Household = {
   vehicles: [
     {
       id: "vespera-ridgeway",
+      favorite: true,
       year: "2021",
       make: "Vespera",
       model: "Ridgeway",

@@ -1,3 +1,4 @@
+import { allFolders } from "../derive";
 import type { DeviceFiles } from "../fileTypes";
 import type { World } from "../types";
 import { isOffsetTimestamp } from "./household";
@@ -146,11 +147,24 @@ const RESERVED_TEARLEADS_FILES = new Set([
 ]);
 
 function checkTearleadsOutputNames(world: World): string[] {
-  const { files, household, pdfs, addressBook } = world.device;
+  const { files, household, pdfs, addressBook, owner } = world.device;
   if (!files) return [];
+  const characterDocs = allFolders(world.device.tearleads.folders).flatMap(
+    (folder) =>
+      (folder.characterDocuments ?? []).flatMap((ref) =>
+        ref.kind === "drivers_license"
+          ? [
+              `doc-${ref.character}-drivers-license-front.jpg`,
+              `doc-${ref.character}-drivers-license-back.jpg`,
+            ]
+          : [`doc-${ref.character}-passport.jpg`],
+      ),
+  );
   const existing = new Set<string>([
     ...RESERVED_TEARLEADS_FILES,
+    `avatar-${owner}.png`,
     ...addressBook.map((entry) => `avatar-${entry.character}.png`),
+    ...characterDocs,
     ...household.photos.map((photo) => `household-${photo.id}.jpg`),
     ...household.equipment.flatMap((item) => [
       ...item.photos.map((id) => `household-${id}.jpg`),

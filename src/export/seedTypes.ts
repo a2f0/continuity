@@ -21,17 +21,30 @@ export interface SeedContact {
     readonly nickname?: string;
   };
   readonly avatar?: SeedAttachment;
+  /** Additional gallery photos stored in the repeatable `contact-photos` slot. */
+  readonly photos?: readonly SeedAttachment[];
   /** Contact rows, such as `recordType: "postalAddress"` entries. */
   readonly rows?: readonly Readonly<Record<string, string>>[];
 }
 
+export interface SeedNote {
+  /** Optional stable symbolic ID for multi-folder linking and favorites. */
+  readonly id?: string;
+  readonly text: string;
+  readonly attachments?: readonly SeedAttachment[];
+  readonly favorite?: true;
+}
+
 export interface SeedFile {
+  /** Optional stable symbolic ID for multi-folder linking and primary documents. */
+  readonly id?: string;
   readonly kind: string;
   readonly fields: Readonly<Record<string, string>>;
   readonly attachments: readonly SeedAttachment[];
   readonly rows?: readonly Readonly<Record<string, string>>[];
   /** Plain-text body for text-backed kinds such as `json_file`. */
   readonly text?: string;
+  readonly favorite?: true;
 }
 
 /** An organization group; `members` are contact IDs, who join the roster. */
@@ -49,8 +62,11 @@ export interface SeedNoteAddition {
 
 /** A folder note: the owner writes `text`, then each addition follows. */
 export interface SeedFolderNote {
+  readonly id?: string;
   readonly text: string;
   readonly additions: readonly SeedNoteAddition[];
+  readonly attachments?: readonly SeedAttachment[];
+  readonly favorite?: true;
 }
 
 /** What a group member changes in a folder file under their own account. */
@@ -98,6 +114,14 @@ export interface SeedCalendarEvent {
   readonly notes?: string;
   readonly repeat?: "daily" | "weekdays" | "weekly" | "monthly" | "yearly";
   readonly repeatInterval?: number;
+  readonly exdates?: readonly SeedCalendarDateSpec[];
+  readonly repeatUntil?: SeedCalendarDateSpec;
+}
+
+/** Events a group member adds to a shared calendar under their own account. */
+export interface SeedCalendarAddition {
+  readonly author: string;
+  readonly events: readonly SeedCalendarEvent[];
 }
 
 export interface SeedCalendar {
@@ -114,24 +138,57 @@ export interface SeedCalendar {
     | "slate";
   readonly timeZone: string;
   readonly events: readonly SeedCalendarEvent[];
+  readonly additions?: readonly SeedCalendarAddition[];
 }
 
 /** A folder under the owner's root (or nested under another folder). */
 export interface SeedFolder {
   readonly name: string;
+  readonly icon?: string;
+  readonly favorite?: true;
   readonly grants: readonly SeedFolderGrant[];
   readonly notes: readonly SeedFolderNote[];
   readonly files?: readonly SeedFolderFile[];
   readonly calendars?: readonly SeedCalendar[];
+  readonly linkedDocuments?: readonly string[];
+  readonly primaryDocument?: string;
   readonly folders?: readonly SeedFolder[];
 }
 
+/** Soft-deleted documents placed in the organization's Trash system container. */
+export interface SeedTrash {
+  readonly notes?: readonly SeedNote[];
+  readonly files?: readonly SeedFile[];
+}
+
+/** A folder shared inbound by an external peer organization. */
+export interface SeedExternalShareFolder {
+  readonly name: string;
+  readonly icon?: string;
+  readonly access: "read" | "write";
+  readonly notes: readonly SeedNote[];
+  readonly files?: readonly SeedFile[];
+  readonly calendars?: readonly SeedCalendar[];
+}
+
+/** A peer organization sharing folders inbound with the seeded owner. */
+export interface SeedExternalShare {
+  /** Contact ID of the peer who owns the external organization. */
+  readonly owner: string;
+  readonly organizationName: string;
+  readonly folders: readonly SeedExternalShareFolder[];
+}
+
 export interface SeedSpec {
-  readonly schemaVersion: 8;
+  readonly schemaVersion: 9;
   readonly identitySeedPhrase: string;
+  readonly organizationName?: string;
+  readonly owner?: SeedContact;
   readonly contacts: readonly SeedContact[];
-  readonly notes: readonly { readonly text: string }[];
+  readonly notes: readonly SeedNote[];
   readonly files: readonly SeedFile[];
   readonly groups: readonly SeedGroup[];
   readonly folders: readonly SeedFolder[];
+  readonly trash?: SeedTrash;
+  readonly externalShares?: readonly SeedExternalShare[];
 }

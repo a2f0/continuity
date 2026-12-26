@@ -22,6 +22,7 @@ export function familyPhotoFile(
   const metadata = photos.get(photo.id);
   if (!metadata) throw new Error(`Missing image metadata: ${photo.id}`);
   return {
+    id: photo.id,
     kind: "image",
     fields: {
       fileName: photo.fileName,
@@ -39,7 +40,9 @@ export function familyPhotoFile(
 
 function vehicleFile(vehicle: Vehicle): SeedFile {
   return {
+    id: vehicle.id,
     kind: "vehicle",
+    ...(vehicle.favorite ? { favorite: true as const } : {}),
     fields: {
       year: vehicle.year,
       make: vehicle.make,
@@ -109,6 +112,7 @@ export function householdFiles(
     ...household.equipment.map((item) => {
       const warrantyExpirationDate = equipmentWarrantyExpiration(item);
       return {
+        id: item.id,
         kind: item.kind,
         fields: {
           equipmentType: item.equipmentType,

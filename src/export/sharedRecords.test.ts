@@ -18,6 +18,7 @@ test("a to-do list's items take order keys through the owner's rows, then each m
     ],
   };
   expect(sharedRecordFile(list)).toEqual({
+    id: "porch",
     kind: "todo_list",
     fields: { listName: "Porch railing" },
     attachments: [],
@@ -72,6 +73,7 @@ test("other records keep their rows as written and leave out what they lack", ()
       additions: [],
     }),
   ).toEqual({
+    id: "home",
     kind: "insurance_policy",
     fields: { insurer: "Cedar Hollow Mutual" },
     attachments: [],

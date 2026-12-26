@@ -1,28 +1,12 @@
 import { validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
-import { allFolders, findCharacter, resolveNoteText } from "../derive";
+import { allFolders, findCharacter } from "../derive";
 import type { Device, World } from "../types";
 import { duplicates } from "./identifiers";
+import { checkNoteEntry } from "./v9Features";
 
-export function checkDevice(world: World, device: Device): string[] {
+function checkTearleadsSettings(device: Device): string[] {
   const problems: string[] = [];
-  const ids = new Set(world.characters.map((character) => character.id));
-  if (!ids.has(device.owner)) {
-    return [`device owner ${device.owner} is not a character`];
-  }
-  const owner = findCharacter(world, device.owner);
-  for (const entry of device.addressBook) {
-    if (!ids.has(entry.character) || entry.character === device.owner) {
-      problems.push(
-        `address book entry ${entry.character} is not another character`,
-      );
-    }
-  }
-  problems.push(
-    ...duplicates(device.addressBook.map((entry) => entry.character)).map(
-      (id) => `address book lists ${id} more than once`,
-    ),
-  );
   const phrase = device.tearleads.identitySeedPhrase;
   if (
     phrase.trim().split(/\s+/).length !== 24 ||
@@ -46,6 +30,45 @@ export function checkDevice(world: World, device: Device): string[] {
     ...duplicates(device.tearleads.groups).map(
       (group) => `the tearleads groups list ${group} more than once`,
     ),
+  );
+  if (
+    device.tearleads.organizationName !== undefined &&
+    !device.tearleads.organizationName.trim()
+  ) {
+    problems.push("the tearleads organizationName cannot be blank");
+  }
+  for (const kind of device.tearleads.favoriteWallet ?? []) {
+    if (!device.wallet.includes(kind)) {
+      problems.push(`favoriteWallet lists ${kind}, which is not in the wallet`);
+    }
+  }
+  problems.push(
+    ...duplicates(device.tearleads.favoriteWallet ?? []).map(
+      (kind) => `favoriteWallet lists ${kind} more than once`,
+    ),
+  );
+  return problems;
+}
+
+export function checkDevice(world: World, device: Device): string[] {
+  const problems: string[] = [];
+  const ids = new Set(world.characters.map((character) => character.id));
+  if (!ids.has(device.owner)) {
+    return [`device owner ${device.owner} is not a character`];
+  }
+  const owner = findCharacter(world, device.owner);
+  for (const entry of device.addressBook) {
+    if (!ids.has(entry.character) || entry.character === device.owner) {
+      problems.push(
+        `address book entry ${entry.character} is not another character`,
+      );
+    }
+  }
+  problems.push(
+    ...duplicates(device.addressBook.map((entry) => entry.character)).map(
+      (id) => `address book lists ${id} more than once`,
+    ),
+    ...checkTearleadsSettings(device),
   );
   // tearleads' screenshot run asserts on the first note and on a contact it
   // can find by full name.
@@ -85,15 +108,5 @@ export function checkNotes(world: World): string[] {
     ...allFolders(world.device.tearleads.folders).flatMap(
       (folder) => folder.notes,
     ),
-  ].flatMap((note) => {
-    try {
-      return resolveNoteText(world, note).trim()
-        ? []
-        : [`note ${note.id} is empty`];
-    } catch (error) {
-      return [
-        `note ${note.id}: ${error instanceof Error ? error.message : String(error)}`,
-      ];
-    }
-  });
+  ].flatMap((note) => checkNoteEntry(world, note));
 }

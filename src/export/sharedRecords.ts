@@ -30,10 +30,12 @@ function createRowOrderer(record: PersonalRecord) {
 export function personalRecordFile(record: PersonalRecord): SeedFile {
   const seedRows = createRowOrderer(record);
   return {
+    id: record.id,
     kind: record.kind,
     fields: record.fields,
     attachments: recordSeedAttachments(record),
     ...seedRows(record.rows),
+    ...(record.favorite ? { favorite: true as const } : {}),
   };
 }
 
@@ -51,11 +53,13 @@ export function sharedRecordFile(record: SharedRecord): SeedFolderFile {
     ...seedRows(addition.rows),
   }));
   return {
+    id: record.id,
     kind: record.kind,
     fields: record.fields,
     attachments: recordSeedAttachments(record),
     ...owner,
     ...(additions.length ? { additions } : {}),
+    ...(record.favorite ? { favorite: true as const } : {}),
   };
 }
 
@@ -83,15 +87,20 @@ const LICENSE_TYPE_LABELS: Readonly<Record<string, string>> = {
 /** The title tearleads derives for a structured or file document. */
 export function folderFileTitle({ kind, fields }: SeedFile): string {
   const {
+    cardNumber,
     fileName,
+    fullName,
     insurer,
     issueDate,
+    issuer,
     jurisdiction,
+    licenseId,
     licenseType,
     listName,
     make,
     medicationName,
     model,
+    passportNumber,
     patientName,
     policyType,
     strength,
@@ -100,6 +109,14 @@ export function folderFileTitle({ kind, fields }: SeedFile): string {
     year,
   } = fields;
   switch (kind) {
+    case "drivers_license":
+      return `Driver's License ${licenseId ?? ""}`.trim();
+    case "passport":
+      return `Passport ${passportNumber ?? ""}`.trim();
+    case "birth_certificate":
+      return `Birth Certificate ${fullName ?? ""}`.trim();
+    case "credit_card":
+      return `${issuer ?? ""} ending in ${cardNumber?.replaceAll(/\D/g, "").slice(-4) ?? ""}`.trim();
     case "insurance_policy":
       return [insurer, POLICY_TYPE_LABELS[policyType ?? ""], "Insurance"]
         .filter(Boolean)

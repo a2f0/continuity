@@ -1,5 +1,6 @@
 import { formatMonthDay } from "../../src/canon/dates";
 import type { Note } from "../../src/canon/types";
+import { LAKE_KESTREL_CABIN_ADDRESS } from "./places";
 
 // Maya's notes. A note's title is its first line. Notes that mention canon
 // facts read them from the context, so a birthday change cannot leave a note
@@ -7,6 +8,8 @@ import type { Note } from "../../src/canon/types";
 export const notes: readonly Note[] = [
   {
     id: "design-review",
+    favorite: true,
+    attachments: [{ kind: "generic", id: "harborlight-brand-mark" }],
     text: [
       "Design review: onboarding refresh",
       "Priya wants the empty states reworked before Thursday.",
@@ -77,7 +80,7 @@ export const notes: readonly Note[] = [
         "- Last 1.8 miles are packed gravel; keep speed under 20 mph after rain.",
         "",
         "## 2. Cabin Arrival & Utilities",
-        "- Address: 42 Cedar Point Road, Lake Kestrel, CS 98490.",
+        `- Address: ${LAKE_KESTREL_CABIN_ADDRESS}`,
         "- Side-porch lockbox holds two keys; spare key stays inside by the woodstove.",
         "- Main water shutoff is under the utility bench beside the hot water heater.",
         "- Woodstove draft stays half-open until the cedar kindling catches cleanly.",

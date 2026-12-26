@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Character, World } from "../canon/types";
+import type { Character, PostalAddress, World } from "../canon/types";
 import { addressBook } from "./addressBook";
 
 // The address book as vCard 3.0 (RFC 2426), the version Apple Contacts and
@@ -43,6 +43,20 @@ function stableUid(character: Character): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
+function formatAddress(type: "HOME" | "WORK", address: PostalAddress): string {
+  return `ADR;TYPE=${type}:${[
+    "",
+    address.unit ?? "",
+    address.street,
+    address.city,
+    address.region,
+    address.postalCode,
+    address.country,
+  ]
+    .map(escapeText)
+    .join(";")}`;
+}
+
 function card(
   character: Character,
   firstName: string,
@@ -67,7 +81,10 @@ function card(
       (email) =>
         `EMAIL;TYPE=INTERNET;TYPE=${email.label === "work" ? "WORK" : "HOME"}:${email.address}`,
     ),
-    `ADR;TYPE=HOME:${["", address.unit ?? "", address.street, address.city, address.region, address.postalCode, address.country].map(escapeText).join(";")}`,
+    formatAddress("HOME", address),
+    ...(occupation?.workAddress
+      ? [formatAddress("WORK", occupation.workAddress)]
+      : []),
     ...(occupation
       ? [
           `ORG:${[occupation.organization, occupation.department ?? ""].map(escapeText).join(";")}`,

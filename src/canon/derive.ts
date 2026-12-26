@@ -2,6 +2,7 @@ import { addDays, addYears, ageOn, birthdayIn, yearOf } from "./dates";
 import type { Equipment } from "./householdTypes";
 import type {
   Character,
+  CharacterDocumentRef,
   CreditCard,
   DriversLicense,
   IsoDate,
@@ -12,10 +13,20 @@ import type {
   PersonalRecord,
   SharedFolder,
   SharedRecord,
+  WalletDocument,
   World,
 } from "./types";
 
 // Facts computed from canon rather than stored in it.
+
+/** Stable kebab-case seed ID for a character's rendered wallet/identity document. */
+export function characterDocumentId(
+  ref:
+    | CharacterDocumentRef
+    | { readonly character: string; readonly kind: WalletDocument },
+): string {
+  return `${ref.character}-${ref.kind.replaceAll("_", "-")}`;
+}
 
 /** Flatten a tree of folders depth-first, parent before children. */
 export function allFolders(

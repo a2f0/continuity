@@ -309,6 +309,7 @@ BDAY:1961-10-18
 TEL;TYPE=CELL:(360) 555-0121
 EMAIL;TYPE=INTERNET;TYPE=HOME:carlos.reyes@inbox.example
 ADR;TYPE=HOME:;;88 Juniper Lane;Cedar Hollow;CS;98432;USA
+ADR;TYPE=WORK:;;14 Drydock Lane;Port Alder;CS;98470;USA
 ORG:Port Alder Boatyard;
 TITLE:Marine Electrician
 CATEGORIES:Family
@@ -629,6 +630,7 @@ TEL;TYPE=WORK:(360) 555-0110
 EMAIL;TYPE=INTERNET;TYPE=HOME:daniel.okafor@inbox.example
 EMAIL;TYPE=INTERNET;TYPE=WORK:dokafor@portalderschools.example
 ADR;TYPE=HOME:;Apt 3B;1427 Alder Crest Ave;Port Alder;CS;98471;USA
+ADR;TYPE=WORK:;;910 Alder Way;Port Alder;CS;98471;USA
 ORG:Port Alder High School;Science
 TITLE:Chemistry Teacher
 CATEGORIES:Family
@@ -928,6 +930,7 @@ BDAY:1996-06-02
 TEL;TYPE=CELL:(360) 555-0163
 EMAIL;TYPE=INTERNET;TYPE=HOME:theo.reyes@inbox.example
 ADR;TYPE=HOME:;Unit 7;512 Wharf Street;Port Alder;CS;98470;USA
+ADR;TYPE=WORK:;;308 Waterfront Promenade;Port Alder;CS;98470;USA
 ORG:Saltgrass Kitchen;
 TITLE:Sous Chef
 CATEGORIES:Family
@@ -1209,6 +1212,7 @@ TEL;TYPE=WORK:(360) 555-0101
 EMAIL;TYPE=INTERNET;TYPE=WORK:priya@harborlight.example
 EMAIL;TYPE=INTERNET;TYPE=HOME:priya.natarajan@inbox.example
 ADR;TYPE=HOME:;;2210 Bayview Terrace;Port Alder;CS;98473;USA
+ADR;TYPE=WORK:;Suite 300;100 Harborlight Wharf;Port Alder;CS;98471;USA
 ORG:Harborlight Studio;Design
 TITLE:Design Director
 CATEGORIES:Work
@@ -1445,6 +1449,7 @@ TEL;TYPE=CELL:(360) 555-0131
 TEL;TYPE=WORK:(360) 555-0132
 EMAIL;TYPE=INTERNET;TYPE=WORK:sam@whitfieldwoodworks.example
 ADR;TYPE=HOME:;;47 Mill Road;Fernwood;CS;98455;USA
+ADR;TYPE=WORK:;Barn Shop;47 Mill Road;Fernwood;CS;98455;USA
 ORG:Whitfield Woodworks;
 TITLE:Owner
 CATEGORIES:Friends
@@ -1759,6 +1764,7 @@ TEL;TYPE=WORK:(360) 555-0150
 EMAIL;TYPE=INTERNET;TYPE=HOME:hana.kobayashi@inbox.example
 EMAIL;TYPE=INTERNET;TYPE=WORK:hkobayashi@aldercreekvet.example
 ADR;TYPE=HOME:;Apt 3A;1427 Alder Crest Ave;Port Alder;CS;98471;USA
+ADR;TYPE=WORK:;;415 Creekside Blvd;Port Alder;CS;98471;USA
 ORG:Alder Creek Animal Hospital;
 TITLE:Veterinarian
 CATEGORIES:Neighbors
@@ -2039,6 +2045,7 @@ TEL;TYPE=CELL:(360) 555-0198
 EMAIL;TYPE=INTERNET;TYPE=HOME:marcus.bell@inbox.example
 EMAIL;TYPE=INTERNET;TYPE=WORK:mbell@tidewater.example
 ADR;TYPE=HOME:;;3305 Cormorant Way;Port Alder;CS;98472;USA
+ADR;TYPE=WORK:;Suite 210;240 Maritime Way;Port Alder;CS;98470;USA
 ORG:Tidewater Systems;
 TITLE:Software Engineer
 CATEGORIES:Friends
