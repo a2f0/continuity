@@ -122,8 +122,56 @@
   ],
   "weight": {
     "title": "Maya's Weight",
-    "rowCount": 6,
+    "rowCount": 16,
     "rows": [
+      {
+        "measuredAt": "2026-08-03T07:30:00-07:00",
+        "weight": "62.4",
+        "unit": "kg",
+        "notes": "After summer trip"
+      },
+      {
+        "measuredAt": "2026-08-07T07:30:00-07:00",
+        "weight": "62.3",
+        "unit": "kg",
+        "notes": "Before breakfast"
+      },
+      {
+        "measuredAt": "2026-08-11T07:25:00-07:00",
+        "weight": "62.1",
+        "unit": "kg",
+        "notes": "Morning weigh-in"
+      },
+      {
+        "measuredAt": "2026-08-15T07:35:00-07:00",
+        "weight": "62.2",
+        "unit": "kg",
+        "notes": "Before the Saturday ride"
+      },
+      {
+        "measuredAt": "2026-08-19T07:30:00-07:00",
+        "weight": "61.9",
+        "unit": "kg",
+        "notes": "Morning weigh-in"
+      },
+      {
+        "measuredAt": "2026-08-23T07:30:00-07:00",
+        "weight": "61.8",
+        "unit": "kg",
+        "notes": "Before breakfast"
+      },
+      {
+        "measuredAt": "2026-08-27T07:25:00-07:00",
+        "weight": "61.7",
+        "unit": "kg",
+        "notes": "Morning weigh-in"
+      },
+      {
+        "measuredAt": "2026-08-30T07:30:00-07:00",
+        "weight": "61.6",
+        "unit": "kg",
+        "notes": "After waterfront run"
+      },
       {
         "measuredAt": "2026-09-03T07:30:00-07:00",
         "weight": "61.4",
@@ -143,6 +191,12 @@
         "notes": "Before the Saturday ride"
       },
       {
+        "measuredAt": "2026-09-15T07:25:00-07:00",
+        "weight": "61.2",
+        "unit": "kg",
+        "notes": "Morning weigh-in"
+      },
+      {
         "measuredAt": "2026-09-18T07:30:00-07:00",
         "weight": "61.1",
         "unit": "kg",
@@ -155,6 +209,12 @@
         "notes": "Before breakfast"
       },
       {
+        "measuredAt": "2026-09-26T07:30:00-07:00",
+        "weight": "61.1",
+        "unit": "kg",
+        "notes": "Before waterfront walk"
+      },
+      {
         "measuredAt": "2026-09-30T07:30:00-07:00",
         "weight": "61",
         "unit": "kg",
@@ -164,8 +224,64 @@
   },
   "bloodPressure": {
     "title": "Maya's Blood Pressure",
-    "rowCount": 6,
+    "rowCount": 16,
     "rows": [
+      {
+        "measuredAt": "2026-08-03T08:00:00-07:00",
+        "systolic": "122",
+        "diastolic": "79",
+        "pulse": "71",
+        "notes": "Seated, left arm"
+      },
+      {
+        "measuredAt": "2026-08-07T08:00:00-07:00",
+        "systolic": "121",
+        "diastolic": "78",
+        "pulse": "70",
+        "notes": "Before breakfast"
+      },
+      {
+        "measuredAt": "2026-08-11T08:00:00-07:00",
+        "systolic": "120",
+        "diastolic": "78",
+        "pulse": "69",
+        "notes": "Seated, left arm"
+      },
+      {
+        "measuredAt": "2026-08-15T07:55:00-07:00",
+        "systolic": "119",
+        "diastolic": "77",
+        "pulse": "68",
+        "notes": "Before group ride"
+      },
+      {
+        "measuredAt": "2026-08-19T08:00:00-07:00",
+        "systolic": "121",
+        "diastolic": "77",
+        "pulse": "70",
+        "notes": "After five minutes resting"
+      },
+      {
+        "measuredAt": "2026-08-23T08:00:00-07:00",
+        "systolic": "119",
+        "diastolic": "76",
+        "pulse": "68",
+        "notes": "Before breakfast"
+      },
+      {
+        "measuredAt": "2026-08-27T08:05:00-07:00",
+        "systolic": "118",
+        "diastolic": "76",
+        "pulse": "67",
+        "notes": "Seated, left arm"
+      },
+      {
+        "measuredAt": "2026-08-30T08:00:00-07:00",
+        "systolic": "120",
+        "diastolic": "77",
+        "pulse": "69",
+        "notes": "Sunday morning"
+      },
       {
         "measuredAt": "2026-09-03T08:00:00-07:00",
         "systolic": "118",
@@ -188,6 +304,13 @@
         "notes": "Seated, left arm"
       },
       {
+        "measuredAt": "2026-09-15T08:00:00-07:00",
+        "systolic": "118",
+        "diastolic": "76",
+        "pulse": "67",
+        "notes": "Morning, before commute"
+      },
+      {
         "measuredAt": "2026-09-18T08:00:00-07:00",
         "systolic": "119",
         "diastolic": "77",
@@ -200,6 +323,13 @@
         "diastolic": "74",
         "pulse": "65",
         "notes": "Before breakfast"
+      },
+      {
+        "measuredAt": "2026-09-26T08:05:00-07:00",
+        "systolic": "117",
+        "diastolic": "75",
+        "pulse": "66",
+        "notes": "Before waterfront walk"
       },
       {
         "measuredAt": "2026-09-30T08:00:00-07:00",
@@ -218,6 +348,25 @@
         "Carlos Reyes",
         "Daniel Okafor",
         "Theo Reyes"
+      ]
+    },
+    {
+      "name": "Work",
+      "members": [
+        "Priya Natarajan"
+      ]
+    },
+    {
+      "name": "Friends",
+      "members": [
+        "Sam Whitfield",
+        "Marcus Bell"
+      ]
+    },
+    {
+      "name": "Neighbors",
+      "members": [
+        "Hana Kobayashi"
       ]
     }
   ],
@@ -296,6 +445,37 @@
         "tags": "work, sso"
       },
       "attributeCount": 2
+    },
+    {
+      "title": "88 Juniper Lane Wi-Fi",
+      "fields": {
+        "title": "88 Juniper Lane Wi-Fi",
+        "username": "JuniperLane-5G",
+        "password": "cedar-porch-flan-88",
+        "notes": "Router sits on the bookshelf in Mom and Dad's living room.",
+        "tags": "family, network"
+      },
+      "attributeCount": 0
+    },
+    {
+      "title": "Alder Crest spare key lockbox",
+      "fields": {
+        "title": "Alder Crest spare key lockbox",
+        "password": "4829",
+        "notes": "Mounted under the courtyard bike rack; for Hana and family.",
+        "tags": "home, pet"
+      },
+      "attributeCount": 0
+    },
+    {
+      "title": "Fireproof binder lockbox",
+      "fields": {
+        "title": "Fireproof binder lockbox",
+        "password": "61-04-28",
+        "notes": "Top shelf of hall closet; holds backup paper copies.",
+        "tags": "emergency"
+      },
+      "attributeCount": 0
     }
   ],
   "pdfs": [
@@ -367,7 +547,9 @@
             "policyType": "home",
             "insurer": "Cedar Hollow Mutual",
             "planName": "Cascade Homeowner Plus",
-            "insured": "88 Juniper Lane, Cedar Hollow"
+            "insured": "88 Juniper Lane, Cedar Hollow",
+            "agentName": "Nadia Kowalski",
+            "agentPhone": "(360) 555-0172"
           },
           "additions": [
             {
@@ -402,11 +584,18 @@
           },
           "rows": [
             {
+              "measuredAt": "2026-08-18T10:15:00-07:00",
+              "systolic": "142",
+              "diastolic": "88",
+              "pulse": "76",
+              "notes": "Initial clinic checkup"
+            },
+            {
               "measuredAt": "2026-09-08T10:15:00-07:00",
               "systolic": "138",
               "diastolic": "86",
               "pulse": "74",
-              "notes": "Clinic checkup"
+              "notes": "Follow-up checkup"
             }
           ],
           "additions": [
@@ -414,11 +603,46 @@
               "author": "Carlos Reyes",
               "rows": [
                 {
+                  "measuredAt": "2026-08-22T07:15:00-07:00",
+                  "systolic": "140",
+                  "diastolic": "87",
+                  "pulse": "75",
+                  "notes": "Before coffee"
+                },
+                {
+                  "measuredAt": "2026-08-26T07:10:00-07:00",
+                  "systolic": "139",
+                  "diastolic": "86",
+                  "pulse": "74",
+                  "notes": "After morning walk"
+                },
+                {
+                  "measuredAt": "2026-08-30T07:20:00-07:00",
+                  "systolic": "137",
+                  "diastolic": "85",
+                  "pulse": "73",
+                  "notes": "Before coffee"
+                },
+                {
+                  "measuredAt": "2026-09-04T07:15:00-07:00",
+                  "systolic": "136",
+                  "diastolic": "85",
+                  "pulse": "73",
+                  "notes": "Morning reading"
+                },
+                {
                   "measuredAt": "2026-09-12T07:10:00-07:00",
                   "systolic": "134",
                   "diastolic": "84",
                   "pulse": "72",
                   "notes": "Before coffee"
+                },
+                {
+                  "measuredAt": "2026-09-15T07:20:00-07:00",
+                  "systolic": "133",
+                  "diastolic": "83",
+                  "pulse": "71",
+                  "notes": "Before heading to boatyard"
                 },
                 {
                   "measuredAt": "2026-09-19T07:05:00-07:00",
@@ -433,6 +657,27 @@
               "author": "Rosa Reyes",
               "rows": [
                 {
+                  "measuredAt": "2026-09-02T20:15:00-07:00",
+                  "systolic": "135",
+                  "diastolic": "84",
+                  "pulse": "72",
+                  "notes": "Evening, after dinner"
+                },
+                {
+                  "measuredAt": "2026-09-10T20:20:00-07:00",
+                  "systolic": "133",
+                  "diastolic": "83",
+                  "pulse": "71",
+                  "notes": "Evening, seated five minutes"
+                },
+                {
+                  "measuredAt": "2026-09-21T20:10:00-07:00",
+                  "systolic": "130",
+                  "diastolic": "81",
+                  "pulse": "69",
+                  "notes": "Quiet evening reading"
+                },
+                {
                   "measuredAt": "2026-09-24T20:30:00-07:00",
                   "systolic": "129",
                   "diastolic": "81",
@@ -444,6 +689,13 @@
             {
               "author": "Carlos Reyes",
               "rows": [
+                {
+                  "measuredAt": "2026-09-27T07:10:00-07:00",
+                  "systolic": "128",
+                  "diastolic": "80",
+                  "pulse": "68",
+                  "notes": "Sunday morning"
+                },
                 {
                   "measuredAt": "2026-09-29T07:15:00-07:00",
                   "systolic": "127",
@@ -553,6 +805,11 @@
           ]
         },
         {
+          "kind": "passcode",
+          "title": "88 Juniper Lane Wi-Fi",
+          "imageCount": 0
+        },
+        {
           "kind": "pdf",
           "title": "88 Juniper Lane Mortgage Statement - Sep 2026.pdf",
           "imageCount": 1
@@ -576,7 +833,8 @@
             "Lake Kestrel cabin weekend",
             "Harborlight design showcase",
             "Family game night",
-            "Monthly family dinner planning"
+            "Monthly family dinner planning",
+            "Maya & Daniel's anniversary"
           ]
         }
       ],
@@ -665,7 +923,12 @@
           "folders": [
             {
               "name": "Lake Kestrel",
-              "grants": [],
+              "grants": [
+                {
+                  "group": "Friends",
+                  "access": "read"
+                }
+              ],
               "notes": [
                 {
                   "title": "Lake Kestrel cabin directions",
@@ -759,6 +1022,7 @@
           "color": "blue",
           "timeZone": "America/Los_Angeles",
           "eventTitles": [
+            "Daily design sync",
             "Design standup",
             "1:1 with Priya",
             "Design systems office hours",
@@ -790,6 +1054,130 @@
               "imageCount": 0
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Pepper",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "write"
+        },
+        {
+          "group": "Neighbors",
+          "access": "read"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Pepper care guide",
+          "text": "Pepper care guide\n- Meals: 1 cup kibble at 7:30 AM and 5:30 PM (bin inside pantry)\n- Vet: Dr. Hana Kobayashi, Alder Creek Animal Hospital ((360) 555-0150)\n- Daniel: harness and reflective leash hang by the front door; towels under the sink for rainy walks",
+          "authors": [
+            "Daniel Okafor"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "kind": "passcode",
+          "title": "Alder Crest spare key lockbox",
+          "imageCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Emergency Binder",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "read"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Household emergency contacts & shutoffs",
+          "text": "Household emergency contacts & shutoffs\n- Apartment water shutoff: utility closet behind washer (1427 Alder Crest Ave, Apt 3B)\n- Parents' home (88 Juniper Lane): main water valve in workshop north corner\n- Out-of-area rally point: Port Alder Community Center on Bayfront Way\n- Pet backup contact: Hana Kobayashi ((360) 555-0154)",
+          "authors": []
+        }
+      ],
+      "files": [
+        {
+          "kind": "passcode",
+          "title": "Fireproof binder lockbox",
+          "imageCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Harborlight Shared",
+      "grants": [
+        {
+          "group": "Work",
+          "access": "write"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Onboarding refresh critique notes",
+          "text": "Onboarding refresh critique notes\n- Maya: simplified Explorer and Calendar empty-state illustrations ready for review\n- Priya: copy reads clean; let's freeze tokens Thursday afternoon for engineering handoff",
+          "authors": [
+            "Priya Natarajan"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "kind": "todo_list",
+          "title": "Q4 onboarding launch",
+          "imageCount": 0,
+          "fields": {
+            "listName": "Q4 onboarding launch",
+            "description": "Shared Harborlight Studio milestone checklist"
+          },
+          "rows": [
+            {
+              "text": "Finalize empty-state vector assets",
+              "priority": "high",
+              "completedAt": "2026-09-29T15:30:00-07:00",
+              "order": "1"
+            },
+            {
+              "text": "Publish updated design tokens package",
+              "priority": "high",
+              "dueDate": "2026-10-08",
+              "order": "2"
+            }
+          ],
+          "additions": [
+            {
+              "author": "Priya Natarajan",
+              "rows": [
+                {
+                  "text": "Sign off accessibility contrast audit",
+                  "priority": "high",
+                  "completedAt": "2026-09-30T11:15:00-07:00",
+                  "order": "3"
+                },
+                {
+                  "text": "Schedule engineering handoff walkthrough",
+                  "priority": "medium",
+                  "dueDate": "2026-10-09",
+                  "order": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "generic_file",
+          "title": "Harborlight Release Notes.md",
+          "imageCount": 1
+        },
+        {
+          "kind": "generic_file",
+          "title": "harborlight-brand-mark.svg",
+          "imageCount": 1
         }
       ]
     }
@@ -882,10 +1270,10 @@
         "insurer": "Cedar Hollow Mutual",
         "planName": "Cascade Homeowner Plus",
         "insured": "88 Juniper Lane, Cedar Hollow",
-        "policyNumber": "CHM-HO-2291-0457",
-        "policyholder": "Rosa and Carlos Reyes",
         "agentName": "Lena Whitlock",
         "agentPhone": "(360) 555-0164",
+        "policyNumber": "CHM-HO-2291-0457",
+        "policyholder": "Rosa and Carlos Reyes",
         "effectiveDate": "2026-07-01",
         "expirationDate": "2027-06-30"
       }
@@ -1070,6 +1458,19 @@
         "listName": "Onboarding refresh",
         "description": "Q4 empty-state and offline UX tasks for Priya"
       }
+    },
+    {
+      "kind": "todo_list",
+      "title": "Q4 onboarding launch",
+      "imageCount": 0,
+      "rowCount": 4,
+      "folderPath": [
+        "Harborlight Shared"
+      ],
+      "fields": {
+        "listName": "Q4 onboarding launch",
+        "description": "Shared Harborlight Studio milestone checklist"
+      }
     }
   ],
   "envFiles": [
@@ -1112,6 +1513,18 @@
         "sourceLastModified": "1790611200000",
         "byteLength": "96044",
         "durationMs": "3000"
+      }
+    },
+    {
+      "kind": "audio",
+      "title": "Cedar Hollow Porch Chime.wav",
+      "imageCount": 1,
+      "fields": {
+        "fileName": "Cedar Hollow Porch Chime.wav",
+        "mimeType": "audio/wav",
+        "sourceLastModified": "1790556300000",
+        "byteLength": "115244",
+        "durationMs": "3600"
       }
     }
   ],
@@ -1161,6 +1574,34 @@
         "mimeType": "text/csv",
         "sourceLastModified": "1790640900000",
         "byteLength": "282"
+      }
+    },
+    {
+      "kind": "generic_file",
+      "title": "Harborlight Release Notes.md",
+      "imageCount": 1,
+      "folderPath": [
+        "Harborlight Shared"
+      ],
+      "fields": {
+        "fileName": "Harborlight Release Notes.md",
+        "mimeType": "text/markdown",
+        "sourceLastModified": "1790811600000",
+        "byteLength": "336"
+      }
+    },
+    {
+      "kind": "generic_file",
+      "title": "harborlight-brand-mark.svg",
+      "imageCount": 1,
+      "folderPath": [
+        "Harborlight Shared"
+      ],
+      "fields": {
+        "fileName": "harborlight-brand-mark.svg",
+        "mimeType": "image/svg+xml",
+        "sourceLastModified": "1790706000000",
+        "byteLength": "335"
       }
     }
   ],

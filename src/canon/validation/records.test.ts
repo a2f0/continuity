@@ -15,7 +15,11 @@ function withRecords(
     ...world,
     device: {
       ...world.device,
-      notes: world.device.notes.filter((note) => note.id !== "sunday-dinner"),
+      notes: world.device.notes.filter(
+        (note) =>
+          note.id !== "sunday-dinner" &&
+          note.id !== "cascadia-coast-trip-guide",
+      ),
       pdfs: [],
       records: [],
       household: { ...world.device.household, vehicles: [] },
@@ -69,8 +73,13 @@ test("the canon's shared records are valid, with several authors each", () => {
     "insurance_policy",
     "license",
     "todo_list",
+    "todo_list",
   ]);
-  for (const record of records.filter((item) => item.kind !== "license")) {
+  for (const record of records.filter(
+    (item) =>
+      item.id !== "daniel-teaching-credential" &&
+      item.id !== "q4-launch-checklist",
+  )) {
     const authors = new Set(record.additions.map(({ author }) => author));
     expect(authors.size).toBeGreaterThanOrEqual(2);
   }

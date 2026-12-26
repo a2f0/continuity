@@ -22,6 +22,7 @@ test("household seed supplies photos, two makes, equipment dates, vehicle, and d
     title: "2021 Vespera Ridgeway",
     imageCount: 1,
     hasRegistrationPdf: true,
+    hasTitlePdf: true,
     serviceCount: 4,
   });
   expect(expected.tools[0]).toMatchObject({
@@ -54,9 +55,9 @@ test("household seed supplies photos, two makes, equipment dates, vehicle, and d
     expect(Number(byteLength)).toBeGreaterThan(0);
   }
   for (const tracker of [expected.weight, expected.bloodPressure]) {
-    expect(tracker.rowCount).toBe(6);
+    expect(tracker.rowCount).toBe(16);
     expect(new Set(tracker.rows.map(({ measuredAt }) => measuredAt)).size).toBe(
-      6,
+      16,
     );
   }
   expect(expected.weight.rows.every(({ unit }) => unit === "kg")).toBe(true);

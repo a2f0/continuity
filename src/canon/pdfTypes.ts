@@ -172,7 +172,6 @@ export interface InsuranceDeclarationsPdf extends SeededPdfBase {
   readonly annualPremiumCents: number;
   readonly deductibleCents: number;
   readonly coverages: readonly InsuranceCoverageItem[];
-  readonly mortgagee?: string;
 }
 
 export interface PharmacyPrescriptionPdf extends SeededPdfBase {

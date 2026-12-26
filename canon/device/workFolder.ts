@@ -16,6 +16,20 @@ export const workFolder: SharedFolder = {
       timeZone: "America/Los_Angeles",
       events: [
         {
+          title: "Daily design sync",
+          start: {
+            kind: "firstWeekdayOfMonth",
+            weekday: 1,
+            monthOffset: -1,
+          },
+          allDay: false,
+          startTime: "09:15",
+          endTime: "09:30",
+          location: "Harborlight Studio",
+          notes: "Quick morning unblock on onboarding refresh",
+          repeat: "weekdays",
+        },
+        {
           title: "Design standup",
           start: {
             kind: "firstWeekdayOfMonth",

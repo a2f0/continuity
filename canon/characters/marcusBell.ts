@@ -34,6 +34,14 @@ export const marcusBell: Character = {
   occupation: {
     title: "Software Engineer",
     organization: "Tidewater Systems",
+    workAddress: {
+      street: "240 Maritime Way",
+      unit: "Suite 210",
+      city: "Port Alder",
+      region: "CS",
+      postalCode: "98470",
+      country: "USA",
+    },
   },
   bio: "Marcus moved from Atlanta to Port Alder in 2023 for an engineering job at Tidewater Systems and swapped his Georgia license for a Cascadia one that August. He met Maya Reyes on a Saturday group ride, now leads it, and keeps telling everyone to go tubeless.",
   signature: { font: "herr-von-muellerhoff" },

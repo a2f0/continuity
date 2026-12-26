@@ -35,7 +35,17 @@ export const theoReyes: Character = {
   },
   phones: [{ label: "mobile", number: "(360) 555-0163" }],
   emails: [{ label: "personal", address: "theo.reyes@inbox.example" }],
-  occupation: { title: "Sous Chef", organization: "Saltgrass Kitchen" },
+  occupation: {
+    title: "Sous Chef",
+    organization: "Saltgrass Kitchen",
+    workAddress: {
+      street: "308 Waterfront Promenade",
+      city: "Port Alder",
+      region: "CS",
+      postalCode: "98470",
+      country: "USA",
+    },
+  },
   bio: "Theo was two when the family left Aurelia and remembers none of it, which Rosa finds unbearable. He goes by Theo everywhere except on documents, cooks at Saltgrass Kitchen on the Port Alder waterfront, and makes the arroz con pollo at Sunday dinner. His sister Maya still introduces him as her baby brother.",
   signature: { font: "homemade-apple", text: "Theo Reyes" },
   relationships: [

@@ -46,6 +46,7 @@ export function checkContactDetails(
 ): string[] {
   const { id } = character;
   const regions = new Set(world.jurisdictions.map((item) => item.code));
+  const workAddress = character.occupation?.workAddress;
   return [
     ...character.phones
       .filter((phone) => !PHONE_PATTERN.test(phone.number))
@@ -64,6 +65,11 @@ export function checkContactDetails(
       : [
           `${id}: address region ${character.address.region} is not a known jurisdiction`,
         ]),
+    ...(workAddress && !regions.has(workAddress.region)
+      ? [
+          `${id}: workAddress region ${workAddress.region} is not a known jurisdiction`,
+        ]
+      : []),
   ];
 }
 

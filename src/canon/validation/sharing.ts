@@ -275,7 +275,12 @@ function checkPasscode(passcode: Passcode, asOf: string): string[] {
 }
 
 export function checkPasscodes(world: World): string[] {
-  const { passcodes } = world.device;
+  const passcodes = [
+    ...world.device.passcodes,
+    ...allFolders(world.device.tearleads.folders).flatMap(
+      (folder) => folder.passcodes ?? [],
+    ),
+  ];
   return [
     ...passcodes.flatMap((passcode) => checkPasscode(passcode, world.asOf)),
     // tearleads' screenshot run finds each passcode by its title.

@@ -168,7 +168,7 @@ export function medicationLabelCard(fields: MedicationLabelFields): CardArt {
   const contactLine = [fields.pharmacyAddress, fields.pharmacyPhone]
     .filter(Boolean)
     .join(" · ");
-  const filledDate = fields.filledDate ?? fields.startDate ?? "";
+  const filledDate = fields.filledDate ?? "";
   const statusNote = fields.refillsRemaining
     ? `REFILLS: ${upper(fields.refillsRemaining)}`
     : fields.endDate

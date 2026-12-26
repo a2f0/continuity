@@ -26,9 +26,9 @@ function copyMediaFixture(): string {
 describe("buildDeviceFiles", () => {
   test("builds verified audio, video, and generic files from canon", () => {
     const built = buildDeviceFiles(world);
-    expect(built.audio.size).toBe(1);
+    expect(built.audio.size).toBe(2);
     expect(built.videos.size).toBe(1);
-    expect(built.generic.size).toBe(2);
+    expect(built.generic.size).toBe(4);
     const clip = built.videos.get("waterfront-walk-clip");
     expect(clip).toMatchObject({
       width: 720,

@@ -15,8 +15,8 @@ export const device: Device = {
     // tearleads' screenshot run signs in with this phrase from the seed.
     identitySeedPhrase:
       "furnace very nurse royal tourist connect just slim furnace very nurse royal tourist connect just slim furnace very nurse royal tourist connect just spring",
-    // Maya's parents, husband, and brother share a Family group.
-    groups: ["Family"],
+    // Maya's address-book groups: Family, Work, Friends, and Neighbors.
+    groups: ["Family", "Work", "Friends", "Neighbors"],
     folders,
   },
   addressBook: [

@@ -11,6 +11,7 @@ import { workFolder } from "./workFolder";
 const records: readonly SharedRecord[] = [
   {
     // The policy on Mom and Dad's house, filled in by whoever had the paper.
+    // Maya initially enters her own agent before Carlos corrects it to Lena.
     id: "juniper-lane-home-insurance",
     kind: "insurance_policy",
     fields: {
@@ -18,6 +19,8 @@ const records: readonly SharedRecord[] = [
       insurer: "Cedar Hollow Mutual",
       planName: "Cascade Homeowner Plus",
       insured: "88 Juniper Lane, Cedar Hollow",
+      agentName: "Nadia Kowalski",
+      agentPhone: "(360) 555-0172",
     },
     attachments: {
       pdfs: ["juniper-lane-home-declarations-2026"],
@@ -53,11 +56,18 @@ const records: readonly SharedRecord[] = [
     fields: { trackerName: "Dad's Blood Pressure" },
     rows: [
       {
+        measuredAt: "2026-08-18T10:15:00-07:00",
+        systolic: "142",
+        diastolic: "88",
+        pulse: "76",
+        notes: "Initial clinic checkup",
+      },
+      {
         measuredAt: "2026-09-08T10:15:00-07:00",
         systolic: "138",
         diastolic: "86",
         pulse: "74",
-        notes: "Clinic checkup",
+        notes: "Follow-up checkup",
       },
     ],
     additions: [
@@ -65,11 +75,46 @@ const records: readonly SharedRecord[] = [
         author: "carlos-reyes",
         rows: [
           {
+            measuredAt: "2026-08-22T07:15:00-07:00",
+            systolic: "140",
+            diastolic: "87",
+            pulse: "75",
+            notes: "Before coffee",
+          },
+          {
+            measuredAt: "2026-08-26T07:10:00-07:00",
+            systolic: "139",
+            diastolic: "86",
+            pulse: "74",
+            notes: "After morning walk",
+          },
+          {
+            measuredAt: "2026-08-30T07:20:00-07:00",
+            systolic: "137",
+            diastolic: "85",
+            pulse: "73",
+            notes: "Before coffee",
+          },
+          {
+            measuredAt: "2026-09-04T07:15:00-07:00",
+            systolic: "136",
+            diastolic: "85",
+            pulse: "73",
+            notes: "Morning reading",
+          },
+          {
             measuredAt: "2026-09-12T07:10:00-07:00",
             systolic: "134",
             diastolic: "84",
             pulse: "72",
             notes: "Before coffee",
+          },
+          {
+            measuredAt: "2026-09-15T07:20:00-07:00",
+            systolic: "133",
+            diastolic: "83",
+            pulse: "71",
+            notes: "Before heading to boatyard",
           },
           {
             measuredAt: "2026-09-19T07:05:00-07:00",
@@ -84,6 +129,27 @@ const records: readonly SharedRecord[] = [
         author: "rosa-reyes",
         rows: [
           {
+            measuredAt: "2026-09-02T20:15:00-07:00",
+            systolic: "135",
+            diastolic: "84",
+            pulse: "72",
+            notes: "Evening, after dinner",
+          },
+          {
+            measuredAt: "2026-09-10T20:20:00-07:00",
+            systolic: "133",
+            diastolic: "83",
+            pulse: "71",
+            notes: "Evening, seated five minutes",
+          },
+          {
+            measuredAt: "2026-09-21T20:10:00-07:00",
+            systolic: "130",
+            diastolic: "81",
+            pulse: "69",
+            notes: "Quiet evening reading",
+          },
+          {
             measuredAt: "2026-09-24T20:30:00-07:00",
             systolic: "129",
             diastolic: "81",
@@ -95,6 +161,13 @@ const records: readonly SharedRecord[] = [
       {
         author: "carlos-reyes",
         rows: [
+          {
+            measuredAt: "2026-09-27T07:10:00-07:00",
+            systolic: "128",
+            diastolic: "80",
+            pulse: "68",
+            notes: "Sunday morning",
+          },
           {
             measuredAt: "2026-09-29T07:15:00-07:00",
             systolic: "127",
@@ -231,6 +304,16 @@ export const folders: readonly SharedFolder[] = [
       },
     ],
     records,
+    passcodes: [
+      {
+        id: "juniper-lane-wifi",
+        title: "88 Juniper Lane Wi-Fi",
+        username: "JuniperLane-5G",
+        password: "cedar-porch-flan-88",
+        notes: "Router sits on the bookshelf in Mom and Dad's living room.",
+        tags: ["family", "network"],
+      },
+    ],
     pdfs: ["juniper-lane-mortgage-2026-09"],
     calendars: [
       {
@@ -371,6 +454,14 @@ export const folders: readonly SharedFolder[] = [
             notes: "Coordinate menus and rides",
             repeat: "monthly",
           },
+          {
+            title: "Maya & Daniel's anniversary",
+            start: { kind: "monthDay", day: 15 },
+            allDay: true,
+            location: "Port Alder, Cascadia",
+            notes: "Married June 2019 in Port Alder",
+            repeat: "yearly",
+          },
         ],
       },
     ],
@@ -462,7 +553,7 @@ export const folders: readonly SharedFolder[] = [
         folders: [
           {
             name: "Lake Kestrel",
-            grants: [],
+            grants: [{ group: "Friends", access: "read" }],
             notes: [
               {
                 id: "lake-kestrel-directions",
@@ -526,4 +617,128 @@ export const folders: readonly SharedFolder[] = [
     ],
   },
   workFolder,
+  {
+    name: "Pepper",
+    grants: [
+      { group: "Family", access: "write" },
+      { group: "Neighbors", access: "read" },
+    ],
+    notes: [
+      {
+        id: "pepper-care-guide",
+        text: ({ character }) => {
+          const hana = character("hana-kobayashi");
+          return [
+            "Pepper care guide",
+            "- Meals: 1 cup kibble at 7:30 AM and 5:30 PM (bin inside pantry)",
+            `- Vet: Dr. ${hana.name.given} ${hana.name.family}, ${hana.occupation?.organization ?? ""} (${hana.phones[1]?.number ?? ""})`,
+          ].join("\n");
+        },
+        additions: [
+          {
+            author: "daniel-okafor",
+            text: "- Daniel: harness and reflective leash hang by the front door; towels under the sink for rainy walks",
+          },
+        ],
+      },
+    ],
+    passcodes: [
+      {
+        id: "alder-crest-spare-key",
+        title: "Alder Crest spare key lockbox",
+        password: "4829",
+        notes: "Mounted under the courtyard bike rack; for Hana and family.",
+        tags: ["home", "pet"],
+      },
+    ],
+  },
+  {
+    name: "Emergency Binder",
+    grants: [{ group: "Family", access: "read" }],
+    notes: [
+      {
+        id: "emergency-contacts-and-shutoffs",
+        text: ({ character }) => {
+          const rosa = character("rosa-reyes");
+          const hana = character("hana-kobayashi");
+          return [
+            "Household emergency contacts & shutoffs",
+            `- Apartment water shutoff: utility closet behind washer (1427 Alder Crest Ave, Apt 3B)`,
+            `- Parents' home (${rosa.address.street}): main water valve in workshop north corner`,
+            `- Out-of-area rally point: Port Alder Community Center on Bayfront Way`,
+            `- Pet backup contact: ${hana.name.given} ${hana.name.family} (${hana.phones[0]?.number ?? ""})`,
+          ].join("\n");
+        },
+        additions: [],
+      },
+    ],
+    passcodes: [
+      {
+        id: "emergency-go-bag-lock",
+        title: "Fireproof binder lockbox",
+        password: "61-04-28",
+        notes: "Top shelf of hall closet; holds backup paper copies.",
+        tags: ["emergency"],
+      },
+    ],
+  },
+  {
+    name: "Harborlight Shared",
+    grants: [{ group: "Work", access: "write" }],
+    notes: [
+      {
+        id: "harborlight-design-critique",
+        text: [
+          "Onboarding refresh critique notes",
+          "- Maya: simplified Explorer and Calendar empty-state illustrations ready for review",
+        ].join("\n"),
+        additions: [
+          {
+            author: "priya-natarajan",
+            text: "- Priya: copy reads clean; let's freeze tokens Thursday afternoon for engineering handoff",
+          },
+        ],
+      },
+    ],
+    records: [
+      {
+        id: "q4-launch-checklist",
+        kind: "todo_list",
+        fields: {
+          listName: "Q4 onboarding launch",
+          description: "Shared Harborlight Studio milestone checklist",
+        },
+        rows: [
+          {
+            text: "Finalize empty-state vector assets",
+            priority: "high",
+            completedAt: "2026-09-29T15:30:00-07:00",
+          },
+          {
+            text: "Publish updated design tokens package",
+            priority: "high",
+            dueDate: "2026-10-08",
+          },
+        ],
+        additions: [
+          {
+            author: "priya-natarajan",
+            rows: [
+              {
+                text: "Sign off accessibility contrast audit",
+                priority: "high",
+                completedAt: "2026-09-30T11:15:00-07:00",
+              },
+              {
+                text: "Schedule engineering handoff walkthrough",
+                priority: "medium",
+                dueDate: "2026-10-09",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    genericFiles: ["harborlight-release-notes", "harborlight-brand-mark"],
+  },
 ];

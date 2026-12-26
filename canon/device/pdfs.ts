@@ -300,7 +300,7 @@ export const pdfs: readonly SeededPdf[] = [
     phone: "(360) 555-0192",
     website: "juniperpharmacy.example",
     quantity: "90 tablets",
-    refillsRemaining: "3 before 2027-01-15",
+    refillsRemaining: "1 before 2027-01-15",
     ndc: "00000-3921-90",
     pharmacist: "Dr. Mei-Ling Zhou, PharmD",
     counselingNotes: [

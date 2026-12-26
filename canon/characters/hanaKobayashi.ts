@@ -39,6 +39,13 @@ export const hanaKobayashi: Character = {
   occupation: {
     title: "Veterinarian",
     organization: "Alder Creek Animal Hospital",
+    workAddress: {
+      street: "415 Creekside Blvd",
+      city: "Port Alder",
+      region: "CS",
+      postalCode: "98471",
+      country: "USA",
+    },
   },
   bio: "Hana is a veterinarian at Alder Creek Animal Hospital and lives across the hall from Maya and Daniel in apartment 3A. She treats Pepper, takes him for a weekend when Maya and Daniel travel, and has a standing invitation to their Friday pizza nights.",
   signature: { font: "la-belle-aurore" },

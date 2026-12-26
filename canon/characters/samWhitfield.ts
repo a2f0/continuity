@@ -37,7 +37,18 @@ export const samWhitfield: Character = {
     { label: "work", number: "(360) 555-0132" },
   ],
   emails: [{ label: "work", address: "sam@whitfieldwoodworks.example" }],
-  occupation: { title: "Owner", organization: "Whitfield Woodworks" },
+  occupation: {
+    title: "Owner",
+    organization: "Whitfield Woodworks",
+    workAddress: {
+      street: "47 Mill Road",
+      unit: "Barn Shop",
+      city: "Fernwood",
+      region: "CS",
+      postalCode: "98455",
+      country: "USA",
+    },
+  },
   bio: "Sam roomed down the hall from Maya Reyes at Cascadia State University, dropped out of architecture, and now runs Whitfield Woodworks from a converted barn in Fernwood. He climbs with Daniel Okafor on Tuesdays, rides a 1978 motorcycle he rebuilt himself, and is always about to fix Rosa's porch railing.",
   signature: { font: "dawning-of-a-new-day", text: "Sam Whitfield" },
   relationships: [

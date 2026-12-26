@@ -41,6 +41,13 @@ export const danielOkafor: Character = {
     title: "Chemistry Teacher",
     organization: "Port Alder High School",
     department: "Science",
+    workAddress: {
+      street: "910 Alder Way",
+      city: "Port Alder",
+      region: "CS",
+      postalCode: "98471",
+      country: "USA",
+    },
   },
   bio: "Daniel grew up in Port Alder and has taught chemistry at Port Alder High School for nine years. He married Maya Reyes in 2019. He climbs at the gym on Tuesdays with Sam Whitfield, rides occasionally with Marcus Bell, and is the one who walks Pepper before school. He has worn glasses since he was twelve.",
   signature: { font: "herr-von-muellerhoff" },

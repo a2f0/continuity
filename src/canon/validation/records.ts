@@ -1,4 +1,5 @@
 import { compareDates, isIsoDate } from "../dates";
+import type { SeededPdf } from "../pdfTypes";
 import type {
   PersonalRecord,
   RecordAddition,
@@ -486,7 +487,7 @@ function checkRecordBase(record: PersonalRecord): {
   return { problems, shape, checkFields };
 }
 
-const RECORD_PDF_KIND: Partial<Record<SharedRecordKind, string>> = {
+const RECORD_PDF_KIND: Partial<Record<SharedRecordKind, SeededPdf["kind"]>> = {
   insurance_policy: "insurance_declarations",
   license: "license_certificate",
   medication: "pharmacy_prescription",
@@ -523,13 +524,20 @@ function checkRecordPdfAttachments(
 }
 
 const INSURANCE_CARD_TYPES = new Set(["health", "dental", "vision", "auto"]);
-const LICENSE_CARD_TYPES = new Set([
-  "boating",
-  "fishing",
-  "hunting",
-  "hunting_fishing",
-  "trapping",
-]);
+const LICENSE_CARD_TYPES = new Set(["boating", "fishing"]);
+
+function checkRequiredCardFields(
+  where: string,
+  fields: Readonly<Record<string, string>>,
+  keys: readonly string[],
+): string[] {
+  const missing = keys.filter((key) => !fields[key]?.trim());
+  return missing.length > 0
+    ? [
+        `${where}: card/label attachment is missing required fields: ${missing.join(", ")}`,
+      ]
+    : [];
+}
 
 function checkRecordCardAttachment(
   where: string,
@@ -538,19 +546,38 @@ function checkRecordCardAttachment(
 ): string[] {
   if (record.kind === "insurance_policy") {
     const { policyType } = fields;
-    return policyType && INSURANCE_CARD_TYPES.has(policyType)
-      ? []
-      : [
-          `${where}: cards attachment is unsupported for insurance policyType ${policyType ?? "(missing)"}`,
-        ];
+    if (!policyType || !INSURANCE_CARD_TYPES.has(policyType)) {
+      return [
+        `${where}: cards attachment is unsupported for insurance policyType ${policyType ?? "(missing)"}`,
+      ];
+    }
+    const base = [
+      "insurer",
+      "policyNumber",
+      "policyholder",
+      "effectiveDate",
+      "expirationDate",
+    ];
+    return checkRequiredCardFields(
+      where,
+      fields,
+      policyType === "auto" ? base : [...base, "memberId"],
+    );
   }
   if (record.kind === "license") {
     const { licenseType } = fields;
-    return licenseType && LICENSE_CARD_TYPES.has(licenseType)
-      ? []
-      : [
-          `${where}: cards attachment is unsupported for licenseType ${licenseType ?? "(missing)"}`,
-        ];
+    if (!licenseType || !LICENSE_CARD_TYPES.has(licenseType)) {
+      return [
+        `${where}: cards attachment is unsupported for licenseType ${licenseType ?? "(missing)"}`,
+      ];
+    }
+    return checkRequiredCardFields(where, fields, [
+      "holderName",
+      "issuer",
+      "licenseNumber",
+      "issueDate",
+      "expirationDate",
+    ]);
   }
   return [`${where}: cards attachment is unsupported for ${record.kind}`];
 }
@@ -567,10 +594,23 @@ function checkRecordAttachments(
   if (attachments.cards) {
     problems.push(...checkRecordCardAttachment(where, record, fields));
   }
-  if (attachments.label && record.kind !== "medication") {
-    problems.push(
-      `${where}: label attachment is unsupported for ${record.kind}`,
-    );
+  if (attachments.label) {
+    if (record.kind !== "medication") {
+      problems.push(
+        `${where}: label attachment is unsupported for ${record.kind}`,
+      );
+    } else {
+      problems.push(
+        ...checkRequiredCardFields(where, fields, [
+          "medicationName",
+          "strength",
+          "directions",
+          "patientName",
+          "pharmacy",
+          "prescriptionNumber",
+        ]),
+      );
+    }
   }
   if (attachments.pdfs === undefined) return problems;
   if (attachments.pdfs.length === 0) {

@@ -161,6 +161,54 @@ export const household: Household = {
   ],
   weight: [
     {
+      measuredAt: "2026-08-03T07:30:00-07:00",
+      weight: "62.4",
+      unit: "kg",
+      notes: "After summer trip",
+    },
+    {
+      measuredAt: "2026-08-07T07:30:00-07:00",
+      weight: "62.3",
+      unit: "kg",
+      notes: "Before breakfast",
+    },
+    {
+      measuredAt: "2026-08-11T07:25:00-07:00",
+      weight: "62.1",
+      unit: "kg",
+      notes: "Morning weigh-in",
+    },
+    {
+      measuredAt: "2026-08-15T07:35:00-07:00",
+      weight: "62.2",
+      unit: "kg",
+      notes: "Before the Saturday ride",
+    },
+    {
+      measuredAt: "2026-08-19T07:30:00-07:00",
+      weight: "61.9",
+      unit: "kg",
+      notes: "Morning weigh-in",
+    },
+    {
+      measuredAt: "2026-08-23T07:30:00-07:00",
+      weight: "61.8",
+      unit: "kg",
+      notes: "Before breakfast",
+    },
+    {
+      measuredAt: "2026-08-27T07:25:00-07:00",
+      weight: "61.7",
+      unit: "kg",
+      notes: "Morning weigh-in",
+    },
+    {
+      measuredAt: "2026-08-30T07:30:00-07:00",
+      weight: "61.6",
+      unit: "kg",
+      notes: "After waterfront run",
+    },
+    {
       measuredAt: "2026-09-03T07:30:00-07:00",
       weight: "61.4",
       unit: "kg",
@@ -179,6 +227,12 @@ export const household: Household = {
       notes: "Before the Saturday ride",
     },
     {
+      measuredAt: "2026-09-15T07:25:00-07:00",
+      weight: "61.2",
+      unit: "kg",
+      notes: "Morning weigh-in",
+    },
+    {
       measuredAt: "2026-09-18T07:30:00-07:00",
       weight: "61.1",
       unit: "kg",
@@ -191,6 +245,12 @@ export const household: Household = {
       notes: "Before breakfast",
     },
     {
+      measuredAt: "2026-09-26T07:30:00-07:00",
+      weight: "61.1",
+      unit: "kg",
+      notes: "Before waterfront walk",
+    },
+    {
       measuredAt: "2026-09-30T07:30:00-07:00",
       weight: "61",
       unit: "kg",
@@ -198,6 +258,62 @@ export const household: Household = {
     },
   ],
   bloodPressure: [
+    {
+      measuredAt: "2026-08-03T08:00:00-07:00",
+      systolic: "122",
+      diastolic: "79",
+      pulse: "71",
+      notes: "Seated, left arm",
+    },
+    {
+      measuredAt: "2026-08-07T08:00:00-07:00",
+      systolic: "121",
+      diastolic: "78",
+      pulse: "70",
+      notes: "Before breakfast",
+    },
+    {
+      measuredAt: "2026-08-11T08:00:00-07:00",
+      systolic: "120",
+      diastolic: "78",
+      pulse: "69",
+      notes: "Seated, left arm",
+    },
+    {
+      measuredAt: "2026-08-15T07:55:00-07:00",
+      systolic: "119",
+      diastolic: "77",
+      pulse: "68",
+      notes: "Before group ride",
+    },
+    {
+      measuredAt: "2026-08-19T08:00:00-07:00",
+      systolic: "121",
+      diastolic: "77",
+      pulse: "70",
+      notes: "After five minutes resting",
+    },
+    {
+      measuredAt: "2026-08-23T08:00:00-07:00",
+      systolic: "119",
+      diastolic: "76",
+      pulse: "68",
+      notes: "Before breakfast",
+    },
+    {
+      measuredAt: "2026-08-27T08:05:00-07:00",
+      systolic: "118",
+      diastolic: "76",
+      pulse: "67",
+      notes: "Seated, left arm",
+    },
+    {
+      measuredAt: "2026-08-30T08:00:00-07:00",
+      systolic: "120",
+      diastolic: "77",
+      pulse: "69",
+      notes: "Sunday morning",
+    },
     {
       measuredAt: "2026-09-03T08:00:00-07:00",
       systolic: "118",
@@ -220,6 +336,13 @@ export const household: Household = {
       notes: "Seated, left arm",
     },
     {
+      measuredAt: "2026-09-15T08:00:00-07:00",
+      systolic: "118",
+      diastolic: "76",
+      pulse: "67",
+      notes: "Morning, before commute",
+    },
+    {
       measuredAt: "2026-09-18T08:00:00-07:00",
       systolic: "119",
       diastolic: "77",
@@ -232,6 +355,13 @@ export const household: Household = {
       diastolic: "74",
       pulse: "65",
       notes: "Before breakfast",
+    },
+    {
+      measuredAt: "2026-09-26T08:05:00-07:00",
+      systolic: "117",
+      diastolic: "75",
+      pulse: "66",
+      notes: "Before waterfront walk",
     },
     {
       measuredAt: "2026-09-30T08:00:00-07:00",
