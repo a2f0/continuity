@@ -920,7 +920,7 @@ export const folders: readonly SharedFolder[] = [
         additions: [
           {
             author: "sam-whitfield",
-            text: "- Sam: I'll mill the 2x4 cedar cap rails in the Fernwood barn shop next week after Sunday's measurements and bring mortise jigs for install weekend",
+            text: "- Sam: I'll mill the 2x4 cedar cap rails in the Fernwood barn shop Monday after Sunday's measurements and bring mortise jigs for install weekend",
           },
         ],
       },
@@ -944,7 +944,7 @@ export const folders: readonly SharedFolder[] = [
             id: "shop-milling",
             text: "Stage cedar cap rails and mortise jigs for install weekend",
             priority: "high",
-            dueOffsetDays: "9",
+            dueOffsetDays: "6",
             assigneeContact: "maya-reyes",
           },
         ],
@@ -962,7 +962,7 @@ export const folders: readonly SharedFolder[] = [
                 parentRef: "shop-milling",
                 text: "Plane and chamfer cedar top rails in barn shop",
                 priority: "high",
-                dueOffsetDays: "8",
+                dueOffsetDays: "4",
                 assigneeContact: "sam-whitfield",
               },
             ],

@@ -511,7 +511,7 @@ export interface Device {
      * `Admins` and the organization policy alongside the owner).
      */
     readonly admins?: readonly string[];
-    /** Folders tearleads creates under the root and shares with groups. */
+    /** Folders tearleads creates under the root and shares with groups or individual users. */
     readonly folders: readonly SharedFolder[];
     /** Soft-deleted items placed in the organization's Trash container. */
     readonly trash?: DeviceTrash;

@@ -431,6 +431,7 @@ describe("shared folders", () => {
             grants: [
               { user: "sam-whitfield", access: "read" },
               { user: "sam-whitfield", access: "write" },
+              { user: "marcus-bell", access: "read" },
               { user: "maya-reyes", access: "read" },
               { user: "unknown-person", access: "read" },
               malformed,
