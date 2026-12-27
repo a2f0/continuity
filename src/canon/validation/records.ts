@@ -760,7 +760,7 @@ function checkRecord(
   ];
 }
 
-/** A folder's records; `writers` are the members of groups that can write. */
+/** A folder's records; `writers` are members granted write access. */
 export function checkFolderRecords(
   world: World,
   folder: SharedFolder,

@@ -292,9 +292,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 57825,
+      "bytes": 57835,
       "path": "tearleads/expectations.json",
-      "sha256": "5fd69de3fdaab6663d6435177f662301e29ca492509879c14ea01b3a59bcf11f"
+      "sha256": "9258b5814b812e698e01a1698838c459432075eff2e9879dcb71fbb83286542f"
     },
     {
       "bytes": 96044,
@@ -412,9 +412,9 @@
       "sha256": "eee609bfd0a6e7fef9155e904db65b141478822d9eaddaf4ff4f8f8759be19b0"
     },
     {
-      "bytes": 1085,
+      "bytes": 1216,
       "path": "tearleads/port-alder-coastal-loop.gpx",
-      "sha256": "57fc3bcf32c0f215b72b89d9c457cb69bed9513e0b253041a98da0eb7e78adcd"
+      "sha256": "6412deddfe398cc84e7e8c62403c2f198c8a9f6c8022d621427a84c823c76851"
     },
     {
       "bytes": 183660,
@@ -487,9 +487,9 @@
       "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 95169,
+      "bytes": 95179,
       "path": "tearleads/seed.json",
-      "sha256": "1fd8542b59cdc344322c733d109cb75b67ffad1e2da841d373bf7207be7a1d7c"
+      "sha256": "54aa18f083f2e5aa8062f4cdd55267d05c7c221a65e807215934234d45537fe6"
     },
     {
       "bytes": 10021,

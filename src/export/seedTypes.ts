@@ -92,11 +92,13 @@ export interface SeedFolderFile extends SeedFile {
 export type SeedFolderGrant =
   | {
       readonly group: string;
+      readonly user?: never;
       readonly access: "read" | "write";
       readonly grantedBy?: string;
     }
   | {
       readonly user: string;
+      readonly group?: never;
       readonly access: "read" | "write";
       readonly grantedBy?: string;
     };
@@ -129,7 +131,7 @@ export interface SeedCalendarEvent {
   readonly repeatUntil?: SeedCalendarDateSpec;
 }
 
-/** Events a group member adds to a shared calendar under their own account. */
+/** Events a member with write access adds to a shared calendar under their own account. */
 export interface SeedCalendarAddition {
   readonly author: string;
   readonly events: readonly SeedCalendarEvent[];

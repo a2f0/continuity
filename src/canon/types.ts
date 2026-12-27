@@ -245,9 +245,9 @@ export interface Note {
   readonly favorite?: true;
 }
 
-/** A line a group member adds to a shared note, signed in as themselves. */
+/** A line a member with write access adds to a shared note, signed in as themselves. */
 export interface NoteAddition {
-  /** The character who writes it: a member of a group that can write. */
+  /** The character who writes it: via a writing group or direct user write grant. */
   readonly author: string;
   readonly text: string;
 }
@@ -261,18 +261,20 @@ export type FolderAccess = "read" | "write";
 
 /**
  * Access granted on a folder to either an organization group (`tearleads.groups`)
- * or an individual address-book contact (`user` character ID). Optional
+ * or a provisioned address-book contact (`user` character ID). Optional
  * `grantedBy` names a co-admin in `tearleads.admins` who provisions the grant
  * under their own account instead of the organization founder.
  */
 export type FolderGrant =
   | {
       readonly group: string;
+      readonly user?: never;
       readonly access: FolderAccess;
       readonly grantedBy?: string;
     }
   | {
       readonly user: string;
+      readonly group?: never;
       readonly access: FolderAccess;
       readonly grantedBy?: string;
     };
@@ -322,9 +324,9 @@ export interface CalendarEvent {
   readonly repeatUntil?: CalendarDateSpec;
 }
 
-/** Events a group member adds to a shared calendar under their own account. */
+/** Events a member with write access adds to a shared calendar under their own account. */
 export interface CalendarAddition {
-  /** The character who adds the events: a member of a group that can write. */
+  /** The character who adds the events: via a writing group or direct user write grant. */
   readonly author: string;
   readonly events: readonly CalendarEvent[];
 }
@@ -351,9 +353,9 @@ export type SharedRecordKind =
   | "eyeglass_prescription"
   | "medication";
 
-/** What a group member changes in a shared record under their own account. */
+/** What a member with write access changes in a shared record under their own account. */
 export interface RecordAddition {
-  /** The character who makes it: a member of a group that can write. */
+  /** The character who makes it: via a writing group or direct user write grant. */
   readonly author: string;
   /** Fields the member sets, by tearleads' field names. */
   readonly fields?: Readonly<Record<string, string>>;

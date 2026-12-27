@@ -455,49 +455,34 @@ describe("shared folders", () => {
   });
 
   test("validate tearleads.admins and grant grantedBy delegation", () => {
+    const base = withFolders([]);
+    const delegatedFolders: readonly SharedFolder[] = [
+      {
+        name: "Delegated",
+        grants: [
+          {
+            group: "Neighbors",
+            access: "read",
+            grantedBy: "daniel-okafor",
+          },
+          {
+            user: "sam-whitfield",
+            access: "write",
+            grantedBy: "rosa-reyes",
+          },
+        ],
+        notes: [],
+      },
+    ];
     expect(
       validateWorld({
-        ...withFolders([
-          {
-            name: "Delegated",
-            grants: [
-              {
-                group: "Neighbors",
-                access: "read",
-                grantedBy: "daniel-okafor",
-              },
-              {
-                user: "sam-whitfield",
-                access: "write",
-                grantedBy: "rosa-reyes",
-              },
-            ],
-            notes: [],
-          },
-        ]),
+        ...base,
         device: {
-          ...withFolders([]).device,
+          ...base.device,
           tearleads: {
-            ...withFolders([]).device.tearleads,
+            ...base.device.tearleads,
             admins: ["daniel-okafor", "daniel-okafor", "maya-reyes", "ghost"],
-            folders: [
-              {
-                name: "Delegated",
-                grants: [
-                  {
-                    group: "Neighbors",
-                    access: "read",
-                    grantedBy: "daniel-okafor",
-                  },
-                  {
-                    user: "sam-whitfield",
-                    access: "write",
-                    grantedBy: "rosa-reyes",
-                  },
-                ],
-                notes: [],
-              },
-            ],
+            folders: delegatedFolders,
           },
         },
       }),
@@ -510,11 +495,39 @@ describe("shared folders", () => {
 
     expect(
       validateWorld({
-        ...withFolders([]),
+        ...base,
         device: {
-          ...withFolders([]).device,
+          ...base.device,
+          addressBook: base.device.addressBook.map((entry) =>
+            entry.character === "marcus-bell"
+              ? { character: entry.character }
+              : entry,
+          ),
           tearleads: {
-            ...withFolders([]).device.tearleads,
+            ...base.device.tearleads,
+            admins: ["marcus-bell"],
+            folders: [
+              {
+                name: "Unprovisioned",
+                grants: [{ user: "marcus-bell", access: "read" }],
+                notes: [],
+              },
+            ],
+          },
+        },
+      }),
+    ).toEqual([
+      "the tearleads admin marcus-bell must belong to a tearleads group",
+      "folder Unprovisioned grants marcus-bell, who must belong to a tearleads group",
+    ]);
+
+    expect(
+      validateWorld({
+        ...base,
+        device: {
+          ...base.device,
+          tearleads: {
+            ...base.device.tearleads,
             admins: [],
             folders: [],
           },

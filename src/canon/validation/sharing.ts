@@ -410,6 +410,7 @@ function checkFolderGrantSubject(
   owner: string,
   groups: ReadonlySet<string>,
   contacts: ReadonlySet<string>,
+  provisionedMembers: ReadonlySet<string>,
   grantedGroups: string[],
   grantedUsers: string[],
 ): string[] {
@@ -434,9 +435,12 @@ function checkFolderGrantSubject(
   if (user === owner) {
     return [`${where} cannot grant access to the owner ${user}`];
   }
-  return contacts.has(user)
+  if (!contacts.has(user)) {
+    return [`${where} grants ${user}, which is not a contact`];
+  }
+  return provisionedMembers.has(user)
     ? []
-    : [`${where} grants ${user}, which is not a contact`];
+    : [`${where} grants ${user}, who must belong to a tearleads group`];
 }
 
 function checkFolderGrants(
@@ -450,6 +454,11 @@ function checkFolderGrants(
   const contacts = new Set(
     world.device.addressBook.map((entry) => entry.character),
   );
+  const provisionedMembers = new Set(
+    world.device.addressBook
+      .filter((entry) => entry.labels?.some((label) => groups.has(label)))
+      .map((entry) => entry.character),
+  );
   const grantedGroups: string[] = [];
   const grantedUsers: string[] = [];
   for (const grant of folder.grants) {
@@ -460,6 +469,7 @@ function checkFolderGrants(
         world.device.owner,
         groups,
         contacts,
+        provisionedMembers,
         grantedGroups,
         grantedUsers,
       ),
