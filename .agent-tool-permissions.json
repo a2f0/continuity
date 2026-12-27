@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "agentToolVersion": "0.1.109",
+  "agentToolVersion": "0.1.118",
   "scope": "all",
   "claude": {
     "allow": [
@@ -17,6 +17,7 @@
       "Bash(bun run agent-tool repo context *)",
       "Bash(bun run agent-tool policy check *)",
       "Bash(bun run agent-tool toolchain check *)",
+      "Bash(bun run agent-tool toolchain env *)",
       "Bash(bun run agent-tool ci gate *)",
       "Bash(bun run agent-tool ci timings *)",
       "Bash(bun run agent-tool release plan *)",
@@ -94,6 +95,7 @@
       "Bash(node_modules/.bin/agent-tool repo context *)",
       "Bash(node_modules/.bin/agent-tool policy check *)",
       "Bash(node_modules/.bin/agent-tool toolchain check *)",
+      "Bash(node_modules/.bin/agent-tool toolchain env *)",
       "Bash(node_modules/.bin/agent-tool ci gate *)",
       "Bash(node_modules/.bin/agent-tool ci timings *)",
       "Bash(node_modules/.bin/agent-tool release plan *)",
@@ -171,6 +173,7 @@
       "Bash(agent-tool repo context *)",
       "Bash(agent-tool policy check *)",
       "Bash(agent-tool toolchain check *)",
+      "Bash(agent-tool toolchain env *)",
       "Bash(agent-tool ci gate *)",
       "Bash(agent-tool ci timings *)",
       "Bash(agent-tool release plan *)",
@@ -240,6 +243,6 @@
   },
   "codex": {
     "file": ".codex/rules/agent-tool.rules",
-    "sha256": "118738c5cc070ac1c62501daa99a05f623239b81b9fca7b5a1017d3b3a5f3d98"
+    "sha256": "b51bbc2f8adcb00b7762ed683220a93f6cad8e64cf8204868d9d466640cd43c0"
   }
 }
