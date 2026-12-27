@@ -356,15 +356,23 @@ function folderWriters(
   folder: SharedFolder,
   inherited: ReadonlySet<string>,
 ): Set<string> {
-  const groups = new Set(
-    folder.grants
-      .filter((grant) => grant.access === "write")
-      .map((grant) => grant.group),
-  );
+  const writingGroups = new Set<string>();
+  const writingUsers = new Set<string>();
+  for (const grant of folder.grants) {
+    if (grant.access !== "write") continue;
+    if ("group" in grant && typeof grant.group === "string") {
+      writingGroups.add(grant.group);
+    } else if ("user" in grant && typeof grant.user === "string") {
+      writingUsers.add(grant.user);
+    }
+  }
   return new Set([
     ...inherited,
+    ...writingUsers,
     ...world.device.addressBook
-      .filter((entry) => entry.labels?.some((label) => groups.has(label)))
+      .filter((entry) =>
+        entry.labels?.some((label) => writingGroups.has(label)),
+      )
       .map((entry) => entry.character),
   ]);
 }
@@ -396,6 +404,86 @@ function checkFolderPdfs(world: World, folder: SharedFolder): string[] {
   return checkFolderRefList(where, "pdf", folder.pdfs, standalonePdfs);
 }
 
+function checkFolderGrantSubject(
+  where: string,
+  grant: SharedFolder["grants"][number],
+  owner: string,
+  groups: ReadonlySet<string>,
+  contacts: ReadonlySet<string>,
+  grantedGroups: string[],
+  grantedUsers: string[],
+): string[] {
+  const { group: rawGroup, user: rawUser } = grant as {
+    readonly group?: unknown;
+    readonly user?: unknown;
+  };
+  const hasGroup = rawGroup !== undefined;
+  const hasUser = rawUser !== undefined;
+  if (hasGroup === hasUser) {
+    return [`${where} grant must specify exactly one of group or user`];
+  }
+  if (hasGroup) {
+    const group = String(rawGroup);
+    grantedGroups.push(group);
+    return groups.has(group)
+      ? []
+      : [`${where} grants ${group}, which is not a group`];
+  }
+  const user = String(rawUser);
+  grantedUsers.push(user);
+  if (user === owner) {
+    return [`${where} cannot grant access to the owner ${user}`];
+  }
+  return contacts.has(user)
+    ? []
+    : [`${where} grants ${user}, which is not a contact`];
+}
+
+function checkFolderGrants(
+  world: World,
+  folder: SharedFolder,
+  where: string,
+): string[] {
+  const problems: string[] = [];
+  const groups = new Set(world.device.tearleads.groups);
+  const admins = new Set(world.device.tearleads.admins ?? []);
+  const contacts = new Set(
+    world.device.addressBook.map((entry) => entry.character),
+  );
+  const grantedGroups: string[] = [];
+  const grantedUsers: string[] = [];
+  for (const grant of folder.grants) {
+    problems.push(
+      ...checkFolderGrantSubject(
+        where,
+        grant,
+        world.device.owner,
+        groups,
+        contacts,
+        grantedGroups,
+        grantedUsers,
+      ),
+    );
+    if (!FOLDER_ACCESS.includes(grant.access)) {
+      problems.push(`${where} grants unknown access ${grant.access}`);
+    }
+    if (grant.grantedBy !== undefined && !admins.has(grant.grantedBy)) {
+      problems.push(
+        `${where} grantedBy ${grant.grantedBy} is not in tearleads.admins`,
+      );
+    }
+  }
+  problems.push(
+    ...duplicates(grantedGroups).map(
+      (group) => `${where} grants ${group} more than once`,
+    ),
+    ...duplicates(grantedUsers).map(
+      (user) => `${where} grants user ${user} more than once`,
+    ),
+  );
+  return problems;
+}
+
 function checkFolder(
   world: World,
   folder: SharedFolder,
@@ -404,20 +492,9 @@ function checkFolder(
 ): string[] {
   const problems: string[] = [];
   const where = `folder ${folder.name}`;
-  problems.push(...checkFolderIcon(where, folder.icon));
-  const groups = new Set(world.device.tearleads.groups);
-  for (const grant of folder.grants) {
-    if (!groups.has(grant.group)) {
-      problems.push(`${where} grants ${grant.group}, which is not a group`);
-    }
-    if (!FOLDER_ACCESS.includes(grant.access)) {
-      problems.push(`${where} grants unknown access ${grant.access}`);
-    }
-  }
   problems.push(
-    ...duplicates(folder.grants.map((grant) => grant.group)).map(
-      (group) => `${where} grants ${group} more than once`,
-    ),
+    ...checkFolderIcon(where, folder.icon),
+    ...checkFolderGrants(world, folder, where),
   );
   const writers = folderWriters(world, folder, inheritedWriters);
   for (const note of folder.notes) {

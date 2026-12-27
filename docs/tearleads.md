@@ -11,7 +11,22 @@ attachments.
 `genesis/tearleads/seed.json` matches `SeedSpec` in tearleads'
 `packages/app-domain/src/document-types/continuity/seedTypes.ts`:
 
-- `schemaVersion`: currently `9`; consumers must reject unsupported versions.
+- `schemaVersion`: currently `10`; consumers must reject unsupported versions.
+  Version 10 adds direct individual-user folder grants (`{ user, access }`)
+  alongside group grants (`{ group, access }`) on `SeedFolder.grants`, plus
+  optional organization co-admins (`admins` on `SeedSpec`) and delegated grant
+  provisioning (`grantedBy` on `SeedFolderGrant`). Direct writers can author
+  collaborative note/file/calendar additions on the folder and its nested
+  subfolders, and co-admins join the organization's reserved `Admins` group and
+  organization policy so they can provision grants under their own accounts.
+  The dataset promotes Daniel Okafor (`daniel-okafor`) as co-admin of the
+  `Reyes-Okafor Household` organization, having him provision both an existing
+  group grant (`Pepper`: `Neighbors` read) and a new individual-user grant
+  (`Porch Workshop`: Sam Whitfield write, alongside `Family` read, Sam's
+  collaborative note and to-do additions, linked Alderforge tools, and a
+  cut-list CSV), while Maya provisions a pure individual-user share (`Gravel
+  Routes`: Marcus Bell read, with coastal GPX route, tire-setup JSON, and
+  linked Lake Kestrel GPX + bike maintenance note).
   Version 9 adds multi-org showcase and rich container/document metadata:
   - `organizationName` and `owner` (Maya Reyes's self-contact profile with
     avatar and multi-photo gallery) on `SeedSpec`;
@@ -85,18 +100,29 @@ attachments.
   holding everyone saved with that label: `Family`, `Work`, `Friends`, and
   `Neighbors`. tearleads gives each member an account, adds them to the
   owner's roster, and then to each matching group.
+- `admins`: optional list of contact `id`s promoted to organization co-admins
+  alongside the owner (`daniel-okafor`). tearleads adds them to the reserved
+  `Admins` group and mirrors them in the organization policy.
 - `folders`: folders tearleads creates under the owner's root, from
   `tearleads.folders` in `canon/device/folders.ts`. Each `grants` zero or more
-  groups `read` or `write` access and holds `notes`, optional `files`
-  (records, shared passcodes, photos, PDFs, media, generic/env/JSON files),
-  and optional `calendars`. A note's `text` is the owner's; each of its
-  `additions` is a line a group member (by contact `id`) appends as themselves,
+  groups (`{ group, access }`) or individual roster users (`{ user, access }`)
+  `read` or `write` access, optionally naming a co-admin in `grantedBy` who
+  provisions that grant under their own account, and holds `notes`, optional
+  `files` (records, shared passcodes, photos, PDFs, media, generic/env/JSON
+  files), and optional `calendars`. A note's `text` is the owner's; each of its
+  `additions` is a line a member with write access (by contact `id`, via either
+  a writing group or a direct user `write` grant) appends as themselves,
   in order, so the note has several authors. Today the dataset covers private
   (`Work`), single-group write (`Family`, `Family Photos`, `Harborlight Shared`),
-  read-only (`Emergency Binder`), mixed multi-group (`Pepper`: `Family` write +
-  `Neighbors` read), and nested read grants (`Family/Trips/Lake Kestrel`:
-  inherited `Family` write + `Friends` read). Canon validation lets only
-  members of a group that can write add to a folder's notes.
+  read-only (`Emergency Binder`), mixed multi-group with co-admin delegation
+  (`Pepper`: `Family` write + `Neighbors` read granted by `daniel-okafor`),
+  nested read grants (`Family/Trips/Lake Kestrel`: inherited `Family` write +
+  `Friends` read), mixed group-plus-user with co-admin delegation
+  (`Porch Workshop`: `Family` read + `sam-whitfield` write granted by
+  `daniel-okafor`), and pure direct user grants (`Gravel Routes`: `marcus-bell`
+  read). Canon validation lets only members granted write (via group or direct
+  user grant, directly or inherited) add to a folder's notes, records, or
+  calendars, and restricts `grantedBy` to declared `admins`.
 
   A folder file may also carry `additions`, from the folder's `records` in
   canon. The owner writes the file's `fields` and `rows`; each addition then

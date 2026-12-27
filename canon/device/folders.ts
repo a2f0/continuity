@@ -6,9 +6,11 @@ import { workFolder } from "./workFolder";
 // - Family (Family: write; Health and Trips inherit write, Lake Kestrel adds Friends: read)
 // - Family Photos (Family: write; Videos inherits write)
 // - Work (private to Maya; nested Harborlight Studio)
-// - Pepper (Family: write, Neighbors: read)
+// - Pepper (Family: write, Neighbors: read granted by co-admin Daniel Okafor)
 // - Emergency Binder (Family: read)
 // - Harborlight Shared (Work: write)
+// - Porch Workshop (Family: read, Sam Whitfield: write granted by co-admin Daniel Okafor)
+// - Gravel Routes (Marcus Bell: read — pure direct user grant)
 
 // Records the family keeps together. Maya starts each one, and the others add
 // to it under their own accounts, so its fields and rows have several authors.
@@ -739,7 +741,7 @@ export const folders: readonly SharedFolder[] = [
     favorite: true,
     grants: [
       { group: "Family", access: "write" },
-      { group: "Neighbors", access: "read" },
+      { group: "Neighbors", access: "read", grantedBy: "daniel-okafor" },
     ],
     notes: [
       {
@@ -887,5 +889,117 @@ export const folders: readonly SharedFolder[] = [
       },
     ],
     genericFiles: ["harborlight-release-notes", "harborlight-brand-mark"],
+  },
+  {
+    name: "Porch Workshop",
+    icon: "theme:wrench",
+    grants: [
+      { group: "Family", access: "read" },
+      {
+        user: "sam-whitfield",
+        access: "write",
+        grantedBy: "daniel-okafor",
+      },
+    ],
+    linkedDocuments: ["drill", "circular-saw"],
+    notes: [
+      {
+        id: "porch-millwork-joinery",
+        text: ({ character }) => {
+          const rosa = character("rosa-reyes");
+          const sam = character("sam-whitfield");
+          const shop = sam.occupation?.organization;
+          if (!shop) throw new Error("Missing Sam shop in canon");
+          return [
+            "Cedar porch millwork & joinery",
+            `Site: ${rosa.address.street}, ${rosa.address.city} (Harbor gray stain to match the shutters).`,
+            `- Maya: bringing the Alderforge drill and circular saw; lumber order is confirmed with Rowan Hardware`,
+            `- Collaborator: ${sam.name.preferred ?? sam.name.given} ${sam.name.family} (${shop})`,
+          ].join("\n");
+        },
+        additions: [
+          {
+            author: "sam-whitfield",
+            text: "- Sam: I'll mill the 2x4 cedar cap rails in the Fernwood barn shop Friday and bring mortise jigs Saturday morning",
+          },
+        ],
+      },
+    ],
+    records: [
+      {
+        id: "porch-millwork-prep",
+        kind: "todo_list",
+        fields: {
+          listName: "Porch millwork & shop prep",
+          description: "Shop milling and hardware staging with Sam Whitfield",
+        },
+        rows: [
+          {
+            text: "Pick up 316 stainless ledger screws from Rowan Hardware",
+            priority: "high",
+            completedAt: "2026-09-28T14:15:00-07:00",
+            assigneeContact: "maya-reyes",
+          },
+          {
+            id: "shop-milling",
+            text: "Stage cedar cap rails and mortise jigs for Saturday install",
+            priority: "high",
+            dueOffsetDays: "4",
+            assigneeContact: "maya-reyes",
+          },
+        ],
+        additions: [
+          {
+            author: "sam-whitfield",
+            rows: [
+              {
+                text: "Plane and chamfer cedar top rails in barn shop",
+                priority: "high",
+                completedAt: "2026-09-30T16:45:00-07:00",
+                assigneeContact: "sam-whitfield",
+              },
+              {
+                parentRef: "shop-milling",
+                text: "Pre-drill baluster spacing template",
+                priority: "medium",
+                dueOffsetDays: "2",
+                assigneeContact: "sam-whitfield",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    genericFiles: ["porch-railing-cut-list"],
+  },
+  {
+    name: "Gravel Routes",
+    icon: "theme:push-pin",
+    grants: [{ user: "marcus-bell", access: "read" }],
+    linkedDocuments: ["lake-kestrel-loop", "bike-maintenance"],
+    notes: [
+      {
+        id: "port-alder-ride-routes",
+        text: ({ character }) => {
+          const marcus = character("marcus-bell");
+          const marcusPhone = marcus.phones.find(
+            (p) => p.label === "mobile",
+          )?.number;
+          if (!marcusPhone) {
+            throw new Error("Missing Marcus mobile phone in canon");
+          }
+          return [
+            "Port Alder Saturday Ride Routes",
+            `Shared read-only route pack for ${marcus.name.given} ${marcus.name.family} (${marcusPhone}).`,
+            "- Waterfront to Cormorant Point (18.4 mi): rolling coastal tarmac + Fernwood Ridge gravel connector",
+            "- Lake Kestrel Gravel Loop (12.7 mi, 1,040 ft): packed forest road; drop tires to 40/42 psi after rain",
+            "- Post-ride espresso stop: Harbor Roasters on Wharf Street (Marcus still pitching tubeless)",
+          ].join("\n");
+        },
+        additions: [],
+      },
+    ],
+    genericFiles: ["port-alder-coastal-loop"],
+    jsonFiles: ["gravel-tire-setup"],
   },
 ];

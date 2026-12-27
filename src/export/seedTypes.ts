@@ -84,11 +84,22 @@ export interface SeedFolderFile extends SeedFile {
   readonly additions?: readonly SeedFileAddition[];
 }
 
-/** A group's access to a folder, by the group's name. */
-export interface SeedFolderGrant {
-  readonly group: string;
-  readonly access: "read" | "write";
-}
+/**
+ * Access granted on a folder to either a group (by name) or an individual user
+ * (by contact ID). Optional `grantedBy` names a co-admin in `spec.admins` who
+ * provisions the grant under their own account.
+ */
+export type SeedFolderGrant =
+  | {
+      readonly group: string;
+      readonly access: "read" | "write";
+      readonly grantedBy?: string;
+    }
+  | {
+      readonly user: string;
+      readonly access: "read" | "write";
+      readonly grantedBy?: string;
+    };
 
 export type SeedCalendarDateSpec =
   | { readonly kind: "offsetDays"; readonly days: number }
@@ -180,7 +191,7 @@ export interface SeedExternalShare {
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 9;
+  readonly schemaVersion: 10;
   readonly identitySeedPhrase: string;
   readonly organizationName?: string;
   readonly owner?: SeedContact;
@@ -188,6 +199,8 @@ export interface SeedSpec {
   readonly notes: readonly SeedNote[];
   readonly files: readonly SeedFile[];
   readonly groups: readonly SeedGroup[];
+  /** Contact IDs promoted to organization admins alongside the owner (`--roster`). */
+  readonly admins?: readonly string[];
   readonly folders: readonly SeedFolder[];
   readonly trash?: SeedTrash;
   readonly externalShares?: readonly SeedExternalShare[];

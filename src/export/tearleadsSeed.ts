@@ -124,7 +124,7 @@ export interface SeedDocumentExpectation {
 
 /** Strings tearleads' screenshot run asserts on after loading the seed. */
 export interface SeedExpectations extends HouseholdExpectations {
-  readonly schemaVersion: 9;
+  readonly schemaVersion: 10;
   readonly organizationName?: string;
   readonly owner?: {
     readonly displayName: string;
@@ -132,6 +132,8 @@ export interface SeedExpectations extends HouseholdExpectations {
   };
   /** Each group with its members' roster names in place of contact IDs. */
   readonly groups: readonly SeedGroup[];
+  /** Roster names of contacts promoted to organization admins alongside the owner. */
+  readonly admins?: readonly string[];
   readonly passcodes: readonly PasscodeExpectation[];
   readonly pdfs: readonly PdfExpectation[];
   readonly folders: readonly FolderExpectation[];
@@ -416,7 +418,7 @@ export function buildTearleadsSeed(
   const trash = buildSeedTrash(world, passcodeFile);
   const externalShares = buildSeedExternalShares(world);
   return {
-    schemaVersion: 9,
+    schemaVersion: 10,
     ...(device.tearleads.organizationName
       ? { organizationName: device.tearleads.organizationName }
       : {}),
@@ -443,6 +445,9 @@ export function buildTearleadsSeed(
       ...rootDeviceFiles(world, deviceFiles),
     ],
     groups: organizationGroups(world),
+    ...(device.tearleads.admins?.length
+      ? { admins: device.tearleads.admins }
+      : {}),
     folders: world.device.tearleads.folders.map((folder) =>
       buildSeedFolder(world, folder, photos, pdfs, deviceFiles),
     ),
@@ -464,7 +469,14 @@ function folderExpectation(
     name: folder.name,
     ...(folder.icon ? { icon: folder.icon } : {}),
     ...(folder.favorite ? { favorite: true as const } : {}),
-    grants: folder.grants,
+    grants: folder.grants.map((grant) => {
+      const grantedBy = grant.grantedBy
+        ? { grantedBy: rosterName(grant.grantedBy) }
+        : {};
+      return "user" in grant
+        ? { user: rosterName(grant.user), access: grant.access, ...grantedBy }
+        : { group: grant.group, access: grant.access, ...grantedBy };
+    }),
     notes: folder.notes.map((note) => ({
       title: note.text.split("\n")[0] ?? "",
       text: [note.text, ...note.additions.map(({ text }) => text)].join("\n"),
@@ -651,7 +663,7 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
     rosterName,
   );
   return {
-    schemaVersion: 9,
+    schemaVersion: 10,
     ...(seed.organizationName
       ? { organizationName: seed.organizationName }
       : {}),
@@ -669,6 +681,7 @@ export function buildSeedExpectations(seed: SeedSpec): SeedExpectations {
       name: group.name,
       members: group.members.map(rosterName),
     })),
+    ...(seed.admins?.length ? { admins: seed.admins.map(rosterName) } : {}),
     passcodes: passcodeExpectations(allFiles),
     pdfs: pdfExpectations(seed.files, seed.folders),
     folders: seed.folders.map((folder) =>

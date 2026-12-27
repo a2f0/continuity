@@ -5,6 +5,35 @@ import type { Device, World } from "../types";
 import { duplicates } from "./identifiers";
 import { checkNoteEntry } from "./v9Features";
 
+function checkTearleadsAdmins(
+  device: Device,
+  addressBookIds: ReadonlySet<string>,
+): string[] {
+  const { admins } = device.tearleads;
+  if (admins === undefined) return [];
+  const problems: string[] = [];
+  if (admins.length === 0) {
+    problems.push("the tearleads admins list is empty; leave it out");
+  }
+  for (const admin of admins) {
+    if (admin === device.owner) {
+      problems.push(
+        `the tearleads admin ${admin} is already the organization owner`,
+      );
+    } else if (!addressBookIds.has(admin)) {
+      problems.push(
+        `the tearleads admin ${admin} is not an address book contact`,
+      );
+    }
+  }
+  problems.push(
+    ...duplicates(admins).map(
+      (admin) => `the tearleads admins list ${admin} more than once`,
+    ),
+  );
+  return problems;
+}
+
 function checkTearleadsSettings(device: Device): string[] {
   const problems: string[] = [];
   const phrase = device.tearleads.identitySeedPhrase;
@@ -19,6 +48,9 @@ function checkTearleadsSettings(device: Device): string[] {
   const labels = new Set(
     device.addressBook.flatMap((entry) => entry.labels ?? []),
   );
+  const addressBookIds = new Set(
+    device.addressBook.map((entry) => entry.character),
+  );
   for (const group of device.tearleads.groups) {
     if (!labels.has(group)) {
       problems.push(
@@ -30,6 +62,7 @@ function checkTearleadsSettings(device: Device): string[] {
     ...duplicates(device.tearleads.groups).map(
       (group) => `the tearleads groups list ${group} more than once`,
     ),
+    ...checkTearleadsAdmins(device, addressBookIds),
   );
   if (
     device.tearleads.organizationName !== undefined &&

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "organizationName": "Reyes-Okafor Household",
   "owner": {
     "displayName": "Maya Reyes",
@@ -374,6 +374,9 @@
         "Hana Kobayashi"
       ]
     }
+  ],
+  "admins": [
+    "Daniel Okafor"
   ],
   "passcodes": [
     {
@@ -1134,7 +1137,8 @@
         },
         {
           "group": "Neighbors",
-          "access": "read"
+          "access": "read",
+          "grantedBy": "Daniel Okafor"
         }
       ],
       "notes": [
@@ -1273,6 +1277,122 @@
           "title": "harborlight-brand-mark.svg",
           "imageCount": 1
         }
+      ]
+    },
+    {
+      "name": "Porch Workshop",
+      "icon": "theme:wrench",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "read"
+        },
+        {
+          "user": "Sam Whitfield",
+          "access": "write",
+          "grantedBy": "Daniel Okafor"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Cedar porch millwork & joinery",
+          "text": "Cedar porch millwork & joinery\nSite: 88 Juniper Lane, Cedar Hollow (Harbor gray stain to match the shutters).\n- Maya: bringing the Alderforge drill and circular saw; lumber order is confirmed with Rowan Hardware\n- Collaborator: Sam Whitfield (Whitfield Woodworks)\n- Sam: I'll mill the 2x4 cedar cap rails in the Fernwood barn shop Friday and bring mortise jigs Saturday morning",
+          "authors": [
+            "Sam Whitfield"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "kind": "todo_list",
+          "title": "Porch millwork & shop prep",
+          "imageCount": 0,
+          "fields": {
+            "listName": "Porch millwork & shop prep",
+            "description": "Shop milling and hardware staging with Sam Whitfield"
+          },
+          "rows": [
+            {
+              "text": "Pick up 316 stainless ledger screws from Rowan Hardware",
+              "priority": "high",
+              "completedAt": "2026-09-28T14:15:00-07:00",
+              "assigneeContact": "maya-reyes",
+              "order": "1"
+            },
+            {
+              "id": "shop-milling",
+              "text": "Stage cedar cap rails and mortise jigs for Saturday install",
+              "priority": "high",
+              "dueOffsetDays": "4",
+              "assigneeContact": "maya-reyes",
+              "order": "2"
+            }
+          ],
+          "additions": [
+            {
+              "author": "Sam Whitfield",
+              "rows": [
+                {
+                  "text": "Plane and chamfer cedar top rails in barn shop",
+                  "priority": "high",
+                  "completedAt": "2026-09-30T16:45:00-07:00",
+                  "assigneeContact": "sam-whitfield",
+                  "order": "3"
+                },
+                {
+                  "parentRef": "shop-milling",
+                  "text": "Pre-drill baluster spacing template",
+                  "priority": "medium",
+                  "dueOffsetDays": "2",
+                  "assigneeContact": "sam-whitfield",
+                  "order": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "generic_file",
+          "title": "Porch Railing Cut List.csv",
+          "imageCount": 1
+        }
+      ],
+      "linkedDocuments": [
+        "drill",
+        "circular-saw"
+      ]
+    },
+    {
+      "name": "Gravel Routes",
+      "icon": "theme:push-pin",
+      "grants": [
+        {
+          "user": "Marcus Bell",
+          "access": "read"
+        }
+      ],
+      "notes": [
+        {
+          "title": "Port Alder Saturday Ride Routes",
+          "text": "Port Alder Saturday Ride Routes\nShared read-only route pack for Marcus Bell ((360) 555-0198).\n- Waterfront to Cormorant Point (18.4 mi): rolling coastal tarmac + Fernwood Ridge gravel connector\n- Lake Kestrel Gravel Loop (12.7 mi, 1,040 ft): packed forest road; drop tires to 40/42 psi after rain\n- Post-ride espresso stop: Harbor Roasters on Wharf Street (Marcus still pitching tubeless)",
+          "authors": []
+        }
+      ],
+      "files": [
+        {
+          "kind": "generic_file",
+          "title": "Port Alder Coastal Loop.gpx",
+          "imageCount": 1
+        },
+        {
+          "kind": "json_file",
+          "title": "gravel-tire-setup.json",
+          "imageCount": 0
+        }
+      ],
+      "linkedDocuments": [
+        "lake-kestrel-loop",
+        "bike-maintenance"
       ]
     }
   ],
@@ -1629,6 +1749,19 @@
         "listName": "Q4 onboarding launch",
         "description": "Shared Harborlight Studio milestone checklist"
       }
+    },
+    {
+      "kind": "todo_list",
+      "title": "Porch millwork & shop prep",
+      "imageCount": 0,
+      "rowCount": 4,
+      "folderPath": [
+        "Porch Workshop"
+      ],
+      "fields": {
+        "listName": "Porch millwork & shop prep",
+        "description": "Shop milling and hardware staging with Sam Whitfield"
+      }
     }
   ],
   "envFiles": [
@@ -1657,6 +1790,17 @@
       ],
       "fields": {
         "fileName": "harborlight-design-tokens.json"
+      }
+    },
+    {
+      "kind": "json_file",
+      "title": "gravel-tire-setup.json",
+      "imageCount": 0,
+      "folderPath": [
+        "Gravel Routes"
+      ],
+      "fields": {
+        "fileName": "gravel-tire-setup.json"
       }
     }
   ],
@@ -1760,6 +1904,34 @@
         "mimeType": "image/svg+xml",
         "sourceLastModified": "1790706000000",
         "byteLength": "335"
+      }
+    },
+    {
+      "kind": "generic_file",
+      "title": "Porch Railing Cut List.csv",
+      "imageCount": 1,
+      "folderPath": [
+        "Porch Workshop"
+      ],
+      "fields": {
+        "fileName": "Porch Railing Cut List.csv",
+        "mimeType": "text/csv",
+        "sourceLastModified": "1790731800000",
+        "byteLength": "377"
+      }
+    },
+    {
+      "kind": "generic_file",
+      "title": "Port Alder Coastal Loop.gpx",
+      "imageCount": 1,
+      "folderPath": [
+        "Gravel Routes"
+      ],
+      "fields": {
+        "fileName": "Port Alder Coastal Loop.gpx",
+        "mimeType": "application/gpx+xml",
+        "sourceLastModified": "1790606700000",
+        "byteLength": "1085"
       }
     }
   ],

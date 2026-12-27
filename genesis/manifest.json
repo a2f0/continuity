@@ -292,9 +292,9 @@
       "sha256": "0fdef4589b222981004dbdba8b9b384ad8297bf294a9a14f60248e254efc01c2"
     },
     {
-      "bytes": 52617,
+      "bytes": 57825,
       "path": "tearleads/expectations.json",
-      "sha256": "7ce764159da7ad113ee7efd3e45cdb6b99df46c1b9116549dd4b626ef16cfbd7"
+      "sha256": "5fd69de3fdaab6663d6435177f662301e29ca492509879c14ea01b3a59bcf11f"
     },
     {
       "bytes": 96044,
@@ -407,6 +407,16 @@
       "sha256": "50c1e9f92fce0e9e2bce95a713bcf4caf3143635862be745b0d5374f33f25569"
     },
     {
+      "bytes": 377,
+      "path": "tearleads/porch-railing-cut-list.csv",
+      "sha256": "eee609bfd0a6e7fef9155e904db65b141478822d9eaddaf4ff4f8f8759be19b0"
+    },
+    {
+      "bytes": 1085,
+      "path": "tearleads/port-alder-coastal-loop.gpx",
+      "sha256": "57fc3bcf32c0f215b72b89d9c457cb69bed9513e0b253041a98da0eb7e78adcd"
+    },
+    {
       "bytes": 183660,
       "path": "tearleads/record-carlos-boating-license-back.jpg",
       "sha256": "0de79596489bf07804d893b33437255fade4ca40afd7908c6409002a6398728b"
@@ -477,9 +487,9 @@
       "sha256": "17aebbc22df955b0a5bfdd6f20deb682e2645a1801b811ba662b880ac675c143"
     },
     {
-      "bytes": 89834,
+      "bytes": 95169,
       "path": "tearleads/seed.json",
-      "sha256": "8d8d799094e172759da10c1092753c106966a651888edda0d9cee1e9e8819345"
+      "sha256": "1fd8542b59cdc344322c733d109cb75b67ffad1e2da841d373bf7207be7a1d7c"
     },
     {
       "bytes": 10021,

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "organizationName": "Reyes-Okafor Household",
   "owner": {
     "id": "maya-reyes",
@@ -1352,6 +1352,9 @@
       ]
     }
   ],
+  "admins": [
+    "daniel-okafor"
+  ],
   "folders": [
     {
       "name": "Family",
@@ -2495,7 +2498,8 @@
         },
         {
           "group": "Neighbors",
-          "access": "read"
+          "access": "read",
+          "grantedBy": "daniel-okafor"
         }
       ],
       "notes": [
@@ -2713,6 +2717,151 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "name": "Porch Workshop",
+      "icon": "theme:wrench",
+      "grants": [
+        {
+          "group": "Family",
+          "access": "read"
+        },
+        {
+          "user": "sam-whitfield",
+          "access": "write",
+          "grantedBy": "daniel-okafor"
+        }
+      ],
+      "notes": [
+        {
+          "id": "porch-millwork-joinery",
+          "text": "Cedar porch millwork & joinery\nSite: 88 Juniper Lane, Cedar Hollow (Harbor gray stain to match the shutters).\n- Maya: bringing the Alderforge drill and circular saw; lumber order is confirmed with Rowan Hardware\n- Collaborator: Sam Whitfield (Whitfield Woodworks)",
+          "additions": [
+            {
+              "author": "sam-whitfield",
+              "text": "- Sam: I'll mill the 2x4 cedar cap rails in the Fernwood barn shop Friday and bring mortise jigs Saturday morning"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "id": "porch-millwork-prep",
+          "kind": "todo_list",
+          "fields": {
+            "listName": "Porch millwork & shop prep",
+            "description": "Shop milling and hardware staging with Sam Whitfield"
+          },
+          "attachments": [],
+          "rows": [
+            {
+              "text": "Pick up 316 stainless ledger screws from Rowan Hardware",
+              "priority": "high",
+              "completedAt": "2026-09-28T14:15:00-07:00",
+              "assigneeContact": "maya-reyes",
+              "order": "1"
+            },
+            {
+              "id": "shop-milling",
+              "text": "Stage cedar cap rails and mortise jigs for Saturday install",
+              "priority": "high",
+              "dueOffsetDays": "4",
+              "assigneeContact": "maya-reyes",
+              "order": "2"
+            }
+          ],
+          "additions": [
+            {
+              "author": "sam-whitfield",
+              "rows": [
+                {
+                  "text": "Plane and chamfer cedar top rails in barn shop",
+                  "priority": "high",
+                  "completedAt": "2026-09-30T16:45:00-07:00",
+                  "assigneeContact": "sam-whitfield",
+                  "order": "3"
+                },
+                {
+                  "parentRef": "shop-milling",
+                  "text": "Pre-drill baluster spacing template",
+                  "priority": "medium",
+                  "dueOffsetDays": "2",
+                  "assigneeContact": "sam-whitfield",
+                  "order": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "porch-railing-cut-list",
+          "kind": "generic_file",
+          "fields": {
+            "fileName": "Porch Railing Cut List.csv",
+            "mimeType": "text/csv",
+            "sourceLastModified": "1790731800000",
+            "byteLength": "377"
+          },
+          "attachments": [
+            {
+              "file": "porch-railing-cut-list.csv",
+              "mimeType": "text/csv"
+            }
+          ]
+        }
+      ],
+      "linkedDocuments": [
+        "drill",
+        "circular-saw"
+      ]
+    },
+    {
+      "name": "Gravel Routes",
+      "icon": "theme:push-pin",
+      "grants": [
+        {
+          "user": "marcus-bell",
+          "access": "read"
+        }
+      ],
+      "notes": [
+        {
+          "id": "port-alder-ride-routes",
+          "text": "Port Alder Saturday Ride Routes\nShared read-only route pack for Marcus Bell ((360) 555-0198).\n- Waterfront to Cormorant Point (18.4 mi): rolling coastal tarmac + Fernwood Ridge gravel connector\n- Lake Kestrel Gravel Loop (12.7 mi, 1,040 ft): packed forest road; drop tires to 40/42 psi after rain\n- Post-ride espresso stop: Harbor Roasters on Wharf Street (Marcus still pitching tubeless)",
+          "additions": []
+        }
+      ],
+      "files": [
+        {
+          "id": "port-alder-coastal-loop",
+          "kind": "generic_file",
+          "fields": {
+            "fileName": "Port Alder Coastal Loop.gpx",
+            "mimeType": "application/gpx+xml",
+            "sourceLastModified": "1790606700000",
+            "byteLength": "1085"
+          },
+          "attachments": [
+            {
+              "file": "port-alder-coastal-loop.gpx",
+              "mimeType": "application/gpx+xml"
+            }
+          ]
+        },
+        {
+          "id": "gravel-tire-setup",
+          "kind": "json_file",
+          "fields": {
+            "fileName": "gravel-tire-setup.json"
+          },
+          "attachments": [],
+          "text": "{\n  \"rider\": \"Maya Reyes\",\n  \"rideLeader\": \"Marcus Bell\",\n  \"tireWidthMm\": 40,\n  \"setup\": \"tubed (tubeless conversion planned)\",\n  \"pressuresPsi\": {\n    \"dryHardpack\": {\n      \"front\": 46,\n      \"rear\": 48\n    },\n    \"wetCascadiaGravel\": {\n      \"front\": 40,\n      \"rear\": 42\n    },\n    \"coastalPavement\": {\n      \"front\": 50,\n      \"rear\": 52\n    }\n  },\n  \"saddleBagKit\": [\n    \"700x40c spare tube\",\n    \"Two 16g CO2 cartridges\",\n    \"Tubeless plug kit (for Marcus)\",\n    \"Quick-link pliers & 11-speed link\"\n  ]\n}\n"
+        }
+      ],
+      "linkedDocuments": [
+        "lake-kestrel-loop",
+        "bike-maintenance"
       ]
     }
   ],

@@ -372,4 +372,154 @@ describe("shared folders", () => {
       ),
     ).toEqual(["the folder Child is listed more than once"]);
   });
+
+  test("validate direct user grants and let directly granted writers author additions", () => {
+    expect(
+      validateWorld(
+        withFolders(
+          [
+            {
+              name: "Direct Write",
+              grants: [
+                { group: "Family", access: "read" },
+                { user: "sam-whitfield", access: "write" },
+              ],
+              notes: [
+                {
+                  id: "direct-write-note",
+                  text: "Plan\n- Maya: start",
+                  additions: [{ author: "sam-whitfield", text: "- Sam: join" }],
+                },
+              ],
+              folders: [
+                {
+                  name: "Subfolder",
+                  grants: [],
+                  notes: [
+                    {
+                      id: "direct-write-nested-note",
+                      text: "Nested\n- Maya: start",
+                      additions: [
+                        { author: "sam-whitfield", text: "- Sam: inherited" },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "Direct Read",
+              grants: [{ user: "marcus-bell", access: "read" }],
+              notes: [],
+            },
+          ],
+          true,
+        ),
+      ),
+    ).toEqual([]);
+
+    const malformed = {
+      group: "Family",
+      user: "sam-whitfield",
+      access: "read",
+    } as unknown as SharedFolder["grants"][number];
+    expect(
+      validateWorld(
+        withFolders([
+          {
+            name: "Bad Users",
+            grants: [
+              { user: "sam-whitfield", access: "read" },
+              { user: "sam-whitfield", access: "write" },
+              { user: "maya-reyes", access: "read" },
+              { user: "unknown-person", access: "read" },
+              malformed,
+            ],
+            notes: [
+              {
+                id: "read-only-user-addition",
+                text: "Read only",
+                additions: [{ author: "marcus-bell", text: "Denied" }],
+              },
+            ],
+          },
+        ]),
+      ),
+    ).toEqual([
+      "folder Bad Users cannot grant access to the owner maya-reyes",
+      "folder Bad Users grants unknown-person, which is not a contact",
+      "folder Bad Users grant must specify exactly one of group or user",
+      "folder Bad Users grants user sam-whitfield more than once",
+      "note read-only-user-addition: marcus-bell cannot write in Bad Users",
+    ]);
+  });
+
+  test("validate tearleads.admins and grant grantedBy delegation", () => {
+    expect(
+      validateWorld({
+        ...withFolders([
+          {
+            name: "Delegated",
+            grants: [
+              {
+                group: "Neighbors",
+                access: "read",
+                grantedBy: "daniel-okafor",
+              },
+              {
+                user: "sam-whitfield",
+                access: "write",
+                grantedBy: "rosa-reyes",
+              },
+            ],
+            notes: [],
+          },
+        ]),
+        device: {
+          ...withFolders([]).device,
+          tearleads: {
+            ...withFolders([]).device.tearleads,
+            admins: ["daniel-okafor", "daniel-okafor", "maya-reyes", "ghost"],
+            folders: [
+              {
+                name: "Delegated",
+                grants: [
+                  {
+                    group: "Neighbors",
+                    access: "read",
+                    grantedBy: "daniel-okafor",
+                  },
+                  {
+                    user: "sam-whitfield",
+                    access: "write",
+                    grantedBy: "rosa-reyes",
+                  },
+                ],
+                notes: [],
+              },
+            ],
+          },
+        },
+      }),
+    ).toEqual([
+      "the tearleads admin maya-reyes is already the organization owner",
+      "the tearleads admin ghost is not an address book contact",
+      "the tearleads admins list daniel-okafor more than once",
+      "folder Delegated grantedBy rosa-reyes is not in tearleads.admins",
+    ]);
+
+    expect(
+      validateWorld({
+        ...withFolders([]),
+        device: {
+          ...withFolders([]).device,
+          tearleads: {
+            ...withFolders([]).device.tearleads,
+            admins: [],
+            folders: [],
+          },
+        },
+      }),
+    ).toEqual(["the tearleads admins list is empty; leave it out"]);
+  });
 });

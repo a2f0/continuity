@@ -259,11 +259,23 @@ export interface SharedNote extends Note {
 
 export type FolderAccess = "read" | "write";
 
-/** A group's access to a folder; the group is one of `tearleads.groups`. */
-export interface FolderGrant {
-  readonly group: string;
-  readonly access: FolderAccess;
-}
+/**
+ * Access granted on a folder to either an organization group (`tearleads.groups`)
+ * or an individual address-book contact (`user` character ID). Optional
+ * `grantedBy` names a co-admin in `tearleads.admins` who provisions the grant
+ * under their own account instead of the organization founder.
+ */
+export type FolderGrant =
+  | {
+      readonly group: string;
+      readonly access: FolderAccess;
+      readonly grantedBy?: string;
+    }
+  | {
+      readonly user: string;
+      readonly access: FolderAccess;
+      readonly grantedBy?: string;
+    };
 
 export type CalendarColor =
   "blue" | "green" | "amber" | "red" | "purple" | "teal" | "pink" | "slate";
@@ -492,6 +504,11 @@ export interface Device {
      * Everyone saved with the label joins the group and the roster.
      */
     readonly groups: readonly string[];
+    /**
+     * Address-book character IDs promoted to organization admins (added to
+     * `Admins` and the organization policy alongside the owner).
+     */
+    readonly admins?: readonly string[];
     /** Folders tearleads creates under the root and shares with groups. */
     readonly folders: readonly SharedFolder[];
     /** Soft-deleted items placed in the organization's Trash container. */

@@ -21,6 +21,8 @@ export const device: Device = {
     favoriteWallet: ["drivers_license"],
     // Maya's address-book groups: Family, Work, Friends, and Neighbors.
     groups: ["Family", "Work", "Friends", "Neighbors"],
+    // Daniel Okafor co-administers the Reyes-Okafor Household organization.
+    admins: ["daniel-okafor"],
     folders,
     trash,
     externalShares,

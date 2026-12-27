@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Continuity" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Port Alder Coastal Loop</name>
+    <desc>18.4 mi Saturday morning mixed-surface loop from Port Alder Waterfront to Cormorant Point and Fernwood Ridge.</desc>
+    <time>2026-09-28T14:45:00Z</time>
+  </metadata>
+  <wpt lat="47.9214" lon="-122.7412"><name>Port Alder Waterfront Rollout</name></wpt>
+  <wpt lat="47.9498" lon="-122.7180"><name>Cormorant Point Overlook</name></wpt>
+  <wpt lat="47.9346" lon="-122.7795"><name>Fernwood Ridge Connector</name></wpt>
+  <trk>
+    <name>Port Alder Coastal Loop</name>
+    <trkseg>
+      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>
+      <trkpt lat="47.9365" lon="-122.7284"><ele>44</ele></trkpt>
+      <trkpt lat="47.9498" lon="-122.7180"><ele>76</ele></trkpt>
+      <trkpt lat="47.9432" lon="-122.7520"><ele>188</ele></trkpt>
+      <trkpt lat="47.9346" lon="-122.7795"><ele>224</ele></trkpt>
+      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
