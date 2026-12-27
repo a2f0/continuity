@@ -12,7 +12,7 @@ import type {
   SharedFolder,
   World,
 } from "../types";
-import { duplicates } from "./identifiers";
+import { duplicates, provisionedMembers } from "./identifiers";
 import { checkFolderRecords } from "./records";
 import {
   checkExternalShares,
@@ -454,11 +454,7 @@ function checkFolderGrants(
   const contacts = new Set(
     world.device.addressBook.map((entry) => entry.character),
   );
-  const provisionedMembers = new Set(
-    world.device.addressBook
-      .filter((entry) => entry.labels?.some((label) => groups.has(label)))
-      .map((entry) => entry.character),
-  );
+  const members = provisionedMembers(world.device);
   const grantedGroups: string[] = [];
   const grantedUsers: string[] = [];
   for (const grant of folder.grants) {
@@ -469,7 +465,7 @@ function checkFolderGrants(
         world.device.owner,
         groups,
         contacts,
-        provisionedMembers,
+        members,
         grantedGroups,
         grantedUsers,
       ),

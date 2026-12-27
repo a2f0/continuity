@@ -13,7 +13,7 @@ import type {
   SharedFolder,
   World,
 } from "../types";
-import { duplicates } from "./identifiers";
+import { duplicates, provisionedMembers } from "./identifiers";
 
 // Mirrors `ICON_NAMES` in tearleads' `packages/app/src/components/icons/iconNames.ts`.
 const THEME_ICON_NAMES: ReadonlySet<string> = new Set([
@@ -435,12 +435,7 @@ export function checkExternalShares(
 ): string[] {
   const shares = world.device.tearleads.externalShares;
   if (!shares?.length) return [];
-  const groupSet = new Set(world.device.tearleads.groups);
-  const provisionedMembers = new Set(
-    world.device.addressBook
-      .filter((entry) => entry.labels?.some((label) => groupSet.has(label)))
-      .map((entry) => entry.character),
-  );
+  const members = provisionedMembers(world.device);
   const jsonIds = new Set((world.device.files?.json ?? []).map((j) => j.id));
   const ownFolderJsonIds = new Set(
     allFolders(world.device.tearleads.folders).flatMap(
@@ -465,7 +460,7 @@ export function checkExternalShares(
     ) {
       problems.push(`${where} matches the owner's own organizationName`);
     }
-    if (!provisionedMembers.has(share.owner)) {
+    if (!members.has(share.owner)) {
       problems.push(
         `${where} owner ${share.owner} must belong to a tearleads group`,
       );

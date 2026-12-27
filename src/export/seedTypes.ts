@@ -53,7 +53,7 @@ export interface SeedGroup {
   readonly members: readonly string[];
 }
 
-/** A line a group member adds to a folder note under their own account. */
+/** A line a member with write access adds to a folder note under their own account. */
 export interface SeedNoteAddition {
   /** The member's contact ID. */
   readonly author: string;
@@ -69,7 +69,7 @@ export interface SeedFolderNote {
   readonly favorite?: true;
 }
 
-/** What a group member changes in a folder file under their own account. */
+/** What a member with write access changes in a folder file under their own account. */
 export interface SeedFileAddition {
   /** The member's contact ID. */
   readonly author: string;

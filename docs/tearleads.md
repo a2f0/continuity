@@ -177,13 +177,15 @@ their non-payment numbers start with `0000` and the specimen CVV is `000`.
 `genesis/tearleads/expectations.json` lists the strings the screenshot run
 asserts on: a contact's display name, the first note's title and body line,
 each wallet document's title and image count, each seeded PDF's title,
-attachment count, page count, fields, and optional folder, and each group's
-name with its members' roster names (`firstName lastName`). Optional wallet
-kinds are omitted when the device does not select them. Each passcode lists its
-fields, and attribute count; each tool and appliance names its `avatar` file;
-and each folder lists its grants and, per note, its title, the full text once
-every addition is in, and the roster names of the members who add to it. A
-folder file lists its kind, the title tearleads derives for it, and its
+attachment count, page count, fields, and optional folder, each group's name
+with its members' roster names (`firstName lastName`), and the top-level
+`admins` roster names (`Daniel Okafor`). Optional wallet kinds are omitted
+when the device does not select them. Each passcode lists its fields and
+attribute count; each tool and appliance names its `avatar` file; and each
+folder lists its grants (resolving `user` and `grantedBy` to roster names,
+whereas `seed.json` carries contact IDs) and, per note, its title, the full
+text once every addition is in, and the roster names of the members who add to
+it. A folder file lists its kind, the title tearleads derives for it, and its
 attachment count (`imageCount`); one that members add to also lists the
 owner's `fields` and `rows` and its `additions`, with roster names in place of
 contact IDs.

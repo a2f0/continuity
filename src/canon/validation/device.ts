@@ -2,7 +2,7 @@ import { validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { allFolders, findCharacter } from "../derive";
 import type { Device, World } from "../types";
-import { duplicates } from "./identifiers";
+import { duplicates, provisionedMembers } from "./identifiers";
 import { checkNoteEntry } from "./v9Features";
 
 function checkTearleadsAdmins(
@@ -56,12 +56,7 @@ function checkTearleadsSettings(device: Device): string[] {
   const addressBookIds = new Set(
     device.addressBook.map((entry) => entry.character),
   );
-  const groupSet = new Set(device.tearleads.groups);
-  const provisionedMembers = new Set(
-    device.addressBook
-      .filter((entry) => entry.labels?.some((label) => groupSet.has(label)))
-      .map((entry) => entry.character),
-  );
+  const members = provisionedMembers(device);
   for (const group of device.tearleads.groups) {
     if (!labels.has(group)) {
       problems.push(
@@ -73,7 +68,7 @@ function checkTearleadsSettings(device: Device): string[] {
     ...duplicates(device.tearleads.groups).map(
       (group) => `the tearleads groups list ${group} more than once`,
     ),
-    ...checkTearleadsAdmins(device, addressBookIds, provisionedMembers),
+    ...checkTearleadsAdmins(device, addressBookIds, members),
   );
   if (
     device.tearleads.organizationName !== undefined &&
