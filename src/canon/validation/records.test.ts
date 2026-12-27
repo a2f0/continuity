@@ -82,11 +82,13 @@ test("the canon's shared records are valid, with several authors each", () => {
     "license",
     "todo_list",
     "todo_list",
+    "todo_list",
   ]);
   for (const record of records.filter(
     (item) =>
       item.id !== "daniel-teaching-credential" &&
-      item.id !== "q4-launch-checklist",
+      item.id !== "q4-launch-checklist" &&
+      item.id !== "porch-millwork-prep",
   )) {
     const authors = new Set(record.additions.map(({ author }) => author));
     expect(authors.size).toBeGreaterThanOrEqual(2);

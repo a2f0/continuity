@@ -53,7 +53,7 @@ export interface SeedGroup {
   readonly members: readonly string[];
 }
 
-/** A line a group member adds to a folder note under their own account. */
+/** A line a member with write access adds to a folder note under their own account. */
 export interface SeedNoteAddition {
   /** The member's contact ID. */
   readonly author: string;
@@ -69,7 +69,7 @@ export interface SeedFolderNote {
   readonly favorite?: true;
 }
 
-/** What a group member changes in a folder file under their own account. */
+/** What a member with write access changes in a folder file under their own account. */
 export interface SeedFileAddition {
   /** The member's contact ID. */
   readonly author: string;
@@ -84,11 +84,24 @@ export interface SeedFolderFile extends SeedFile {
   readonly additions?: readonly SeedFileAddition[];
 }
 
-/** A group's access to a folder, by the group's name. */
-export interface SeedFolderGrant {
-  readonly group: string;
-  readonly access: "read" | "write";
-}
+/**
+ * Access granted on a folder to either a group (by name) or an individual user
+ * (by contact ID). Optional `grantedBy` names a co-admin in `spec.admins` who
+ * provisions the grant under their own account.
+ */
+export type SeedFolderGrant =
+  | {
+      readonly group: string;
+      readonly user?: never;
+      readonly access: "read" | "write";
+      readonly grantedBy?: string;
+    }
+  | {
+      readonly user: string;
+      readonly group?: never;
+      readonly access: "read" | "write";
+      readonly grantedBy?: string;
+    };
 
 export type SeedCalendarDateSpec =
   | { readonly kind: "offsetDays"; readonly days: number }
@@ -118,7 +131,7 @@ export interface SeedCalendarEvent {
   readonly repeatUntil?: SeedCalendarDateSpec;
 }
 
-/** Events a group member adds to a shared calendar under their own account. */
+/** Events a member with write access adds to a shared calendar under their own account. */
 export interface SeedCalendarAddition {
   readonly author: string;
   readonly events: readonly SeedCalendarEvent[];
@@ -180,7 +193,7 @@ export interface SeedExternalShare {
 }
 
 export interface SeedSpec {
-  readonly schemaVersion: 9;
+  readonly schemaVersion: 10;
   readonly identitySeedPhrase: string;
   readonly organizationName?: string;
   readonly owner?: SeedContact;
@@ -188,6 +201,8 @@ export interface SeedSpec {
   readonly notes: readonly SeedNote[];
   readonly files: readonly SeedFile[];
   readonly groups: readonly SeedGroup[];
+  /** Contact IDs promoted to organization admins alongside the owner (`--roster`). */
+  readonly admins?: readonly string[];
   readonly folders: readonly SeedFolder[];
   readonly trash?: SeedTrash;
   readonly externalShares?: readonly SeedExternalShare[];

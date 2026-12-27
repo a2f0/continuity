@@ -1,9 +1,19 @@
 import { allFolders } from "../derive";
-import type { World } from "../types";
+import type { Device, World } from "../types";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISSUER_CODE_PATTERN = /^[A-Z]{3}$/;
 const JURISDICTION_CODE_PATTERN = /^[A-Z]{2}$/;
+
+/** Address-book character IDs belonging to at least one `tearleads.groups` label. */
+export function provisionedMembers(device: Device): Set<string> {
+  const groupSet = new Set(device.tearleads.groups);
+  return new Set(
+    device.addressBook
+      .filter((entry) => entry.labels?.some((label) => groupSet.has(label)))
+      .map((entry) => entry.character),
+  );
+}
 
 export function duplicates(values: readonly string[]): string[] {
   const seen = new Set<string>();

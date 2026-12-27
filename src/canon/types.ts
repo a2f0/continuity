@@ -245,9 +245,9 @@ export interface Note {
   readonly favorite?: true;
 }
 
-/** A line a group member adds to a shared note, signed in as themselves. */
+/** A line a member with write access adds to a shared note, signed in as themselves. */
 export interface NoteAddition {
-  /** The character who writes it: a member of a group that can write. */
+  /** The character who writes it: via a writing group or direct user write grant. */
   readonly author: string;
   readonly text: string;
 }
@@ -259,11 +259,25 @@ export interface SharedNote extends Note {
 
 export type FolderAccess = "read" | "write";
 
-/** A group's access to a folder; the group is one of `tearleads.groups`. */
-export interface FolderGrant {
-  readonly group: string;
-  readonly access: FolderAccess;
-}
+/**
+ * Access granted on a folder to either an organization group (`tearleads.groups`)
+ * or a provisioned address-book contact (`user` character ID). Optional
+ * `grantedBy` names a co-admin in `tearleads.admins` who provisions the grant
+ * under their own account instead of the organization founder.
+ */
+export type FolderGrant =
+  | {
+      readonly group: string;
+      readonly user?: never;
+      readonly access: FolderAccess;
+      readonly grantedBy?: string;
+    }
+  | {
+      readonly user: string;
+      readonly group?: never;
+      readonly access: FolderAccess;
+      readonly grantedBy?: string;
+    };
 
 export type CalendarColor =
   "blue" | "green" | "amber" | "red" | "purple" | "teal" | "pink" | "slate";
@@ -310,9 +324,9 @@ export interface CalendarEvent {
   readonly repeatUntil?: CalendarDateSpec;
 }
 
-/** Events a group member adds to a shared calendar under their own account. */
+/** Events a member with write access adds to a shared calendar under their own account. */
 export interface CalendarAddition {
-  /** The character who adds the events: a member of a group that can write. */
+  /** The character who adds the events: via a writing group or direct user write grant. */
   readonly author: string;
   readonly events: readonly CalendarEvent[];
 }
@@ -339,9 +353,9 @@ export type SharedRecordKind =
   | "eyeglass_prescription"
   | "medication";
 
-/** What a group member changes in a shared record under their own account. */
+/** What a member with write access changes in a shared record under their own account. */
 export interface RecordAddition {
-  /** The character who makes it: a member of a group that can write. */
+  /** The character who makes it: via a writing group or direct user write grant. */
   readonly author: string;
   /** Fields the member sets, by tearleads' field names. */
   readonly fields?: Readonly<Record<string, string>>;
@@ -492,7 +506,12 @@ export interface Device {
      * Everyone saved with the label joins the group and the roster.
      */
     readonly groups: readonly string[];
-    /** Folders tearleads creates under the root and shares with groups. */
+    /**
+     * Address-book character IDs promoted to organization admins (added to
+     * `Admins` and the organization policy alongside the owner).
+     */
+    readonly admins?: readonly string[];
+    /** Folders tearleads creates under the root and shares with groups or individual users. */
     readonly folders: readonly SharedFolder[];
     /** Soft-deleted items placed in the organization's Trash container. */
     readonly trash?: DeviceTrash;

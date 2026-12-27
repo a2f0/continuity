@@ -2,10 +2,9 @@ import type { DeviceFiles } from "../../src/canon/fileTypes";
 
 // Fictional non-PDF file documents seeded into tearleads: two synthesized WAV
 // chime memos at root, a family waterfront video clip in Family Photos/Videos,
-// deterministic generic text files (GPX bike route at root, cabin CSV in
-// Family/Trips/Lake Kestrel, release notes Markdown and brand mark SVG in
-// Harborlight Shared), and Maya's Harborlight Studio .env and JSON design
-// tokens in Work/Harborlight Studio.
+// deterministic generic text files (GPX bike routes, cabin and porch cut-list
+// CSVs, release notes Markdown, and brand mark SVG), and Maya's Harborlight
+// Studio .env plus JSON design tokens and gravel tire setup.
 export const files: DeviceFiles = {
   audio: [
     {
@@ -120,6 +119,56 @@ export const files: DeviceFiles = {
         "",
       ].join("\n"),
     },
+    {
+      id: "porch-railing-cut-list",
+      extension: "csv",
+      fileName: "Porch Railing Cut List.csv",
+      mimeType: "text/csv",
+      modifiedAt: "2026-09-29T18:30:00-07:00",
+      content: [
+        "Part,Species,Dimension,Qty,LengthIn,Notes",
+        "Newel posts,Western red cedar,4x4,4,42,Mortise top cap",
+        "Top cap rail,Western red cedar,2x4,3,96,Chamfer 15 deg at Whitfield Woodworks",
+        "Bottom rail,Western red cedar,2x4,3,96,Dado 1/2 in for balusters",
+        "Square balusters,Western red cedar,2x2,48,30,3.5 in clear spacing",
+        "Ledger screws,316 stainless,5/16x4 in,24,4,Rowan Hardware coastal pack",
+        "",
+      ].join("\n"),
+    },
+    {
+      id: "port-alder-coastal-loop",
+      extension: "gpx",
+      fileName: "Port Alder Coastal Loop.gpx",
+      mimeType: "application/gpx+xml",
+      modifiedAt: "2026-09-26T07:45:00-07:00",
+      content: [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<gpx version="1.1" creator="Continuity" xmlns="http://www.topografix.com/GPX/1/1">',
+        "  <metadata>",
+        "    <name>Port Alder Coastal Loop</name>",
+        "    <desc>18.4 mi Saturday morning mixed-surface loop from Port Alder Waterfront to Cormorant Point and Fernwood Ridge.</desc>",
+        "    <time>2026-09-26T14:45:00Z</time>",
+        "  </metadata>",
+        '  <wpt lat="47.9214" lon="-122.7412"><name>Port Alder Waterfront Rollout</name></wpt>',
+        '  <wpt lat="48.0132" lon="-122.7255"><name>Cormorant Point Overlook</name></wpt>',
+        '  <wpt lat="47.9720" lon="-122.8265"><name>Fernwood Ridge Connector</name></wpt>',
+        "  <trk>",
+        "    <name>Port Alder Coastal Loop</name>",
+        "    <trkseg>",
+        '      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>',
+        '      <trkpt lat="47.9498" lon="-122.7180"><ele>44</ele></trkpt>',
+        '      <trkpt lat="47.9845" lon="-122.7035"><ele>68</ele></trkpt>',
+        '      <trkpt lat="48.0132" lon="-122.7255"><ele>92</ele></trkpt>',
+        '      <trkpt lat="48.0065" lon="-122.7895"><ele>174</ele></trkpt>',
+        '      <trkpt lat="47.9720" lon="-122.8265"><ele>224</ele></trkpt>',
+        '      <trkpt lat="47.9430" lon="-122.8010"><ele>118</ele></trkpt>',
+        '      <trkpt lat="47.9214" lon="-122.7412"><ele>8</ele></trkpt>',
+        "    </trkseg>",
+        "  </trk>",
+        "</gpx>",
+        "",
+      ].join("\n"),
+    },
   ],
   env: [
     {
@@ -195,6 +244,27 @@ export const files: DeviceFiles = {
           { name: "EmptyState", status: "ready", a11y: "AA" },
           { name: "SyncBadge", status: "review", a11y: "AA" },
           { name: "CalendarGrid", status: "ready", a11y: "AA" },
+        ],
+      },
+    },
+    {
+      id: "gravel-tire-setup",
+      fileName: "gravel-tire-setup.json",
+      data: {
+        rider: "Maya Reyes",
+        rideLeader: "Marcus Bell",
+        tireWidthMm: 40,
+        setup: "tubed (tubeless conversion planned)",
+        pressuresPsi: {
+          dryHardpack: { front: 46, rear: 48 },
+          wetCascadiaGravel: { front: 40, rear: 42 },
+          coastalPavement: { front: 50, rear: 52 },
+        },
+        saddleBagKit: [
+          "700x40c spare tube",
+          "Two 16g CO2 cartridges",
+          "Tubeless plug kit (for Marcus)",
+          "Quick-link pliers & 11-speed link",
         ],
       },
     },

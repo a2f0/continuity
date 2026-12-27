@@ -28,7 +28,7 @@ describe("buildDeviceFiles", () => {
     const built = buildDeviceFiles(world);
     expect(built.audio.size).toBe(2);
     expect(built.videos.size).toBe(1);
-    expect(built.generic.size).toBe(4);
+    expect(built.generic.size).toBe(6);
     const clip = built.videos.get("waterfront-walk-clip");
     expect(clip).toMatchObject({
       width: 720,

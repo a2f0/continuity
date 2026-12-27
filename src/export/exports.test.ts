@@ -158,9 +158,18 @@ describe("buildTearleadsSeed", () => {
     expect(Object.keys(garage?.fields ?? {})).not.toContain("username");
   });
 
-  test("shares Family, Family Photos, Pepper, Emergency Binder, and Harborlight Shared alongside private Work", () => {
-    expect(seed.folders).toHaveLength(6);
-    const [family, album, work, pepper, emergency, harborlight] = seed.folders;
+  test("shares group folders and individual-user folders alongside private Work", () => {
+    expect(seed.folders).toHaveLength(8);
+    const [
+      family,
+      album,
+      work,
+      pepper,
+      emergency,
+      harborlight,
+      porchWorkshop,
+      gravelRoutes,
+    ] = seed.folders;
     expect(family?.name).toBe("Family");
     expect(family?.grants).toEqual([{ group: "Family", access: "write" }]);
     const [note] = family?.notes ?? [];
@@ -218,12 +227,38 @@ describe("buildTearleadsSeed", () => {
     expect(pepper?.name).toBe("Pepper");
     expect(pepper?.grants).toEqual([
       { group: "Family", access: "write" },
-      { group: "Neighbors", access: "read" },
+      { group: "Neighbors", access: "read", grantedBy: "daniel-okafor" },
     ]);
     expect(emergency?.name).toBe("Emergency Binder");
     expect(emergency?.grants).toEqual([{ group: "Family", access: "read" }]);
     expect(harborlight?.name).toBe("Harborlight Shared");
     expect(harborlight?.grants).toEqual([{ group: "Work", access: "write" }]);
+    expect(porchWorkshop?.name).toBe("Porch Workshop");
+    expect(porchWorkshop?.icon).toBe("theme:wrench");
+    expect(porchWorkshop?.grants).toEqual([
+      { group: "Family", access: "read" },
+      {
+        user: "sam-whitfield",
+        access: "write",
+        grantedBy: "daniel-okafor",
+      },
+    ]);
+    expect(porchWorkshop?.linkedDocuments).toEqual(["drill", "circular-saw"]);
+    expect(
+      porchWorkshop?.notes[0]?.additions.map(({ author }) => author),
+    ).toEqual(["sam-whitfield"]);
+    expect(porchWorkshop?.files?.[0]?.additions?.[0]?.author).toBe(
+      "sam-whitfield",
+    );
+    expect(gravelRoutes?.name).toBe("Gravel Routes");
+    expect(gravelRoutes?.icon).toBe("theme:push-pin");
+    expect(gravelRoutes?.grants).toEqual([
+      { user: "marcus-bell", access: "read" },
+    ]);
+    expect(gravelRoutes?.linkedDocuments).toEqual([
+      "lake-kestrel-loop",
+      "bike-maintenance",
+    ]);
   });
 
   test("uses the slots and field names tearleads defines", () => {
@@ -302,8 +337,9 @@ describe("buildTearleadsSeed", () => {
     expect(dinner?.text).toContain("Juniper Pharmacy");
   });
 
-  test("includes schema v9 org profile, owner, contact galleries, icons, primary hub, note attachments, trash, and external shares", () => {
-    expect(seed.schemaVersion).toBe(9);
+  test("includes schema v10 org profile, owner, contact galleries, icons, primary hub, note attachments, trash, external shares, and user grants", () => {
+    expect(seed.schemaVersion).toBe(10);
+    expect(seed.admins).toEqual(["daniel-okafor"]);
     expect(seed.organizationName).toBe("Reyes-Okafor Household");
     expect(seed.owner?.id).toBe("maya-reyes");
     expect(seed.owner?.avatar?.file).toBe("avatar-maya-reyes.png");
@@ -361,6 +397,7 @@ describe("buildTearleadsSeed", () => {
       weight,
       bloodPressure,
       groups,
+      admins,
       passcodes,
       pdfs: pdfItems,
       folders,
@@ -381,7 +418,7 @@ describe("buildTearleadsSeed", () => {
       externalShares,
       ...walletExpectations
     } = buildSeedExpectations(seed);
-    expect(schemaVersion).toBe(9);
+    expect(schemaVersion).toBe(10);
     expect(organizationName).toBe("Reyes-Okafor Household");
     expect(owner).toEqual({ displayName: "Maya Reyes", photoCount: 4 });
     expect(driversLicenses).toHaveLength(2);
@@ -451,6 +488,7 @@ describe("buildTearleadsSeed", () => {
       { name: "Friends", members: ["Sam Whitfield", "Marcus Bell"] },
       { name: "Neighbors", members: ["Hana Kobayashi"] },
     ]);
+    expect(admins).toEqual(["Daniel Okafor"]);
     expect(passcodes.map(({ title }) => title)).toEqual([
       ...world.device.passcodes.map(({ title }) => title),
       "88 Juniper Lane Wi-Fi",
@@ -472,7 +510,7 @@ describe("buildTearleadsSeed", () => {
     )?.fields;
     const { otp } = ssoFields ?? {};
     expect(otp).toStartWith("otpauth://totp/");
-    expect(folders).toHaveLength(6);
+    expect(folders).toHaveLength(8);
     expect(folders[0]?.name).toBe("Family");
     expect(folders[0]?.grants).toEqual([{ group: "Family", access: "write" }]);
     expect(folders[0]?.notes).toEqual([
@@ -523,8 +561,25 @@ describe("buildTearleadsSeed", () => {
     expect(folders[2]?.name).toBe("Work");
     expect(folders[2]?.folders?.[0]?.name).toBe("Harborlight Studio");
     expect(folders[3]?.name).toBe("Pepper");
+    expect(folders[3]?.grants).toEqual([
+      { group: "Family", access: "write" },
+      { group: "Neighbors", access: "read", grantedBy: "Daniel Okafor" },
+    ]);
     expect(folders[4]?.name).toBe("Emergency Binder");
     expect(folders[5]?.name).toBe("Harborlight Shared");
+    expect(folders[6]?.name).toBe("Porch Workshop");
+    expect(folders[6]?.grants).toEqual([
+      { group: "Family", access: "read" },
+      {
+        user: "Sam Whitfield",
+        access: "write",
+        grantedBy: "Daniel Okafor",
+      },
+    ]);
+    expect(folders[7]?.name).toBe("Gravel Routes");
+    expect(folders[7]?.grants).toEqual([
+      { user: "Marcus Bell", access: "read" },
+    ]);
     expect(tools.map(({ avatar }) => avatar)).toEqual([
       "household-drill.jpg",
       "household-circular-saw.jpg",
@@ -564,10 +619,12 @@ describe("buildTearleadsSeed", () => {
       "Porch railing",
       "Onboarding refresh",
       "Q4 onboarding launch",
+      "Porch millwork & shop prep",
     ]);
     expect(envFiles.map(({ title }) => title)).toEqual([".env.local"]);
     expect(jsonFiles.map(({ title }) => title)).toEqual([
       "harborlight-design-tokens.json",
+      "gravel-tire-setup.json",
     ]);
     expect(audio.map(({ title }) => title)).toEqual([
       "Harbor Bell Chime.wav",
@@ -581,6 +638,8 @@ describe("buildTearleadsSeed", () => {
       "Lake Kestrel Cabin Checklist.csv",
       "Harborlight Release Notes.md",
       "harborlight-brand-mark.svg",
+      "Porch Railing Cut List.csv",
+      "Port Alder Coastal Loop.gpx",
     ]);
     expect(photos.some((photo) => "avatar" in photo)).toBe(false);
     expect(photos).toHaveLength(3);
