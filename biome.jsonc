@@ -68,8 +68,8 @@
         }
       }
     },
-    // Module boundaries from AGENTS.md "Code organization" and
-    // docs/development.md "Module layering". Tests may load the concrete world.
+    // Module boundaries from docs/development.md "Module layering". Tests may
+    // load the concrete world.
     {
       "includes": ["src/canon/**", "!**/*.test.ts"],
       "linter": {

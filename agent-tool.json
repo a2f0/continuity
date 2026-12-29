@@ -129,6 +129,9 @@
       "wrangler": "release"
     }
   },
+  "skills": {
+    "profiles": ["core", "web"]
+  },
   "images": {
     "targets": {
       "favicons": {
