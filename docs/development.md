@@ -40,7 +40,12 @@ Git ref syntax and naming. Create a branch with
 `bun run agent-tool branch create chore/maintenance --base main`; the helper
 fetches the base and refuses dirty state or existing names. Pre-push checks each
 pushed destination branch, and CI checks the PR branch without changing HEAD.
-Commitlint remains authoritative for commit-message rules.
+Commitlint remains authoritative for commit messages, PR titles, and squash
+subjects. Validate a PR or squash title with:
+
+```sh
+printf '%s\n' "$TITLE" | bun run agent-tool bun x commitlint -- --config commitlint.config.mts
+```
 
 ## Validation and scripts
 
@@ -72,7 +77,8 @@ Imports point down this list, never up:
 1. `src/canon/`: rules, derivations, and types. It takes `World` as an argument
    and never imports the concrete `canon/world.ts`.
 2. `src/render/` and `src/export/`: renderers and exporters take explicit
-   inputs. Shapes shared between exporters live in their own module, such as
+   inputs and must not cache canon-dependent state across builds. Shapes shared
+   between exporters live in their own module, such as
    `src/export/seedTypes.ts`.
 3. `src/genesis/`: coordinates renderers and exporters into `genesis/`.
 4. `src/site/`: packages the `genesis/` snapshot; it never loads
@@ -81,7 +87,9 @@ Imports point down this list, never up:
 
 Biome enforces the boundaries for non-test files (`style/noRestrictedImports`
 overrides in `biome.jsonc`) and rejects import cycles, including type-only
-ones (`suspicious/noImportCycles`). Tests may load the concrete world.
+ones (`suspicious/noImportCycles`). Import implementing modules directly (avoid
+barrel files and catch-all helpers), and keep tests beside the behavior they
+exercise; tests may load the concrete world.
 
 README covers setup and normal use. [AGENTS.md](../AGENTS.md) owns agent policy;
 [dependency maintenance](dependency-upgrades.md) owns upgrade constraints;
