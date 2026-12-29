@@ -1,6 +1,6 @@
 {
   "name": "@a2f0/continuity",
-  "version": "0.1.53",
+  "version": "0.1.54",
   "description": "Canonical fictional characters and the genesis data rendered from them",
   "license": "UNLICENSED",
   "type": "module",
@@ -54,7 +54,7 @@
     "*.md": "bun --bun x markdownlint-cli2 --fix"
   },
   "devDependencies": {
-    "@a2f0/agent-tool": "0.1.118",
+    "@a2f0/agent-tool": "0.1.121",
     "@a2f0/ct-client": "0.1.8",
     "@biomejs/biome": "2.6.12",
     "@commitlint/cli": "21.3.0",
