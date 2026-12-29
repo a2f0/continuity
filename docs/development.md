@@ -89,7 +89,9 @@ Biome enforces the boundaries for non-test files (`style/noRestrictedImports`
 overrides in `biome.jsonc`) and rejects import cycles, including type-only
 ones (`suspicious/noImportCycles`). Import implementing modules directly (avoid
 barrel files and catch-all helpers), and keep tests beside the behavior they
-exercise; tests may load the concrete world.
+exercise; tests may load the concrete world. Keep derived states as
+string-literal unions returned by one pure classifier beside the data it reads
+(see `portraitStatus` in `src/portraits/sidecar.ts`).
 
 README covers setup and normal use. [AGENTS.md](../AGENTS.md) owns agent policy;
 [dependency maintenance](dependency-upgrades.md) owns upgrade constraints;

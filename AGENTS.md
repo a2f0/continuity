@@ -64,18 +64,19 @@ churning renders.
 
 ## Tooling and shipping
 
-After changing `@a2f0/agent-tool`, `skills.profiles`, or
-`permissions.executables`, run `bun run agents:sync`, update
-`.markdownlint-cli2.jsonc` ignores, and commit lockfile, skills, manifest, and
-harness rules together; never edit managed skills (`agents:check`). Run
-classified CLIs via `bun run agent-tool bun x <name>` (`commitlint`,
-`playwright`: `local`; `wrangler`: `release`).
+Run `agent-tool` via `bun run agent-tool`. After changing `@a2f0/agent-tool`,
+`skills.profiles`, or `permissions.executables`, run `bun run agents:sync`,
+update `.markdownlint-cli2.jsonc` ignores, and commit lockfile, skills,
+manifest, and harness rules together; never edit managed skills
+(`agents:check`). Run classified CLIs via `bun run agent-tool bun x <name>`
+(`commitlint`, `playwright`: `local`; `wrangler`: `release`).
 
 Repo-specific rules beyond `ship-pr`:
 
 - **Base**: merge pinned base OID; never rebase.
-- **Versions**: bump one patch past base (`agent-tool versions prepare
-  "$BASE_OID"` before review; never needs `genesis`).
+- **Versions**: bump one patch past base
+  (`bun run agent-tool versions prepare "$BASE_OID"` before review; never needs
+  `genesis`).
 - **Titles**: check PR/squash titles with `commitlint.config.mts`
   ([hooks and branches](docs/development.md#hooks-and-branches)).
 - **Merge**: run
